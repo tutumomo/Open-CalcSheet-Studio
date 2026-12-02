@@ -30,7 +30,8 @@
     "project": "Project",
     "projectgegevens": "Project data",
     "rapport": "Report",
-    "afdrukvoorbeeld": "Print preview"
+    "afdrukvoorbeeld": "Print preview",
+    "rapportvoorbeeld": "Report preview"
   },
   "weergave": {
     "codeVisueel": "Code + visual",
@@ -98,7 +99,10 @@
       "notebook": "Notebook or Python script…",
       "marimo": "Marimo notebook",
       "marimoBestand": "Marimo notebook…",
-      "grafBestand": "Graph file (.dyn)…"
+      "grafBestand": "Graph file (.dyn)…",
+      "rtf": "RTF file (linked)…",
+      "bereik": "Workbook range (linked)…",
+      "sjabloon": "Apply workbook template…"
     },
     "inhoud": "Contents",
     "inhoudZonderPaginas": "The page numbers appear once you open the print preview of the report.",
@@ -113,7 +117,8 @@
       "cat-tw-steel": "Taiwan codes — Steel",
       "cat-tw-civil": "Taiwan codes — Civil & Geotech",
       "cat-tw-load": "Taiwan codes — Loads",
-      "rekentaal-samples": "Examples"
+      "rekentaal-samples": "Examples",
+      "cat-rapport": "Report"
     },
     "modules": {
       "ligger": "Beam (timber or steel)",
@@ -141,7 +146,16 @@
       "tw-gravity-retaining-wall": "Gravity retaining wall, plain concrete or masonry (found112 / swc_tech)",
       "tw-backwater-profile": "Open-channel backwater profile, standard step method (swc_tech)",
       "tw-drop-structure": "Vertical drop structure and energy dissipation (hwdrain107)",
-      "tw-storm-sewer": "Storm sewer hydraulics and layout (sewer_std)"
+      "tw-storm-sewer": "Storm sewer hydraulics and layout (sewer_std)",
+      "meerpaalspoer": "Cap on three or four piles (reinforced concrete)",
+      "rapport-h1": "H1 Introduction",
+      "rapport-h2": "H2 Project details",
+      "rapport-h3": "H3 Structure",
+      "rapport-h4": "H4 Design basis",
+      "rapport-h5": "H5 Loads",
+      "rapport-h6": "H6 Calculations",
+      "rapport-voorblad": "Cover page",
+      "vloer-op-palen": "Pile-supported industrial floor (FEM)"
     }
   },
   "kiezer": {
@@ -218,7 +232,28 @@
     "verwijder": "Remove",
     "verwijderLabel": "Remove {{nummer}}",
     "verwijderVraag": "Remove {{nummer}} ({{editie}}) from the local library?",
-    "nietBeschikbaar": "The PDF is no longer available"
+    "nietBeschikbaar": "The PDF is no longer available",
+    "onderwerp": "Topic",
+    "norm": "Standard",
+    "editieKop": "Edition",
+    "uitgever": "Publisher",
+    "bron": "Official source",
+    "teBevestigen": "to be confirmed",
+    "onderwerpen": {
+      "belastingen": "Actions",
+      "wind": "Wind",
+      "sneeuw": "Snow",
+      "aardbeving": "Seismic",
+      "beton": "Concrete",
+      "staal": "Steel",
+      "hout": "Timber",
+      "metselwerk": "Masonry",
+      "funderingen": "Foundations"
+    },
+    "compleet": "These references ({{land}}) were checked at official or clearly reliable sources on 05-11-2026. Always check the current edition.",
+    "verwijzing": "Here ({{land}}) the app only has references: not everything could be confirmed at an official source, and what is marked \"to be confirmed\" still needs checking. Location values are never filled in.",
+    "tweedeGeneratie": "The second generation as far as CEN has demonstrably published it. National annexes are not listed yet: check them ({{land}}).",
+    "overgang": "National publication of the second generation by {{publicatie}}, withdrawal of the first by {{intrekking}}."
   },
   "gegevens": {
     "introGeen": "These values apply to every sheet you add to this project. Each sheet can use them without asking for them again.",
@@ -244,7 +279,9 @@
       "grondslagen": "Basis of design (NEN-EN 1990 + NB)",
       "wind": "Wind (NEN-EN 1991-1-4 + NB)",
       "twGrondslagen": "Basis of design (Taiwan)",
-      "twLocatie": "Site (Taiwan)"
+      "twLocatie": "Site (Taiwan)",
+      "land": "Country and standards",
+      "grondslagenAlgemeen": "Basis of design"
     },
     "velden": {
       "eenheden": {
@@ -292,7 +329,9 @@
           "1": "CC1 — low consequences",
           "2": "CC2 — medium consequences",
           "3": "CC3 — high consequences"
-        }
+        },
+        "hintEurocode": "Determines K_FI (EN 1990, table B3): CC1 → 0.9 · CC2 → 1.0 · CC3 → 1.1, unless the national annex says otherwise. Every sheet receives both CC and K_FI.",
+        "hintEigen": "A term from the Eurocodes. Only the sheets that rest on the Eurocodes use it; the class from the standard of this country goes in the report, under Design basis."
       },
       "RC": {
         "label": "Reliability class",
@@ -314,7 +353,9 @@
         "vervallen": {
           "10": "10 years",
           "25": "25 years"
-        }
+        },
+        "hintEurocode": "The categories per use are in EN 1990, table 2.1; the national annex can change them.",
+        "hintEigen": "Only the sheets that rest on the Eurocodes use this value."
       },
       "windgebied": {
         "label": "Wind zone",
@@ -373,6 +414,18 @@
       "tw_SD1": {
         "label": "Site 1-second design spectral acceleration S_D1",
         "hint": "Seismic code 2.5 (S_D1 = F_v·S_1^D; Taipei basin from 2.7). Same remarks as S_DS."
+      },
+      "land": {
+        "label": "Country or region",
+        "hint": "Sets which standards the report names and which values it asks for. Outside the Netherlands you enter the location values yourself, with their source; nothing is fetched from an external service."
+      },
+      "eurocode_generatie": {
+        "label": "Generation of the Eurocodes",
+        "hint": "CEN withdraws the first generation by 30-03-2028; which generation applies to this project follows from national rules. The calculation sheets rest on the first generation.",
+        "opties": {
+          "1": "First generation (EN 1990:2002 and further)",
+          "2": "Second generation (EN 1990:2023 and further)"
+        }
       }
     },
     "eenheden": {
@@ -436,7 +489,37 @@
     "twZgOnbekend": "no verified value (0): the wind-load sheet refuses to calculate; enter it in the sheet from table 2.2",
     "twWindKiezer": "Fill V10 from county and district (suggested values from the open data of the Architecture and Building Research Institute; you can still edit it, and you check it against wind code 2.4 yourself):",
     "twStad": "County / city",
-    "twGebied": "District"
+    "twGebied": "District",
+    "jaren": "{{jaren}} years",
+    "normen": {
+      "kop": "Standards and national annexes",
+      "uitleg": "Record which edition of each standard and which national annex apply to this project. They appear on the cover page and in the heading of every sheet that cites the standard. The app fills in no edition itself.",
+      "onderwerp": "Subject",
+      "norm": "Standard",
+      "editie": "Edition",
+      "nb": "National annex",
+      "normVoorbeeld": "e.g. NEN-EN 1995-1-1",
+      "editieVoorbeeld": "e.g. 2005+C1:2006+A1:2008",
+      "nbVoorbeeld": "e.g. NB:2013",
+      "verwijder": "Remove",
+      "erbij": "Add standard",
+      "uitBladen_one": "From the sheets (1 standard)",
+      "uitBladen_other": "From the sheets ({{count}} standards)",
+      "uitBladenGeen": "Every Eurocode the sheets cite is already in the list",
+      "leeg": "No standards recorded yet. The printout then states that editions and national annexes are not recorded.",
+      "onderwerpen": {
+        "belastingen": "Basis and actions",
+        "wind": "Wind",
+        "sneeuw": "Snow",
+        "aardbeving": "Earthquake",
+        "beton": "Concrete",
+        "staal": "Steel",
+        "hout": "Timber",
+        "metselwerk": "Masonry",
+        "funderingen": "Foundations",
+        "overig": "Other"
+      }
+    }
   },
   "windkaart": {
     "nietGevonden": "Address not found in the Netherlands.",
@@ -556,7 +639,8 @@
       "vastzettenCel": "Choose a cell beyond the first row or column; the rows above it and the columns to its left stay in place.",
       "sorteerLeeg": "There is nothing here to sort.",
       "sorteerSamengevoegd": "A range with merged cells cannot be sorted."
-    }
+    },
+    "vervangenGekoppeld": "Linked input fields: {{aantal}}. After replacing, they take their cells from the new workbook; a worksheet or cell that is no longer there gives a message and that sheet is not calculated."
   },
   "markdown": {
     "toevoegen": "Add Markdown",
@@ -593,7 +677,8 @@
     "eenheidUitleg": "Click to edit, drag to move.",
     "overDeVouw": "No longer fits on the page here: on paper this unit starts on the next one.",
     "verwijderen": "Delete unit",
-    "pagina": "Page {{nummer}}"
+    "pagina": "Page {{nummer}}",
+    "rekenbladUitleg": "This sheet on the canvas: the parts between the headings as blocks one below the other. Move or edit a block and the positions go into the calculation text; the results stay the same as long as the order does."
   },
   "lastblok": {
     "omschrijving": "Description",
@@ -663,7 +748,8 @@
       "eenheid": "unit",
       "min": "min",
       "max": "max",
-      "stap": "step"
+      "stap": "step",
+      "schuif": "Show or hide the slider and limits"
     },
     "soort": {
       "getal": "Number",
@@ -884,7 +970,8 @@
       "lijstLeeg": "The list is empty.",
       "maskerLengte": "The list has {{lijst}} elements and the mask {{masker}}.",
       "geenLijn": "This must be a line or beam.",
-      "nietOvergenomen": "Not taken over from the file: {{bron}}. Replace this node with one from the menu."
+      "nietOvergenomen": "Not taken over from the file: {{bron}}. Replace this node with one from the menu.",
+      "uitgeschakeld": "Switched off: this node does not calculate."
     },
     "voorbeeld": {
       "aantalVelden": "Number of bays",
@@ -911,7 +998,62 @@
       "teGroot": "This file is too large to import.",
       "mislukt": "Import failed: {{fout}}",
       "verslag": "{{overgenomen}} nodes calculate. {{niet}} kinds of node were not taken over and are on the graph with a message: {{namen}}."
-    }
+    },
+    "draaien": "Rotate 3D",
+    "draaienUitleg": "On: dragging on an empty spot rotates the 3D preview. Off: dragging draws a box to select nodes; rotate with Alt+drag instead.",
+    "menu": {
+      "keuze_one": "{{count}} node",
+      "keuze_other": "{{count}} nodes",
+      "hernoemen": "Rename",
+      "uitkomstTonen": "Show result",
+      "uitkomstVerbergen": "Hide result",
+      "uitschakelen": "Switch off",
+      "inschakelen": "Switch on",
+      "dupliceren": "Duplicate",
+      "uitleg": "About this node",
+      "verwijderen": "Delete",
+      "labelTonen": "Show value on the wire",
+      "labelVerbergen": "Hide value on the wire",
+      "ertussen": "Insert node",
+      "lijnWeg": "Delete connection",
+      "nodeToevoegen": "Add node",
+      "plakken": "Paste",
+      "allesKiezen": "Select all",
+      "passend": "Fit to view",
+      "groeperen": "Group",
+      "tekstHier": "Text here",
+      "opheffen": "Ungroup",
+      "metInhoudWeg": "Delete with contents",
+      "tekstBewerken": "Edit"
+    },
+    "groep": {
+      "nieuw": "Group",
+      "inklappen": "Collapse",
+      "uitklappen": "Expand",
+      "leden_one": "{{count}} item",
+      "leden_other": "{{count}} items"
+    },
+    "tekstblok": {
+      "titel": "Title",
+      "tekst": "Text, for example an assumption",
+      "breedte": "Drag to change the width"
+    },
+    "catalogus": {
+      "titel": "Node catalogue",
+      "wissel": "Show or hide the catalogue (Ctrl+F searches)",
+      "recent": "Recent",
+      "alle": "All nodes",
+      "groep": {
+        "invoer": "Input",
+        "reken": "Calculate",
+        "logica": "Logic",
+        "lijst": "Lists",
+        "tekst": "Text",
+        "geometrie": "Geometry"
+      }
+    },
+    "uitkomstTonen": "Show result (H)",
+    "uitkomstVerbergen": "Hide result (H)"
   },
   "jupyter": {
     "toevoegenUitleg": "Add a work folder of its own with notebooks, Python scripts and data files to the project as a sheet. Python runs isolated inside the app; nothing needs installing. On paper you get the notebooks with their saved output.",
@@ -1072,7 +1214,11 @@
     "openen": "Open file",
     "opslaanAls": "Save file as",
     "geenBestand": "No open file to overwrite",
-    "geenProject": "This IFCX file does not contain a project of this app."
+    "geenProject": "This IFCX file does not contain a project of this app.",
+    "geenDocs": "There are no files of this app in this Docs folder yet.",
+    "kiesDocs": "Which file do you want to open? Type its number.",
+    "naamInDocs": "Name in Docs",
+    "kopieInDocs": "Someone else changed the file in the meantime. Your work is in a copy: {{naam}}"
   },
   "ifcxBewaren": {
     "titel": "Save IFCX",
@@ -1168,5 +1314,217 @@
     "kandidaten_other": "{{count}} values to try per variant",
     "geenWaarde": "{{variant}}: no value from {{van}} to {{tot}} is OK.",
     "terug": "← Back to the table"
+  },
+  "werkplek": {
+    "nietHier": "{{wat}}: not possible in the SuperCloud workspace. There is no internet outside the app there.",
+    "linkNaarBuiten": "A link to an outside page does not open in the SuperCloud workspace. The address:\n\n{{url}}",
+    "kaartZonderNet": "Click the map to place the pin, or type coordinates (52.37, 4.89). In the SuperCloud workspace there is no internet outside the app: no map background, address search, map images or water measurement.",
+    "onlineBibliotheek": "The online library",
+    "webpagina": "A web page in a sheet",
+    "script": "A script in a sheet"
+  },
+  "document": {
+    "opslaanTitel": "Save report as document",
+    "filter": {
+      "docx": "Word document (.docx)",
+      "odt": "OpenDocument text (.odt)"
+    },
+    "nietMeeTitel": "Not everything can be included",
+    "nietMeeVraag": "These parts of the report are not included in the document; a line takes their place:\n\n{{lijst}}\n\nExport anyway?",
+    "toch": "Export anyway",
+    "afbreken": "Cancel",
+    "nietMee": {
+      "pdf_one": "PDF sheet {{naam}} ({{count}} page)",
+      "pdf_other": "PDF sheet {{naam}} ({{count}} pages)",
+      "iframe": "External page {{naam}}",
+      "js": "Output of a @js block",
+      "ingebed": "Embedded content ({{naam}})",
+      "beeld_one": "{{count}} image that could not be converted",
+      "beeld_other": "{{count}} images that could not be converted"
+    },
+    "schrijvenMislukt": "The document could not be saved to {{pad}}:\n{{fout}}"
+  },
+  "koppeling": {
+    "rtfUitleg": "Add an RTF file as a sheet to the project. Text, bold, italic and lists are kept. The sheet stays linked: when the file is saved or replaced, the sheet updates by itself.",
+    "rtfImporteren": "Link RTF file…",
+    "bereikUitleg": "Add a range from a workbook (.xlsx) as a table in the report, by range name or by sheet and cells. The sheet stays linked: when the workbook is saved, the table updates by itself.",
+    "sjabloonUitleg": "Apply a saved workbook template to the workbook of this project. For each part you see whether the workbook has it, and you choose what goes in.",
+    "filterRtf": "RTF files",
+    "kiesRtf": "Choose an RTF file",
+    "kiesWerkmap": "Choose a workbook",
+    "kiesSjabloon": "Choose a workbook template",
+    "filterSjabloon": "Workbook templates",
+    "geenRtfBestand": "\"{{naam}}\" is not an RTF file.",
+    "nietAlles": "Not everything in the file could be kept: {{lijst}}.",
+    "nietAllesKort": "not everything kept",
+    "beeldOvergeslagen": "an image in {{formaat}} format",
+    "lezenMislukt": "Reading the file failed: {{fout}}",
+    "schrijvenMislukt": "Writing the template failed: {{fout}}",
+    "sjabloonLeeg": "This project has no linked workbook ranges to save in a template.",
+    "geenSjabloon": "This file is not a workbook template, or it has no usable parts.",
+    "bereikTitel": "Link workbook range",
+    "sjabloonTitel": "Apply workbook template",
+    "werkmap": "Workbook: {{naam}}",
+    "opNaam": "Range name",
+    "opCellen": "Sheet and cells",
+    "cellen": "Cells, for example B4:F20",
+    "bladnaam": "Name of the sheet",
+    "geenNamen": "This workbook has no range names; choose a sheet and cells.",
+    "uitlegNaam": "The range name is looked up again on every change: rows inserted into the range appear in the table by themselves.",
+    "uitlegCellen": "These cells are fixed: rows inserted below them are not added. A range name does grow along.",
+    "bereikLeeg": "This range is empty.",
+    "bereikMaat_one": "{{blad}}!{{cellen}} · {{count}} row",
+    "bereikMaat_other": "{{blad}}!{{cellen}} · {{count}} rows",
+    "invoegen": "Insert",
+    "annuleren": "Cancel",
+    "sjabloonToevoegen_one": "Add {{count}} part",
+    "sjabloonToevoegen_other": "Add {{count}} parts",
+    "sjabloonOntbreekt_one": "{{count}} part is not in this workbook.",
+    "sjabloonOntbreekt_other": "{{count}} parts are not in this workbook.",
+    "onderdeel": "Part",
+    "verwijzing": "Reference",
+    "inWerkmap": "In this workbook",
+    "gevonden_one": "{{blad}}!{{cellen}}, {{count}} row",
+    "gevonden_other": "{{blad}}!{{cellen}}, {{count}} rows",
+    "gelezenOp": "Last read on {{datum}}",
+    "staat": {
+      "actueel": "Linked: {{bron}}",
+      "lezen": "Linked: {{bron}} (reading)",
+      "ontbreekt": "Source not found: {{bron}}",
+      "fout": "Cannot update: {{bron}}",
+      "geenToegang": "Linked: {{bron}} (saved copy)"
+    },
+    "lees": "Read now",
+    "leesUitleg": "Read the source again now.",
+    "sjabloonBewaren": "Save template…",
+    "sjabloonBewarenUitleg": "Save the linked workbook ranges of this project, with their place and reference, as a template for a next project.",
+    "voorstelKolom": "Suggestion",
+    "voorstelProjecttype": "project type {{woord}}",
+    "voorstelTrefwoord": "description mentions {{woord}}",
+    "voorstelNiet": "not suggested for this project",
+    "voorstelGeenRegel": "always (no rule)",
+    "voorstelProject": "Type of structure: {{soort}}. A part with a rule is checked when it matches the project type or the project description; check or uncheck what you want.",
+    "voorstelGeenSoort": "not filled in",
+    "voorstelGeenOmschrijving": "The project description is empty, so no keyword can match.",
+    "voorstelTerug": "Back to the suggestion",
+    "regelProjecttype": "project type: {{lijst}}",
+    "regelTrefwoorden": "keywords: {{lijst}}",
+    "bewaarTitel": "Save workbook template",
+    "bewaarUitleg": "For each part, state when it is checked by default when the template is applied: for a project type (the type of structure in the report) or when the project description mentions a keyword. Separate several words with a comma. Leave both empty and the part is always checked.",
+    "kolomProjecttype": "For project type",
+    "kolomTrefwoorden": "If the description mentions",
+    "voorbeeldProjecttype": "e.g. dwelling, office",
+    "voorbeeldTrefwoorden": "e.g. basement, steel",
+    "bewaren": "Save…",
+    "ontkoppel": "Unlink",
+    "ontkoppelUitleg": "Break the link with the source. The text stays and can then be edited as usual.",
+    "ontkoppelVraag": "Break the link of \"{{naam}}\"? The sheet will no longer update by itself."
+  },
+  "controle": {
+    "tab": "Check",
+    "titel": "Check of this sheet (four-eyes principle)",
+    "uitleg": "A second engineer records who checked the sheet, when, the result and any remarks. Each check stores a SHA-256 hash of the calculation text, the input and the result. If the sheet changes after release, the release no longer applies.",
+    "standGeen": "Not checked yet.",
+    "standVrijgegeven": "Released by {{naam}} on {{datum}}; the sheet is unchanged since (hash {{hash}}).",
+    "standVervallen": "Released by {{naam}} on {{datum}}, but the release no longer applies: changed since then: {{delen}}.",
+    "standGecontroleerd": "Checked by {{naam}} on {{datum}}: {{uitkomst}}; not released.",
+    "standGecontroleerdGewijzigd": "Checked by {{naam}} on {{datum}}: {{uitkomst}}; not released, and changed since then: {{delen}}.",
+    "deel": {
+      "rekentekst": "calculation text",
+      "invoer": "input",
+      "uitkomst": "result"
+    },
+    "hashNu": "Hash of the sheet as it is now: {{hash}}",
+    "rekentNiet": "The sheet does not calculate now, so it cannot be recorded.",
+    "nieuw": "Record a check",
+    "controleur": "Checked by",
+    "datum": "Date",
+    "uitkomst": "Result",
+    "uitkomsten": {
+      "akkoord": "approved",
+      "opmerkingen": "approved with remarks",
+      "afgekeurd": "rejected"
+    },
+    "opmerkingen": "Remarks",
+    "vrijgeven": "Release the sheet (locks the current state with its hash)",
+    "vastleggen": "Record",
+    "vastgelegd": "Check recorded.",
+    "eerder": "Checks so far",
+    "geenEerder": "No checks recorded for this sheet.",
+    "vrijgave": "Released",
+    "hash": "Hash",
+    "ja": "yes",
+    "nee": "no",
+    "zelfde": "= now",
+    "zelfdeUitleg": "This check covers the sheet as it is now",
+    "exporteren": "Export",
+    "exportUitleg": "All checks of all sheets in this project, with whether each release still applies.",
+    "exportCsv": "Export as CSV",
+    "exportJson": "Export as JSON",
+    "exportTitel": "Export checks",
+    "geexporteerd": "Exported.",
+    "labelVrijgegeven": "Released",
+    "labelVervallen": "Release no longer applies",
+    "labelGecontroleerd": "Checked",
+    "labelUitleg": "Check of this sheet: see the Check tab"
+  },
+  "bron": {
+    "venster": "Source: {{naam}}",
+    "vorige": "Previous",
+    "volgende": "Next",
+    "paginaVan": "Page {{pagina}} of {{aantal}}",
+    "laden": "Loading…",
+    "leesFout": "{{pad}} could not be read: {{fout}}",
+    "pdfFout": "The PDF could not be displayed: {{fout}}",
+    "geenBlad": "There is no sheet {{doel}} in this project.",
+    "geenPdf": "{{doel}} is not a PDF.",
+    "alleenApp": "{{doel}} is a file on disk; it can only be opened in the desktop app."
+  },
+  "vergelijken": {
+    "titel": "Compare with another file",
+    "kies": "Choose file…",
+    "uitleg": "Choose a project file (.ifccalculation, .ifcx) or a sheet (.cpd). It is only read and calculated, never opened or changed.",
+    "met": "This project (left) compared with {{naam}} (right).",
+    "gegevens": "Project data",
+    "gegevensGelijk": "The project data are the same.",
+    "gegevensVerschil_one": "{{count}} project value differs.",
+    "gegevensVerschil_other": "{{count}} project values differ.",
+    "bladen": "Sheets",
+    "geenBladen": "Neither version has sheets.",
+    "soort": {
+      "gelijk": "same",
+      "gewijzigd": "changed",
+      "alleenHier": "only in this project",
+      "alleenDaar": "only in the file"
+    },
+    "alleenVerschil": "Only differences",
+    "heleTekst": "Whole calculation text",
+    "oordeel": "Result",
+    "rekentekst": "Calculation text",
+    "invoer": "Input",
+    "uitkomsten": "Results",
+    "naam": "Name",
+    "hier": "This project",
+    "daar": "File",
+    "verschil": "Difference",
+    "ontbreekt": "absent",
+    "geenVerschil": "No differences.",
+    "tekstGelijk": "The calculation text is the same.",
+    "rekentNiet": "does not calculate",
+    "voldoet": "OK",
+    "voldoetNiet": "not OK"
+  },
+  "plek": {
+    "rapport": "Report",
+    "pagina": "p. {{van}}",
+    "paginas": "pp. {{van}}–{{tot}}",
+    "uitleg": "Where this sheet is in the report. Click to open the report there.",
+    "uitlegZonderPaginas": "Where this sheet is in the report. The page numbers appear once you have opened the report. Click to open the report there.",
+    "naarHoofdstuk": "Go to {{nummer}} {{titel}} in the report",
+    "naarBijlage": "Go to the full calculation {{nummer}} {{titel}} in appendix A",
+    "rolUitleg": "What this sheet is in the report",
+    "rolHoofdstuk": "Chapter",
+    "rolParagraaf": "Section",
+    "rolBijlage": "Appendix A"
   }
 }

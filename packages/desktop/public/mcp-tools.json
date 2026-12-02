@@ -1,0 +1,1563 @@
+[
+  {
+    "name": "calcsheet_app_info",
+    "description": "Name and version of the app, which edition this build is (tw or upstream) together with the full release tag, commit and build date, the MCP and REST addresses, the OpenAPI document, and whether the API is read-only or paused. Use edition and tag to tell the Taiwan build from the upstream build: they share the version number.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_project_get",
+    "description": "Read the open project: its name, file path, whether it has unsaved changes, the project data (fields that apply to every sheet, such as consequence class CC and wind region, with their options), the sheets (id, name, module, UC and verdict when known), which parts are hidden from the project tree, and the undo/redo steps. UC is the governing unity check (UC_max); a sheet passes when UC <= 1.0 and the sheet's own verdict agrees. By default UC is only reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "evaluate": {
+          "type": "boolean",
+          "description": "Compute every sheet now (a large sheet can take a second or more). Default false."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_project_new",
+    "description": "Start a new, empty project. Refused with CONFLICT when the open project has unsaved changes, unless force=true (then those changes are lost).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "force": {
+          "type": "boolean",
+          "description": "Discard unsaved changes."
+        },
+        "scratch": {
+          "type": "boolean",
+          "description": "Open a throwaway sheet instead: same as session_new (the open project comes back with session_close)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_session_new",
+    "description": "Open a throwaway sheet: the open project is set aside (name, path, sheets, report, undo history and the unsaved flag) and an empty project takes its place. Everything the tools do from then on stays out of the real project and out of the recent files. Close it with session_close, which puts the project back exactly as it was. Useful for a computation that should not touch the user's project. Refused with CONFLICT when a session is already open, or when the open project has unsaved changes and force is not true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "force": {
+          "type": "boolean",
+          "description": "Set the open project aside even when it has unsaved changes; those changes are not lost."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_session_close",
+    "description": "Close the throwaway sheet opened with session_new (or project_new with scratch=true) and put the project back exactly as it was, including the unsaved flag and the undo history. The answers from Open FEM Studio that were fetched during the session are dropped. Refused with CONFLICT when no session is open.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_project_set_name",
+    "description": "Set the project name (the name of the project file and the heading of the printout). The project data field project_naam is separate (project_set_data).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "New project name."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_project_set_data",
+    "description": "Set project data fields (see projectData in project_get). Project data applies to every sheet, e.g. tw_klasse (Taiwan building use category 1-4), tw_terrein (terrain A/B/C = 1/2/3), tw_V10, tw_SDS, tw_SD1, project_nummer, land (country code; the report follows it), eurocode_generatie (1 or 2); and for the Eurocode sheets CC (consequence class), windgebied (wind region), terreincategorie (terrain category), DesignLife. Pass name and value, or values {name: value} for several. For a choice field pass one of its option values (a label or the part of the label before ' — ' is also accepted). Only existing fields can be set; nothing is written if one value is invalid.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "eenheden",
+            "rekenwijze",
+            "project_nummer",
+            "project_naam",
+            "opdrachtgever",
+            "constructeur",
+            "locatie",
+            "onderdeel",
+            "land",
+            "eurocode_generatie",
+            "tw_klasse",
+            "tw_DesignLife",
+            "tw_terrein",
+            "tw_V10",
+            "tw_SDS",
+            "tw_SD1",
+            "CC",
+            "RC",
+            "DesignLife",
+            "windgebied",
+            "terreincategorie"
+          ],
+          "description": "Field name."
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "New value."
+        },
+        "values": {
+          "type": "object",
+          "description": "Several fields at once: {name: value}.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_project_set_visibility",
+    "description": "Hide or show the project data form or the report in the project tree (as removing/adding them in the app does). Hiding keeps their content; showing brings it back.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "part": {
+          "type": "string",
+          "enum": [
+            "projectData",
+            "report"
+          ],
+          "description": "Which part."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "true = show in the project tree, false = hide."
+        }
+      },
+      "required": [
+        "part",
+        "visible"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_report_get",
+    "description": "Read the structural report (cover, language, revisions, chapters, assumptions, loads, layout) or one part of it by path, e.g. 'taal', 'belastingen.wind', 'revisies' or 'revisies.0.omschrijving' (numbers are list indexes).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Dot path into the report. Default: the whole report."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_report_set",
+    "description": "Set report fields by dot path (see report_get), e.g. {path: 'belastingen.wind.gebouwhoogte', value: '12'}. Text and checkbox fields take a string or boolean. Setting 'taal' ('en', 'nl') switches the report language: built-in texts switch along, text typed by the user stays. A list or object value replaces that part (e.g. append a revision with path 'revisies.2'); the app then completes it to a valid report. Images under the text of a paragraph: path 'beelden.<paragraph id>' (e.g. 'beelden.projectomschrijving', or 'beelden.berekeningen' for the start of the Calculations chapter) with a list of {path: 'C:/.../plan.png', bijschrift: 'caption', breedte: 20-100 (% of the text width)}; PNG or JPEG, or pass data (a data URL) instead of path. An empty list removes them. Pass values {path: value} for several. The parent of each path must exist.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Dot path into the report."
+        },
+        "value": {
+          "description": "New value: string, boolean, number, list or object."
+        },
+        "values": {
+          "type": "object",
+          "description": "Several fields at once: {path: value}."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_undo",
+    "description": "Undo the last change to the project (as Ctrl+Z in the app), whoever made it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_redo",
+    "description": "Redo the last undone change (as Ctrl+Y in the app).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_modules_list",
+    "description": "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. To start an empty sheet with your own calculation text, call sheet_add without templateId.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_module_schema",
+    "description": "Describe a module from modules_list: its input fields (name, label, kind, unit, default, choices) and the norm clauses its calculation text cites, so a client can build a case.json for it. The bounds a field has to satisfy are not declared in the text: the sheet checks them itself and refuses outside them, so the comparing lines of the text that mention the field are returned as guards.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Module (templateId from modules_list)."
+        }
+      },
+      "required": [
+        "templateId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_sheets_list",
+    "description": "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo, module, active, UC and verdict when known). UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "evaluate": {
+          "type": "boolean",
+          "description": "Compute every calculation sheet now (a large sheet can take a second or more). Default false."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_sheet_add",
+    "description": "Add a sheet to the project and open it. kind picks the sort: 'calculation' (default), 'markdown', 'graph', 'drawing', 'spreadsheet', 'jupyter' or 'marimo'; a PDF has its own tool (sheet_add_pdf). For a calculation sheet pass templateId (from modules_list), templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet with your own calculation text in source. For the other sorts pass their content: text (markdown), code (marimo), graph (graph), drawing/paper/orientation (drawing), path or base64 (spreadsheet XLSX, jupyter work folder ZIP). Without content a sensible empty sheet is made (an empty Markdown text, a start notebook, an empty graph or A3 drawing, an empty workbook). name sets the sheet name (default: the module name with a number).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "calculation",
+            "markdown",
+            "graph",
+            "drawing",
+            "spreadsheet",
+            "jupyter",
+            "marimo"
+          ],
+          "description": "Sort of sheet. Default 'calculation'."
+        },
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Module to insert (calculation only; see modules_list). Omit for an empty sheet."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the new sheet."
+        },
+        "source": {
+          "type": "string",
+          "description": "Calculation text of an empty calculation sheet. Not allowed together with templateId, except with templateId \"canvas\"."
+        },
+        "units": {
+          "type": "array",
+          "description": "Only with templateId \"canvas\": the units to place on the canvas sheet. Each unit is a piece of calculation text at a position in millimetres from the top-left corner of the sheet (snapped to a 5 mm grid). Units are calculated by position: top to bottom, then left to right; a variable exists for everything placed lower.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "description": "Millimetres from the left edge."
+              },
+              "y": {
+                "type": "number",
+                "description": "Millimetres from the top; a new page starts every 245 mm (the first after 220 mm)."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Calculation text of this unit."
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "text": {
+          "type": "string",
+          "description": "Markdown text (kind=markdown)."
+        },
+        "code": {
+          "type": "string",
+          "description": "Marimo notebook code, a .py file (kind=marimo). Default: a start notebook."
+        },
+        "graph": {
+          "type": "object",
+          "description": "Graph {versie, nodes, verbindingen} (kind=graph). Default: an empty graph."
+        },
+        "drawing": {
+          "type": "object",
+          "description": "Drawing sheet {paper, orientation, views} (kind=drawing). Default: A3 landscape with one empty view."
+        },
+        "paper": {
+          "type": "string",
+          "enum": [
+            "A4",
+            "A3",
+            "A2"
+          ],
+          "description": "Paper size of a drawing sheet. Default A3."
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "staand",
+            "liggend"
+          ],
+          "description": "Orientation of a drawing sheet: staand (portrait) or liggend (landscape). Default liggend."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the file on this computer (desktop app only)."
+        },
+        "base64": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The file as base64 (a data: prefix is allowed)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name to store with the sheet."
+        },
+        "withCode": {
+          "type": "boolean",
+          "description": "jupyter/marimo: print the code in the report. Default true."
+        },
+        "automatic": {
+          "type": "boolean",
+          "description": "jupyter: run every cell again after a change. Default false."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_add_pdf",
+    "description": "Add a PDF sheet: a PDF file (e.g. a supplier calculation or a FEM report) that sits between the calculation sheets and goes into the structural report. Pass path (a PDF on this computer) or base64. name defaults to the file name without .pdf.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of a PDF file on this computer (desktop app only)."
+        },
+        "base64": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The PDF file as base64 (a data: prefix is allowed)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name to store with the PDF. Default: the name in path, or document.pdf."
+        },
+        "force": {
+          "type": "boolean",
+          "description": "Allow a PDF above 20 MB."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the new sheet."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_get",
+    "description": "Read one sheet. A calculation sheet gives its text (source), its input fields and, unless evaluate=false, the outcome (title, norm, governing UC, verdict, UC values). A PDF or spreadsheet gives the file name and size; Markdown gives its text; a graph its nodes and connections; a drawing a summary (pass full=true for the whole sheet); Jupyter its file name, size and files; Marimo its code, cell count and stored output.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sheet id. Default: the sheet that is open in the app."
+        },
+        "evaluate": {
+          "type": "boolean",
+          "description": "Compute the sheet to report the outcome (a large sheet can take a second). Default true."
+        },
+        "full": {
+          "type": "boolean",
+          "description": "Drawing and Marimo: return the whole sheet (views with shapes, stored output) instead of a summary. Default false."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_sheet_set_source",
+    "description": "Replace the calculation text of a sheet. Input values already entered stay as they are. Undoable (undo). Returns the input fields of the new text.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "source": {
+          "type": "string",
+          "description": "The new calculation text."
+        }
+      },
+      "required": [
+        "id",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_input",
+    "description": "Set input values of a sheet: an input field or a choice list (see inputs in sheet_get). Pass name and value for one value, or values as an object {name: value} for several. For a choice list pass the option value (the option text is also accepted). Numbers may be given as number or text ('4.2' or '4,2'), in the unit of the field. Nothing is written if one value is invalid. The values you set are recorded as the delivered design values: when the user later changes a field in the app, sheet_get and sheet_evaluate report it as modified with its original value. Pass design=false to change a value the way a user does, leaving the delivered value as it was.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Input name."
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "New value."
+        },
+        "values": {
+          "type": "object",
+          "description": "Several values at once: {name: value}.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "design": {
+          "type": "boolean",
+          "description": "Record the values as the delivered design values. Default true; false leaves the delivered values and so marks the fields as modified."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_reset_input",
+    "description": "Put input values of a sheet back to the delivered design values (the values set with sheet_set_input, or the defaults of the calculation text for fields never set). Pass names for some fields; without names every modified field goes back. One undo step. A sheet that was never filled in through the API tracks no design values: then nothing is reset and tracked is false.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only these inputs. Default: every modified input."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_pdf",
+    "description": "Replace the PDF file of a PDF sheet (path or base64); name and position stay.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of a PDF file on this computer (desktop app only)."
+        },
+        "base64": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The PDF file as base64 (a data: prefix is allowed)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name to store with the PDF. Default: the name in path, or document.pdf."
+        },
+        "force": {
+          "type": "boolean",
+          "description": "Allow a PDF above 20 MB."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_markdown",
+    "description": "Replace the text of a Markdown sheet. fileName and headingsInToc are optional; what you leave out stays as it is. Undoable (undo).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "text": {
+          "type": "string",
+          "description": "The new Markdown text."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Source file name to store with the sheet."
+        },
+        "headingsInToc": {
+          "type": "boolean",
+          "description": "Keep the headings of this sheet in the table of contents of the report."
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_marimo",
+    "description": "Replace the code of a Marimo notebook sheet (a .py file with @app.cell blocks). The stored output belongs to the old code, so it is cleared unless clearOutput=false; the app computes new output when the user runs the notebook. Undoable (undo).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "code": {
+          "type": "string",
+          "description": "The Marimo notebook as Python code."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Source file name to store with the sheet."
+        },
+        "withCode": {
+          "type": "boolean",
+          "description": "Print the code in the report. Default: keep the current setting."
+        },
+        "clearOutput": {
+          "type": "boolean",
+          "description": "Drop the stored output of the old code. Default true."
+        }
+      },
+      "required": [
+        "id",
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_graph",
+    "description": "Replace the whole graph of a graph sheet: nodes and connections as JSON ({versie, nodes, verbindingen}). The sheet recomputes its values from the graph. Undoable (undo).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "graph": {
+          "type": "object",
+          "description": "The graph: {versie, nodes, verbindingen}."
+        }
+      },
+      "required": [
+        "id",
+        "graph"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_drawing",
+    "description": "Change a drawing sheet: pass drawing to replace the whole sheet ({paper, orientation, views}), or paper and/or orientation to change only the sheet size. A view holds shapes in mm; see sheet_get with full=true for the current sheet. Undoable (undo).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "drawing": {
+          "type": "object",
+          "description": "The whole drawing sheet {paper, orientation, views}."
+        },
+        "paper": {
+          "type": "string",
+          "enum": [
+            "A4",
+            "A3",
+            "A2"
+          ],
+          "description": "New paper size."
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "staand",
+            "liggend"
+          ],
+          "description": "New orientation: staand or liggend."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_spreadsheet",
+    "description": "Replace the workbook (XLSX) of a spreadsheet sheet with a file from this computer (path) or base64. Name and position stay. Undoable (undo).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the file on this computer (desktop app only)."
+        },
+        "base64": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The file as base64 (a data: prefix is allowed)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name to store with the sheet."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_jupyter",
+    "description": "Replace the work folder (ZIP with .ipynb files) of a Jupyter sheet with a file from this computer (path) or base64. withCode and automatic are optional; what you leave out stays as it is. Undoable (undo).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the file on this computer (desktop app only)."
+        },
+        "base64": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The file as base64 (a data: prefix is allowed)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "File name to store with the sheet."
+        },
+        "withCode": {
+          "type": "boolean",
+          "description": "Print the code in the report."
+        },
+        "automatic": {
+          "type": "boolean",
+          "description": "Run every cell again after a change."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_rename",
+    "description": "Rename a sheet. The name shows in the project tree, the report and on the printout.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "New name."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_duplicate",
+    "description": "Duplicate a sheet with its own copy of text and inputs, directly after the original, and open the copy. name sets the name of the copy.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the copy."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_move",
+    "description": "Move a sheet up or down in the project (and thus in the report and the printout). steps defaults to 1; the sheet stops at the top or bottom.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "up",
+            "down"
+          ],
+          "description": "up = towards the start of the project."
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Number of places. Default 1."
+        }
+      },
+      "required": [
+        "id",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_remove",
+    "description": "Remove a sheet from the project. Undoable (undo).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_select",
+    "description": "Open a sheet in the app so the user sees it. id is a sheet id, or 'project' for the project data form, or 'report' for the structural report. Does not change the project.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id, 'project' or 'report'."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_sheet_evaluate",
+    "description": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sheet id. Default: the sheet that is open in the app."
+        },
+        "numbers": {
+          "type": "boolean",
+          "description": "Include the numbers of the sheet. Default true."
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only these numbers (variable names)."
+        },
+        "lines": {
+          "type": "boolean",
+          "description": "Also return the calculation line by line, as calc_evaluate does. Default false."
+        },
+        "conventionalUnits": {
+          "type": "boolean",
+          "description": "Also give each value in the conventional unit where there is one (kN/mm^2 → MPa, tf/m^2 → kPa). Default false."
+        },
+        "strict": {
+          "type": "boolean",
+          "description": "Refuse the calculation when a unit warning is raised. Default false."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_sheet_insert_formula",
+    "description": "Insert a formula from the formula library (formulas_list) into a sheet's calculation text: its inputs with example values and the formula lines. position: 'end' (default), 'start', or a line number to insert after (0 = before the first line). Returns the lines that were inserted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "formulaId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Formula id (from formulas_list)."
+        },
+        "position": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "description": "'end', 'start' or a line number after which to insert."
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "nl"
+          ],
+          "description": "Language of the text lines of a worked example. Default: the language of the app."
+        }
+      },
+      "required": [
+        "id",
+        "formulaId"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_calc_evaluate",
+    "description": "Compute a piece of calculation text without changing the project, and return the result line by line (headings, text, assignments with expression, result and unit, inputs, choices) plus the governing UC and verdict if the text has them. The project data (CC, K_FI, windgebied, …) are available as variables unless useProjectData=false. values sets input fields and choice lists by name.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Calculation text."
+        },
+        "values": {
+          "type": "object",
+          "description": "Input values {name: value}.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "useProjectData": {
+          "type": "boolean",
+          "description": "Make the project data available as variables. Default true."
+        },
+        "maxLines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "At most this many lines. Default 400."
+        },
+        "conventionalUnits": {
+          "type": "boolean",
+          "description": "Also give each value in the conventional unit where there is one (kN/mm^2 → MPa, tf/m^2 → kPa). Default false."
+        },
+        "strict": {
+          "type": "boolean",
+          "description": "Refuse the calculation when a unit warning is raised (warnings[] would not be empty). Default false."
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_sheet_read",
+    "description": "Read the content of any sheet as data. Spreadsheet: every filled cell per worksheet (a1, kind, value, formula, displayed text; formulas give the result the spreadsheet engine computed). Graph: the graph is computed and each node gives its output values (text, value or si_value), errors and warnings, plus the table of view nodes. Jupyter: each notebook with its cells, source, execution count and stored outputs (stream text, results, errors; images only as their MIME type); cells never run have executionCount null. Marimo: each cell's code and stored output as plain text. Calculation sheet: the outcome and the structured lines (as sheet_evaluate with lines=true). Stored notebook output is what the notebook showed when it was last run in the app; call sheet_run to run it again first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sheet id. Default: the sheet that is open in the app."
+        },
+        "maxCells": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000,
+          "description": "Spreadsheet: at most this many filled cells in total. Default 2000."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_sheet_run",
+    "description": "Run a sheet and return its new content (the same data as sheet_read). Jupyter: the sheet opens in the app, every code cell of the open notebook runs top to bottom (stopping after an error), and the new output is stored in the project. Marimo: the notebook reloads, which runs every cell, and the output is stored once it stops changing. Graph, spreadsheet and calculation sheets compute when read, so this equals sheet_read. Notebooks run only in the desktop app, and need its Python environment. completed=false means the run did not finish in time and the output may be stale or partial: do not rely on it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 110,
+          "description": "Notebook: wait at most this long. Default 90."
+        },
+        "maxCells": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000,
+          "description": "Spreadsheet: at most this many filled cells. Default 2000."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_drawing",
+    "description": "Export a drawing sheet as SVG or DXF, with the dimensions and {{…}} texts that hang on the calculation sheet filled in (a dimension 'L/2' follows the value of L). Coordinates are millimetres in reality; SVG says so in the file (data-eenheid=\"mm\", width/height in mm) and DXF in $INSUNITS (4 = mm, 6 = m; unit sets which). In DXF the y-axis points up, as DXF expects. The answer also lists every binding (expression, value, unit, error) and each view with its bounds in mm; bindings the calculation sheet cannot resolve are in unbound. Symbols and arcs cannot become plain DXF entities without drawing them wrong: they are counted in skipped and left out of the DXF.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "svg",
+            "dxf"
+          ],
+          "description": "Default svg."
+        },
+        "view": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Id or title of one view. Default: every view of the sheet."
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mm",
+            "m"
+          ],
+          "description": "DXF only: the unit of the coordinates. Default mm."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_calc_evaluate_batch",
+    "description": "Compute several calculation texts in one request without changing the project. Each item takes the arguments of calc_evaluate and gets the same answer calc_evaluate would give, or its error ({index, ok:false, error:{code, message, data}}), in the order of the items. At most 200 items. For work that may take longer than the bridge timeout (120 s), use job_start.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "The texts to compute, each with the arguments of calc_evaluate (source, values, useProjectData, maxLines, conventionalUnits, strict). At most 200.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Calculation text."
+              },
+              "values": {
+                "type": "object",
+                "description": "Input values {name: value}.",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "useProjectData": {
+                "type": "boolean",
+                "description": "Make the project data available as variables. Default true."
+              },
+              "maxLines": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5000,
+                "description": "At most this many lines. Default 400."
+              },
+              "conventionalUnits": {
+                "type": "boolean",
+                "description": "Also give each value in the conventional unit where there is one (kN/mm^2 → MPa, tf/m^2 → kPa). Default false."
+              },
+              "strict": {
+                "type": "boolean",
+                "description": "Refuse the calculation when a unit warning is raised (warnings[] would not be empty). Default false."
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_job_start",
+    "description": "Start computing several calculation texts in the background (the items of calc_evaluate_batch) and return a jobId at once. Poll job_status for progress and results; job_cancel stops it. Does not change the project. Jobs live in memory only (the last 20 finished jobs are kept).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "The texts to compute, each with the arguments of calc_evaluate (source, values, useProjectData, maxLines, conventionalUnits, strict). At most 200.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Calculation text."
+              },
+              "values": {
+                "type": "object",
+                "description": "Input values {name: value}.",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "useProjectData": {
+                "type": "boolean",
+                "description": "Make the project data available as variables. Default true."
+              },
+              "maxLines": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5000,
+                "description": "At most this many lines. Default 400."
+              },
+              "conventionalUnits": {
+                "type": "boolean",
+                "description": "Also give each value in the conventional unit where there is one (kN/mm^2 → MPa, tf/m^2 → kPa). Default false."
+              },
+              "strict": {
+                "type": "boolean",
+                "description": "Refuse the calculation when a unit warning is raised (warnings[] would not be empty). Default false."
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_job_status",
+    "description": "The state of a background job: running, done or cancelled; how many items are done; and with results=true (default) the answers so far, each as in calc_evaluate_batch.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The job id from job_start."
+        },
+        "results": {
+          "type": "boolean",
+          "description": "Include the answers so far. Default true."
+        }
+      },
+      "required": [
+        "jobId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_job_cancel",
+    "description": "Stop a background job after the item it is computing now. The answers so far stay available through job_status. A job that has finished is left as it is.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The job id from job_start."
+        }
+      },
+      "required": [
+        "jobId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_library_list",
+    "description": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, and whether it is installed (and an update is available). refresh=true fetches the catalog again. Needs internet.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "refresh": {
+          "type": "boolean",
+          "description": "Fetch the catalog again. Default: only the first time."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_library_install",
+    "description": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. Needs internet.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Module id from library_list."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_library_remove",
+    "description": "Remove a module installed from the online module library. A built-in module with the same id comes back; sheets already in the project keep their text.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Module id."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_formulas_list",
+    "description": "Search the formula library: standard formulas from mechanics and the Eurocodes (EN 1990, 1991, 1992, 1993, 1995) as ready-to-run calculation text. query searches names, explanations, sources and code; group limits to one group. includeCode=true adds the calculation text. Insert one with sheet_insert_formula. Formulas with library are the worked examples of the app's Library panel; these and the beams and sections, whose drawing follows the input, have their text lines in Dutch in code and in English in codeEn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Search text."
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "mechanica-ligger",
+            "mechanica-doorsnede",
+            "mechanica-spanning",
+            "mechanica-stabiliteit",
+            "vandepitte",
+            "en1990",
+            "en1991",
+            "en1992",
+            "en1993",
+            "en1995"
+          ],
+          "description": "Group id."
+        },
+        "includeCode": {
+          "type": "boolean",
+          "description": "Include the calculation text. Default false."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_formula_get",
+    "description": "One formula from the formula library, with its calculation text.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Formula id."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_ifc_get",
+    "description": "The IFC of the whole project or one sheet, as text: format 'ifcx' (IFCX JSON, the same document as the project file: every sheet with its text, input and results, and the report) or 'ifc' (IFC4X3 STEP with the same content: every sheet as a document and property sets). Without id the whole project. To write it to a file, use export_ifc.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "ifc",
+            "ifcx"
+          ],
+          "description": "ifc = STEP, ifcx = JSON."
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id. Default: the whole project."
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_print",
+    "description": "Print from the app, as the Print buttons do: what='report' for the structural report (cover, chapters, sheets in appendix A), what='sheets' for calculation sheets (ids, default all). The system print dialog opens in the app; the user picks the printer there, or a PDF printer to save a PDF. MCP and REST requests may block until someone closes the dialog. For unattended report export on Windows or Linux, use report_export_pdf.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "what": {
+          "type": "string",
+          "enum": [
+            "report",
+            "sheets"
+          ],
+          "description": "The structural report or calculation sheets."
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only for sheets: these sheet ids. Default: all."
+        }
+      },
+      "required": [
+        "what"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_view_get",
+    "description": "The view of the open sheet in the app: code-visual, code-output, visual-output, print-preview or ifc.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_view_set",
+    "description": "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string",
+          "enum": [
+            "code-visual",
+            "code-output",
+            "visual-output",
+            "print-preview",
+            "ifc"
+          ],
+          "description": "The view."
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_settings_get",
+    "description": "The app settings: theme, language, text size and units (angle mode, default display units).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_settings_set",
+    "description": "Change app settings, as Settings does: theme, language ('auto' follows the system), textSize, and units (any subset of angleMode, defaultLength, defaultForce, defaultStress, returnAngleUnits, stelsel). Takes effect immediately and is saved.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "theme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark",
+            "blueprint",
+            "high-contrast-dark",
+            "high-contrast-light"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "nl"
+          ]
+        },
+        "textSize": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "standard",
+            "large"
+          ]
+        },
+        "units": {
+          "type": "object",
+          "properties": {
+            "angleMode": {
+              "type": "string",
+              "enum": [
+                "deg",
+                "rad",
+                "gra"
+              ]
+            },
+            "defaultLength": {
+              "type": "string",
+              "enum": [
+                "mm",
+                "cm",
+                "m"
+              ]
+            },
+            "defaultForce": {
+              "type": "string",
+              "enum": [
+                "N",
+                "kN",
+                "MN"
+              ]
+            },
+            "defaultStress": {
+              "type": "string",
+              "enum": [
+                "Pa",
+                "kPa",
+                "MPa",
+                "GPa",
+                "N/mm^2"
+              ]
+            },
+            "returnAngleUnits": {
+              "type": "boolean"
+            },
+            "stelsel": {
+              "type": "string",
+              "enum": [
+                "blad",
+                "si-mm",
+                "si-m",
+                "us",
+                "tw-mks",
+                "eigen"
+              ],
+              "description": "Unit system for new projects: 'blad' (as written in the sheet), 'si-mm', 'si-m', 'us' (US customary), 'tw-mks' (Taiwan MKS) or 'eigen' (per quantity). The open project's own system is the project data field 'eenheden'."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  }
+]

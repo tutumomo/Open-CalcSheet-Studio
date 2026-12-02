@@ -29,6 +29,7 @@ import type { AiAanbieder, AiAuthModus } from "../../tauri/ai.ts";
 import type { McpTransport } from "../../tauri/mcpExtern.ts";
 import type { Stap } from "./agent.ts";
 import "./AiPaneel.css";
+import { browserVoorkeur } from "../../werkplek/werkplek";
 
 const STATUS_TEKEN: Record<Stap["status"], string> = {
   wacht: "·",
@@ -680,7 +681,7 @@ function klemBreedte(px: number): number {
 
 function leesBreedte(): number {
   try {
-    const waarde = Number(window.localStorage.getItem(BREEDTE_SLEUTEL));
+    const waarde = Number(browserVoorkeur.lees(BREEDTE_SLEUTEL));
     if (Number.isFinite(waarde) && waarde > 0) return klemBreedte(waarde);
   } catch {
     // Geen opslag (privémodus of geblokkeerd): de standaardbreedte is goed genoeg.
@@ -743,7 +744,7 @@ export default function AiPaneel() {
   // grenzen trekken zodat de werkruimte nooit helemaal dichtgedrukt wordt.
   useEffect(() => {
     try {
-      window.localStorage.setItem(BREEDTE_SLEUTEL, String(breedte));
+      browserVoorkeur.bewaar(BREEDTE_SLEUTEL, String(breedte));
     } catch {
       // Geen opslag: de breedte geldt dan alleen voor deze sessie.
     }

@@ -771,6 +771,81 @@ p.rapport-hint {
   color: var(--theme-text-secondary);
 }
 
+/* ─── Rapportopbouw: de indeling en de templates ──────────────── */
+
+.rapport-opzet {
+  margin-bottom: 6px;
+}
+
+.rapport-opzet-regel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+
+.rapport-panel .rapport-opzet-regel input[type="text"] {
+  flex: 1;
+  width: auto;
+  padding: 3px 6px;
+}
+
+.rapport-opzet-nummer {
+  flex-shrink: 0;
+  width: 26px;
+  margin-right: 2px;
+  font-size: 11px;
+  text-align: right;
+}
+
+.rapport-opzet-regel .rapport-vink {
+  margin: 0 4px;
+  font-size: 10.5px;
+}
+
+.rapport-opzet-plus {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rapport-opzet-erbij {
+  display: inline-block;
+}
+
+.rapport-opzet-standaard {
+  margin-top: 12px;
+}
+
+.rapport-opzet-bericht {
+  margin-top: 8px;
+}
+
+.rapport-opzet-bericht.fout {
+  color: var(--theme-danger-color, #b91c1c);
+}
+
+.rapport-opzet-bericht ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 10.5px;
+}
+
+.rapport-opzet-lijst {
+  list-style: none;
+  margin: 0 0 6px;
+}
+
+.rapport-opzet-lijst li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.rapport-opzet-lijst .rapport-knop {
+  margin-top: 0;
+}
+
 /* ─── Bureau ──────────────────────────────────────────────────── */
 
 .rapport-melding-blok {
@@ -1003,4 +1078,32 @@ p.rapport-hint {
   font-size: 10.5px;
   line-height: 1.3;
   color: var(--theme-text-secondary);
+}
+}
+
+/* Een onderdeel van hoofdstuk 5 dat uit een blad komt (OnderdeelAlsBlad.tsx). */
+.rapport-alsblad {
+  padding: 10px 12px;
+  border-left: 3px solid var(--theme-accent, #d97706);
+}
+
+.rapport-alsblad .rapport-hint {
+  margin-top: 0;
+}
+
+.rapport-alsblad-maak {
+  margin-top: 8px;
+}
+
+/* De keuze om het rapport uit de bladen op te bouwen (RapportPanel.tsx). */
+.rapport-uitbladen {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-border);
+  border-left: 3px solid var(--theme-accent, #d97706);
+  border-radius: 4px;
+}
+
+.rapport-uitbladen .rapport-hint {
+  margin-bottom: 0;
 }

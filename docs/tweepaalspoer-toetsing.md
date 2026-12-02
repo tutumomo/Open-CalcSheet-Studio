@@ -223,12 +223,14 @@ proefresultaten.** Daarom staat de module in de catalogus op *controleren*.
 Het blad is met de hand en met willekeurige invoer nagerekend en doorzocht op een onterecht
 'voldoet'. **Een controle door een tweede constructeur heeft nog niet plaatsgevonden.**
 
-## 7. Fase 1 en verder
+## 7. De fasen uit het voorstel
 
-Dit blad is fase 1 uit het voorstel: de tweepaalspoer met berekening en parametrisch
-detail. De vierpaalspoer, staaflijst met merken, DXF en projectkoppelingen vallen hier
-buiten. De korf staat wel in de IFC-uitvoer: elke staaf met zijn vorm en diameter, zonder
-merken of buiglijst (zie [ifc-export.md](ifc-export.md)).
+| Fase | Wat | Stand |
+|---|---|---|
+| 1 | Tweepaalspoer en poer op drie of vier palen: berekening, parametrische plattegrond en doorsneden, PDF via de afdruk, SVG-detail | er (dit blad en [meerpaalspoer-toetsing.md](meerpaalspoer-toetsing.md)) |
+| 2 | Staaflijst met merken, vormen en lengtes; DXF-detail; ontwerpschema of vrijgegeven voor uitvoering | er, zie §9 |
+| 3 | IFC van het beton en elke staaf als IfcReinforcingBar met geometrie, merk en diameter | er, zie §8 en §9 |
+| 4 | Koppeling met andere apps en revisiebeheer van gekoppelde tekeningen | er, zie §10 |
 
 ## 8. Het 3D-studiemodel
 
@@ -240,3 +242,112 @@ en kolom zijn alleen de aanzet, zoals op de tekening. Het staat niet op papier.
 
 `scripts/check-poer-ifcx.mjs` legt het model naast de definitie en de tekening: de maten,
 en het aantal en de plaats van elke staaf.
+
+Elke staaf in het model draagt sinds fase 3 zijn merk uit de staaflijst
+(`ocss::calc::merk`), zijn diameter en zijn lengte langs de hartlijn. De hoeken van beugels
+en haarspelden buigen om de kleinste doorn uit tabel 8.1N, zoals in de staaflijst.
+
+## 9. Staaflijst en DXF-detail
+
+Onder de tekening staat de staaflijst, uit dezelfde staven als de tekening, het model en de
+toets (`poerStaven.ts`). Op papier is het een tabel; op het scherm staat hij ingeklapt, met
+de uitleg, het vinkje *Vrijgegeven voor uitvoering* en de knop voor het DXF-detail.
+
+- **Merk**: gelijke staven (soort, diameter, vorm, haken en zijlengtes op de millimeter)
+  krijgen één merk, genummerd in de volgorde van de legenda.
+- **Vormcode**: 00 recht, 21 U-vorm, 51 gesloten beugel met twee haken, 99 een andere vorm.
+  Een eigen nummering naar de gangbare indeling.
+- **Zijlengtes** zijn hartmaten, van knik tot knik. De **lengte** is de lengte langs de
+  hartlijn: in elke knik van 90° (2 − π/2)·r korter dan de zijlengtes samen, met r de
+  buigstraal op het hart. Een gesloten beugel heeft twee haken van 135° met max(5Ø; 50 mm)
+  recht (figuur 8.5).
+- **Buigstraal**: de ingevoerde doorn bij de trekband; bij beugels en haarspelden de
+  kleinste doorn uit tabel 8.1N (4Ø tot Ø16, daarboven 7Ø).
+- **Massa** met 7850 kg/m³, per diameter en in totaal.
+- De **dwarsstaven** staan recht in de lijst, zoals op de tekening; de haken om de
+  zijstaven (8.5) tekent dit blad niet en telt het niet mee in de lengte.
+
+Het **DXF-detail** (R12, ASCII) heeft een bemaatte plattegrond, doorsnede A-A in de lengte
+door de palen en B-B dwars boven een paal, met de hartlijnen en doorsneden van de staven, en
+de staaflijst. Lagen: BETON, WAPENING, MAATVOERING en TEKST; maten in mm, op ware grootte.
+In de titel van de tekening en van de staaflijst staat de status: *Ontwerpschema*, of
+*Vrijgegeven voor uitvoering* als het vinkje aan staat **en** het blad zegt dat de poer
+voldoet. Zonder dat oordeel (een verplichte toets ontbreekt, ongeldige invoer of een UC
+boven 1) blijft het een ontwerpschema, met de reden erbij. In de app bewaart de knop via de
+bewaardialoog, in de browser via de bestandskiezer of als download. De status is een
+waarde van het blad (`tekening_vrij`) en gaat mee met het project.
+
+`scripts/check-poer-staaflijst.mjs` rekent de lengtes met de hand na (uitgeschreven in de
+kop), legt de staaflijst naast de tekening en de toets (aantallen, diameters, staalvlak, en
+het recht deel van de trekband vanaf de paal tegen l_h en l_av van het blad), controleert
+dat elke staaf binnen de dekking ligt, dat het DXF geldig is en de wapening binnen het beton
+van elk aanzicht staat, en dat elke staaf in de IFCX een IfcReinforcingBar met geometrie,
+merk en diameter is.
+
+## 10. Fase 4: palenplan, vaste ids en revisies
+
+Beide poerbladen (twee palen, drie of vier palen) hebben op het scherm, onder de staaflijst,
+het onderdeel *Palenplan en revisie* (`components/calc/PoerKoppeling.tsx`). Op papier staat
+alleen de revisie, achter de status in de kop van de staaflijst.
+
+**Een palenplan inlezen.** Een palenplan is een IFCX met poeren (`IfcFooting`) en palen
+(`IfcPile`), van een tekenprogramma of een ander blad. De lezer (`components/calc/palenplan.ts`,
+op `leesIfcx` van de kern) zoekt per poer de palen waarvan het hart binnen het grondvlak van
+de poer ligt, en een kolom (`IfcColumn`) erop. Daaruit volgen het blad en zijn invoer:
+
+| Uit het plan | Wordt in het blad |
+|---|---|
+| twee palen | tweepaalspoer: `a_hoh`, `l_poer`, `b_poer` langs en dwars op de paallijn |
+| vier palen | poer op vier palen: `a_x`, `a_y`, `l_poer`, `b_poer` in de assen van het grondvlak |
+| drie palen | poer op drie palen: `a_3` (gemiddelde onderlinge afstand), `r_rand` (kleinste afstand paalhart tot rand) |
+| hoogte van de poer | `h_poer` |
+| paalmaat, rond of rechthoekig | `paalvorm`, `p_x`, `p_y`, gemeten in de assen van de poer; rond als de doorsnede twaalf of meer hoeken heeft (de omgeschreven cirkel) |
+| bovenkant paal min onderkant poer | `t_in` |
+| kolom | `kolomvorm`, `c_x`, `c_y` |
+| `ocss::poer::N_Ed`, `N_fr` (kN), `M_Edx`, `M_Edy` (kNm) op de poer, als ze er zijn | de kolomlasten (`F_Ed`, `F_fr` bij twee palen) |
+
+De wapening, het beton, de dekking en de lasten zonder attribuut blijven de invoer van het
+blad. Lasten uit een ander blad van het project gaan zoals altijd met een verwijzing in het
+invoerveld (`#ref.naam`, [projectmodel.md](projectmodel.md)). Het blad legt de palen
+symmetrisch om de kolom in zijn eigen assen; wat in het plan anders staat (de palen niet in
+een rechthoek of gelijkzijdige driehoek, de kolom niet in het midden, ongelijke palen, een
+ander aantal palen) is een melding bij die poer. Een poer gaat met *In dit blad* in het open
+blad, of met *Als nieuw blad* in een nieuw blad van de goede soort.
+
+**Vaste ids.** Een poer houdt de id uit het plan (`ocss::poer::id`, anders zijn naam, anders
+zijn pad), elke paal de zijne (`ocss::paal::id`), in de volgorde van de poerdefinitie. Ze
+staan als waarden in het blad (`poer_id`, `paal_ids`), met de plaats en de draaiing in het
+plan (`plan_x`, `plan_y`, `plan_z`, `plan_hoek`) en wat het blad overnam (`plan_inhoud`).
+De IFCX van de poer, ook in het projectbestand en de STEP, draagt de ids en staat op zijn
+plaats in het plan ([ifc-export.md](ifc-export.md)). Een staafgroep heeft een vaste sleutel
+uit de definitie (`band/x`, `beugel/1`, `randbeugel`), los van het merk, dat opschuift als
+er een staafsoort bijkomt.
+
+**Wijzigingen in het plan.** Wie het plan opnieuw inleest, ziet bij een gekoppeld blad
+per veld waar het blad en het plan verschillen, en of dat in het plan veranderde sinds het
+overnemen of in het blad zelf; *Uit het palenplan overnemen* zet de waarden van het plan in
+het blad.
+
+**Revisies** (`components/calc/poerRevisie.ts`). Een revisie hangt aan de inhoud van het
+detail: de maten van poer, palen en kolom, en per staafgroep de regel uit de staaflijst
+(aantal, diameter, vorm, zijlengtes, lengte) met de hoogte van de staven, op de millimeter.
+Zolang die gelijk is aan de vastgelegde revisie, geldt dat nummer; verandert er iets, ook
+door een wijziging uit het palenplan, dan staat meteen het volgende nummer in de titel van
+het detail, het DXF en de staaflijst, en `ocss::revisie` in de IFCX. Het scherm toont wat
+er sinds de vorige revisie veranderde. Vastleggen gebeurt bij het opslaan van het DXF-detail
+of de IFCX, of met de knop *Revisie vastleggen*: het nummer, de datum, de inhoud en die van
+de vorige revisie gaan als waarden in het blad (`poer_rev`, `poer_rev_datum`,
+`poer_rev_inhoud`, `poer_rev_vorig`) en met het project mee. Wie terugzet naar de
+vastgelegde inhoud, krijgt het oude nummer terug.
+
+**Handwerk wordt niet bewaard.** Het wapeningsdetail, het DXF en de IFCX komen altijd uit
+de definitie van het blad (de invoer via `poerDefinitie.ts` of `meerpaalDefinitie.ts`).
+Tekst, maten of verplaatste aanzichten die iemand in een getekend DXF toevoegt, staan in
+een nieuwe uitvoer niet meer; zet handwerk daarom in een eigen tekening die het detail als
+onderlegger gebruikt.
+
+`scripts/check-poer-koppeling.mjs` controleert dit met een klein verzonnen palenplan
+(`scripts/fixtures/palenplan-proef.ifcx`, gemaakt door `scripts/lib/palenplan-proef.mjs`)
+met een poer op vier en een op drie palen, met de handberekening in de kop: de overgenomen
+invoer, het doorrekenen, de palen teruggezet op het plan met hun ids, de revisies na een
+wijziging van de wapening en van het plan, het projectbestand en de STEP, en wat niet past.

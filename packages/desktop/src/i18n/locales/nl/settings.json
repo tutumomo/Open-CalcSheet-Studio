@@ -48,6 +48,10 @@
     "dark": "Donker",
     "blueprint": "Blueprint",
     "font": "Lettertype",
+    "lettertype": {
+      "ui": "Lettertype voor de interface",
+      "code": "Lettertype voor code"
+    },
     "uiFontSize": "UI-lettergrootte",
     "highContrastDark": "High contrast donker",
     "highContrastLight": "High contrast licht",
@@ -133,7 +137,12 @@
     "constructeurToevoegen": "Constructeur toevoegen",
     "constructeurVerwijderen": "Constructeur verwijderen",
     "geenConstructeurs": "Nog geen constructeurs. In het rapport kies je hieruit de verantwoordelijke en de uitvoerende constructeur.",
-    "bestandLezenMislukt": "lezen mislukt"
+    "bestandLezenMislukt": "lezen mislukt",
+    "kopTekst": "Koptekst",
+    "voetTekst": "Voettekst",
+    "kopVoetVoorbeeldKop": "{project}||{blad}",
+    "kopVoetVoorbeeldVoet": "{bureau}|pagina {pagina} van {paginas}|{datum}",
+    "kopVoetHint": "De kop en de voet van elke pagina van een losse uitdraai. Links, midden en rechts gescheiden door |. Ingevuld worden {bureau}, {project}, {blad}, {pagina}, {paginas} en {datum}. Leeg: zoals de app ze altijd maakt."
   },
   "mcp": {
     "intro": "Een AI-assistent (bijvoorbeeld Claude Code, via MCP) of een ander programma (via de REST-API) kan met deze app werken: alles wat jij in de app kunt, van project openen en opslaan tot bladen toevoegen, invoer zetten, doorrekenen en exporteren. De server luistert alleen op deze computer (127.0.0.1) en vraagt een token. Wijzigingen op deze tab gelden direct.",

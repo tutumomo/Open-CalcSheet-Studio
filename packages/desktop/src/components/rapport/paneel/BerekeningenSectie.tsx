@@ -1,12 +1,15 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { evaluate, parse } from "@ifc-calc/core";
-import { rekentaalImageUrls, rekentaalIncludes } from "../../../templates/rekentaal-includes";
+import { rekentaalImageUrls, rekentaalIncludes, rekentaalIncludeStaat } from "../../../templates/rekentaal-includes";
 import { bronVoorUitvoer } from "../../../templates/vertalingen";
 import { projectScope } from "../../../store/projectGegevens";
 import { useProjectStore } from "../../../store/projectStore";
+import { bladNormUit, normAfwijking } from "../../../rapport/normen/keuze";
 import { metToetsingen } from "../../../rekenen/toetsCache";
-import { staatInHoofdstuk } from "../../../rapport/opzet";
+import { staatInHoofdstuk, type Knoop, losseBladen } from "../../../rapport/opzet";
+import { useNormkeuze } from "../../../store/actiefBlad";
+import { bladNormTekst } from "../../calc/BladNorm";
 import { leesResultaat, samenvatting, type Resultaat } from "../../calc/bladResultaat";
 import { bladSoortVan, bladVoorOpzet } from "../../calc/bladSoorten";
 import BeeldenInvoer from "./BeeldenInvoer";
@@ -28,7 +31,7 @@ function useUitkomsten(taal: string): Map<string, Uitkomst> {
   const gegevens = useProjectStore((s) => s.gegevens);
   return useMemo(() => {
     const scope = projectScope(gegevens);
-    const opties = { includes: rekentaalIncludes, imageUrls: rekentaalImageUrls };
+    const opties = { includes: rekentaalIncludes, includeStaat: rekentaalIncludeStaat, imageUrls: rekentaalImageUrls };
     const uit = new Map<string, Uitkomst>();
     for (const ex of exemplaren) {
       try {
@@ -46,14 +49,15 @@ function useUitkomsten(taal: string): Map<string, Uitkomst> {
 }
 
 /**
- * Sectie Berekeningen (hoofdstuk 6): per rekenblad de samenvatting die in
- * het rapport komt, een eigen toelichting, en de keuze of de volledige
- * uitwerking in het hoofdstuk zelf staat of in bijlage A.
+ * Sectie Berekeningen: per rekenblad de samenvatting die in het rapport komt,
+ * een eigen toelichting, en de keuze of de volledige uitwerking in het hoofdstuk
+ * zelf staat of in bijlage A.
  */
-export default function BerekeningenSectie() {
-  const { t } = useTranslation("rapport");
+export default function BerekeningenSectie({ knoop, titel }: { knoop: Knoop; titel: string }) {
+  const { t, i18n } = useTranslation("rapport");
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const zet = useProjectStore((s) => s.zetRapportVeld);
+  const k = useNormkeuze();
   const rapport = useRapport();
   const stand = useOpzetStand();
   const uitkomsten = useUitkomsten(rapport.taal);
@@ -61,8 +65,8 @@ export default function BerekeningenSectie() {
   return (
     <Sectie
       id="berekeningen"
-      titel={t("secties.berekeningen")}
-      hoofdstuk="berekeningen"
+      titel={titel}
+      hoofdstuk={knoop.id}
       intro={t("berekeningen.intro")}
     >
       {exemplaren.length === 0 && <p className="rapport-hint">{t("berekeningen.geenBladen")}</p>}
@@ -83,9 +87,14 @@ export default function BerekeningenSectie() {
           hint={t("berekeningen.bijlageParagrafenUitleg")}
         />
       )}
-      {exemplaren.map((ex) => {
+      {/* Een blad dat een onderdeel van het rapport invult, staat daar en niet hier. */}
+      {losseBladen(rapport, exemplaren.map(bladVoorOpzet)).map(({ id }) => exemplaren.find((e) => e.id === id)!).map((ex) => {
         const uitkomst = uitkomsten.get(ex.id);
-        const r = uitkomst?.resultaat;
+        const afwijking = normAfwijking(k, bladNormUit(ex.source));
+        // Een oordeel volgens een ander stelsel dan dat van dit land: dan staat er niet getoetst, net als op papier.
+        const r = uitkomst && afwijking?.soort === "eigen"
+          ? { ...uitkomst.resultaat, voldoet: null, nietGetoetst: true }
+          : uitkomst?.resultaat;
         // Zonder UC, oordeel of eigen kop zegt de samenvatting niets meer dan de naam.
         const zegtIets = !!r && (r.titel !== ex.naam || r.uc !== null || r.voldoet !== null);
         const plaats = stand.blad(ex.id);
@@ -105,6 +114,7 @@ export default function BerekeningenSectie() {
                 </span>
               )}
             </div>
+            {afwijking && <p className="rapport-melding-blok rapport-hint">{bladNormTekst(t, afwijking, k, i18n.language)}</p>}
             {/* De samenvatting is de tekst zoals hij in het rapport komt. */}
             {r && zegtIets && <p className="rapport-samenvatting">{samenvatting(r, rapport.taal)}</p>}
             {uitkomst?.fout && (

@@ -2,6 +2,7 @@ import { rekentaalDemo } from "./rekentaal-demo";
 import { balklaag } from "./balklaag";
 import { ligger } from "./ligger";
 import { tweepaalspoer } from "./tweepaalspoer";
+import { meerpaalspoer } from "./meerpaalspoer";
 import { doorsnedeSpanningen } from "./doorsnede-spanningen";
 // 台灣版（rc112 混凝土結構設計規範）
 import { twRcBeam } from "./tw-rc-beam";
@@ -31,12 +32,15 @@ import { twBridgeSeismic } from "./tw-bridge-seismic";
 import { twWoodMember } from "./tw-wood-member";
 
 import voorgespannenHeipaal from "./voorgespannen-heipaal.cpd?raw";
+import vloerOpPalen from "./vloer-op-palen.cpd?raw";
 
 export const templates: Record<string, string> = {
   "balklaag": balklaag,
   "voorgespannen-heipaal": voorgespannenHeipaal,
+  "vloer-op-palen": vloerOpPalen,
   "ligger": ligger,
   "tweepaalspoer": tweepaalspoer,
+  "meerpaalspoer": meerpaalspoer,
   "doorsnede-spanningen": doorsnedeSpanningen,
   "rekentaal-demo": rekentaalDemo,
   // 台灣版模組

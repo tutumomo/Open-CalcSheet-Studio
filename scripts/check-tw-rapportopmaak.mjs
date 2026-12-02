@@ -16,6 +16,7 @@
  * Draaien:  node scripts/check-tw-rapportopmaak.mjs
  * Vereist een gebouwde core:  npm --prefix packages/core run build
  */
+import "./lib/talen.mjs";
 import { normaliseerRapport, standaardRapport } from "../packages/desktop/src/rapport/model.ts";
 import { standaardTeksten } from "../packages/desktop/src/rapport/standaardteksten.ts";
 import { bijschriften, bijschriftSleutel } from "../packages/desktop/src/rapport/tw/nummering.ts";

@@ -2,97 +2,36 @@ import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { getSetting } from "../store";
+import { IN_WERKPLEK } from "../werkplek/werkplek";
 
-// English
-import enCommon from "./locales/en/common.json";
-import enRibbon from "./locales/en/ribbon.json";
-import enBackstage from "./locales/en/backstage.json";
-import enSettings from "./locales/en/settings.json";
-import enFeedback from "./locales/en/feedback.json";
-import enWerkruimte from "./locales/en/werkruimte.json";
-import enRapport from "./locales/en/rapport.json";
-import enRekentaal from "./locales/en/rekentaal.json";
-import enBeelden from "./locales/en/beelden.json";
-import enTekenen from "./locales/en/tekenen.json";
-import enLibrary from "./locales/en/library.json";
-import enGewichten from "./locales/en/gewichten.json";
-import enAi from "./locales/en/ai.json";
-// Dutch
-import nlCommon from "./locales/nl/common.json";
-import nlRibbon from "./locales/nl/ribbon.json";
-import nlBackstage from "./locales/nl/backstage.json";
-import nlSettings from "./locales/nl/settings.json";
-import nlFeedback from "./locales/nl/feedback.json";
-import nlWerkruimte from "./locales/nl/werkruimte.json";
-import nlRapport from "./locales/nl/rapport.json";
-import nlRekentaal from "./locales/nl/rekentaal.json";
-import nlBeelden from "./locales/nl/beelden.json";
-import nlTekenen from "./locales/nl/tekenen.json";
-import nlLibrary from "./locales/nl/library.json";
-import nlGewichten from "./locales/nl/gewichten.json";
-import nlAi from "./locales/nl/ai.json";
-// 台灣版（zh-TW）
-import twCommon from "./locales/zh-TW/common.json";
-import twRibbon from "./locales/zh-TW/ribbon.json";
-import twBackstage from "./locales/zh-TW/backstage.json";
-import twSettings from "./locales/zh-TW/settings.json";
-import twFeedback from "./locales/zh-TW/feedback.json";
-import twWerkruimte from "./locales/zh-TW/werkruimte.json";
-import twRapport from "./locales/zh-TW/rapport.json";
-import twRekentaal from "./locales/zh-TW/rekentaal.json";
-import twBeelden from "./locales/zh-TW/beelden.json";
-import twTekenen from "./locales/zh-TW/tekenen.json";
-import twLibrary from "./locales/zh-TW/library.json";
-import twGewichten from "./locales/zh-TW/gewichten.json";
-import twAi from "./locales/zh-TW/ai.json";
+import { NAMESPACES, RESOURCES } from "./bundels";
+import { BRONTAAL, TALEN } from "./talen";
 
+/** De keuzes voor de taal van de app: automatisch, en dan de talen uit talen.ts. */
 export const LANGUAGES = [
   { code: "auto", name: "Auto-detect" },
-  { code: "zh-TW", name: "繁體中文" },
-  { code: "en", name: "English" },
-  { code: "nl", name: "Nederlands" },
+  ...TALEN.map((t) => ({ code: t.code, name: t.naam })),
 ];
 
 /**
- * 台灣版：預設語言直接為繁體中文（zh-TW）。
- * 若設定中選 "auto"，則自動跟隨系統語言。
+ * De taal waarin de app start zolang de gebruiker niets kiest: 繁體中文（台灣版）。
+ * Met "auto" in de instellingen volgt de app de taal van het systeem.
  */
 export const STANDAARD_TAAL = "zh-TW";
 
-// Van de sjabloon: common, ribbon, backstage, settings, feedback. Van deze app:
-// werkruimte (project, panelen, modulekiezer), rapport (het rapportpaneel),
-// rekentaal (tab Rekentaal, taalreferentie, editor), beelden (parametrische beelden)
-// tekenen (tab Tekenen, de tekeneditor), library (de Library in het projectpaneel) en
-// gewichten (de gewichtenbibliotheek) en ai (de AI-zijbalk).
-const ns = ["common", "ribbon", "backstage", "settings", "feedback", "werkruimte", "rapport", "rekentaal", "beelden", "tekenen", "library", "gewichten", "ai"];
-
-i18next
-  .use(LanguageDetector)
+// De namespaces zijn de bestanden in locales/<taal>/ (bundels.ts): van de sjabloon common,
+// ribbon, backstage, settings, feedback; van deze app onder meer werkruimte, rapport,
+// rapportteksten (wat het rapport meelevert), rekentaal, beelden, tekenen, library en gewichten.
+// In de werkplek geen taaldetectie: het frame heeft geen opslag, en de host geeft de taal.
+(IN_WERKPLEK ? i18next : i18next.use(LanguageDetector))
   .use(initReactI18next)
   .init({
-    resources: {
-      en: {
-        common: enCommon, ribbon: enRibbon, backstage: enBackstage, settings: enSettings, feedback: enFeedback,
-        werkruimte: enWerkruimte, rapport: enRapport, rekentaal: enRekentaal, beelden: enBeelden, tekenen: enTekenen, library: enLibrary,
-        gewichten: enGewichten, ai: enAi,
-      },
-      nl: {
-        common: nlCommon, ribbon: nlRibbon, backstage: nlBackstage, settings: nlSettings, feedback: nlFeedback,
-        werkruimte: nlWerkruimte, rapport: nlRapport, rekentaal: nlRekentaal, beelden: nlBeelden, tekenen: nlTekenen, library: nlLibrary,
-        gewichten: nlGewichten, ai: nlAi,
-      },
-      // 台灣版
-      "zh-TW": {
-        common: twCommon, ribbon: twRibbon, backstage: twBackstage, settings: twSettings, feedback: twFeedback,
-        werkruimte: twWerkruimte, rapport: twRapport, rekentaal: twRekentaal, beelden: twBeelden, tekenen: twTekenen, library: twLibrary,
-        gewichten: twGewichten, ai: twAi,
-      },
-    },
-    ns,
+    resources: RESOURCES,
+    ns: NAMESPACES,
     // Meteen in de standaardtaal beginnen; de bewaarde keuze volgt hieronder.
     lng: STANDAARD_TAAL,
     defaultNS: "common",
-    fallbackLng: "zh-TW",
+    fallbackLng: BRONTAAL,
     interpolation: { escapeValue: false },
     detection: {
       order: ["navigator"],
@@ -105,21 +44,33 @@ i18next.on("languageChanged", (lng) => {
 });
 
 // Load saved language from Tauri store on startup
+// In de werkplek van de SuperCloud gaat de taal van de gebruiker daar voor; een
+// taal die de app niet kent, wordt Engels. Verandert hij daar, dan meldt de host
+// dat met `openaec-host-preferences`.
+const hostTaal = (): string | undefined => {
+  const taal = (window as { openaecHost?: { taal?: string } }).openaecHost?.taal;
+  if (!taal) return undefined;
+  return Object.keys(i18next.options.resources || {}).includes(taal) ? taal : "en";
+};
 getSetting("language", STANDAARD_TAAL).then((lang) => {
-  changeLanguage(lang);
+  changeLanguage(hostTaal() ?? lang);
 });
+if (IN_WERKPLEK) {
+  window.addEventListener("openaec-host-preferences", () => {
+    const taal = hostTaal();
+    if (taal) void changeLanguage(taal);
+  });
+}
 
 export function changeLanguage(lang: string) {
   if (lang === "auto") {
-    const raw = typeof navigator !== "undefined" ? (navigator.language || "zh-TW") : "zh-TW";
-    const supported = Object.keys(i18next.options.resources || {});
-    // 優先精確匹配（例如 zh-TW），次之依語系前綴（例如 zh 匹配 zh-TW）
-    const matched =
-      supported.find((s) => s.toLowerCase() === raw.toLowerCase()) ||
-      (raw.startsWith("zh") ? supported.find((s) => s.startsWith("zh")) : undefined) ||
-      supported.find((s) => s === raw.split("-")[0]);
-    const finalLang = matched || STANDAARD_TAAL;
-    return i18next.changeLanguage(finalLang);
+    // 優先精確匹配（例如 zh-TW），次之依語系前綴（例如 zh 匹配 zh-TW），最後英文。
+    const raw = typeof navigator !== "undefined" ? navigator.language || "" : "";
+    const codes = TALEN.map((t) => t.code);
+    const exact = codes.find((c) => c.toLowerCase() === raw.toLowerCase());
+    const prefix = raw.startsWith("zh") ? codes.find((c) => c.startsWith("zh")) : undefined;
+    const short = codes.find((c) => c === raw.split("-")[0]);
+    return i18next.changeLanguage(exact ?? prefix ?? short ?? BRONTAAL);
   }
   return i18next.changeLanguage(lang);
 }

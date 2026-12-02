@@ -11,40 +11,75 @@
  * dat opnieuw aan de beurt zou komen levert niets, en de verwijzing geeft dan de
  * melding dat de waarde niet gevonden is. Alleen de rekenbladen tellen; een
  * spreadsheet of tekenblad heeft geen waarden om over te nemen.
+ *
+ * Een invoerveld kan ook een cel uit een spreadsheet-blad nemen: `#3.Blad1!B4 kN`. Die
+ * cellen worden hier gelezen (spreadsheetCellen.ts) en gaan met het blad mee als
+ * `cellen`; zo horen ze ook in de sleutel van de doorrekening, en rekent een blad opnieuw
+ * zodra de cel verandert.
  */
-import { evaluateMetScope, parse, verwijzingNaam, verwijzingenIn, type EvalOpties, type ParseOptions } from "@ifc-calc/core";
+import {
+  celVerwijzingenIn, evaluateMetScope, naamInScope, parse, verwijzingNaam, verwijzingenIn,
+  type CelVerwijzing, type CelWaarde, type EvalOpties, type ParseOptions,
+} from "@ifc-calc/core";
+import { isSpreadsheetBlad } from "../store/spreadsheetBlad.ts";
+import { celWaarden } from "./spreadsheetCellen.ts";
 
 /** Een blad waarnaar verwezen wordt: wat nodig is om het door te rekenen. */
 export interface VerwijsBlad {
   ref: string;
   source: string;
   waarden: Record<string, string>;
+  /** De gekoppelde cellen uit dit blad, op hun naam in de scope (`celNaam`). */
+  cellen?: Record<string, CelWaarde>;
 }
 
 interface MetRef {
   ref?: string;
   source: string;
   waarden: Record<string, string>;
+  templateId?: string;
+  xlsx?: { data: string };
 }
 
 /**
  * De bladen waarnaar dit blad verwijst, en waarnaar die op hun beurt verwijzen;
- * elk blad één keer. Een onbekend kenmerk slaat over.
+ * elk blad één keer. Een onbekend kenmerk slaat over. Een spreadsheet-blad waarvan een
+ * cel in een invoerveld staat, komt erbij met de waarden van die cellen.
  */
 export function verwezenBladen(source: string, waarden: Record<string, string>, alle: readonly MetRef[]): VerwijsBlad[] {
   const perRef = new Map<string, MetRef>();
-  for (const e of alle) if (e.ref && e.source.trim()) perRef.set(e.ref, e);
+  for (const e of alle) if (e.ref && !perRef.has(e.ref)) perRef.set(e.ref, e);
   const uit: VerwijsBlad[] = [];
   const gezien = new Set<string>();
+  // De gekoppelde cellen per blad, uit dit blad en uit elk blad waarnaar het verwijst.
+  const cellen = new Map<string, CelVerwijzing[]>();
+  const noteerCellen = (w: Record<string, string>) => {
+    for (const c of celVerwijzingenIn(w)) {
+      const lijst = cellen.get(c.ref) ?? [];
+      lijst.push(c);
+      cellen.set(c.ref, lijst);
+    }
+  };
+  noteerCellen(waarden);
   const open = verwijzingenIn(source, waarden).map((v) => v.ref);
   while (open.length) {
     const ref = open.shift()!;
     if (gezien.has(ref)) continue;
     gezien.add(ref);
     const blad = perRef.get(ref);
-    if (!blad) continue;
+    if (!blad || !blad.source.trim()) continue;
     uit.push({ ref, source: blad.source, waarden: blad.waarden });
+    noteerCellen(blad.waarden);
     for (const v of verwijzingenIn(blad.source, blad.waarden)) if (!gezien.has(v.ref)) open.push(v.ref);
+  }
+  // Een blad dat er niet (meer) is, krijgt niets: het invoerveld meldt dan dat de bron ontbreekt.
+  for (const [ref, lijst] of cellen) {
+    const blad = perRef.get(ref);
+    if (!blad) continue;
+    const gelezen = celWaarden(blad, isSpreadsheetBlad(blad), lijst);
+    const al = uit.find((b) => b.ref === ref);
+    if (al) al.cellen = { ...al.cellen, ...gelezen };
+    else uit.push({ ref, source: "", waarden: {}, cellen: gelezen });
   }
   return uit;
 }
@@ -61,8 +96,12 @@ export function scopeMetVerwijzingen(
   opties: ParseOptions,
   evalOpties: EvalOpties,
 ): Record<string, unknown> {
+  // De gekoppelde cellen, voor dit blad en voor elk blad dat het eerst doorrekent.
+  let metCellen = scope;
+  for (const b of bladen) if (b.cellen) metCellen = { ...metCellen, ...b.cellen };
   const nodig = verwijzingenIn(source, waarden);
-  if (nodig.length === 0) return scope;
+  if (nodig.length === 0) return metCellen;
+  scope = metCellen;
   const perRef = new Map(bladen.map((b) => [b.ref, b]));
   const doorgerekend = new Map<string, Record<string, unknown> | null>();
 
@@ -97,7 +136,7 @@ export function scopeMetVerwijzingen(
       } catch (err) {
         if (doorgeven && err instanceof Kring) throw err;
       }
-      const waarde = s?.[v.naam.replace(/,/g, "_")];
+      const waarde = s?.[naamInScope(v.naam)];
       if (waarde !== undefined) uit[verwijzingNaam(v.ref, v.naam)] = waarde;
     }
     return uit;

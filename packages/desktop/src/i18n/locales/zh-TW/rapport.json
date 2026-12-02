@@ -15,7 +15,10 @@
     "berekeningen": "結構計算",
     "bijlagen": "附錄",
     "bureau": "事務所",
-    "tw": "台灣計算書版面"
+    "tw": "台灣計算書版面",
+    "opzet": "計算書架構",
+    "hoofdstuk": "第 {{nummer}} 章",
+    "hoofdstukken": "章節"
   },
   "algemeen": {
     "omhoog": "上移",
@@ -88,6 +91,8 @@
     },
     "opzetSoort": "報告架構",
     "opzetSoortHint": "選取結構計算書的章節架構標準。",
+    "normenHint": "依專案資料中的國家／地區而定。自行輸入的文字維持原樣。",
+    "land": "國家或地區",
     "opzetSoortOpties": {
       "tw": "台灣結構計算書架構",
       "eurocode": "歐洲規範（Eurocode）架構"
@@ -243,7 +248,8 @@
     "zelfInvullen": "—（請輸入數值）",
     "verplicht": "請輸入數值",
     "leegIsTabel": "空白＝採用表列值",
-    "eigenWaarde": "自訂值"
+    "eigenWaarde": "自訂值",
+    "omschrijvingRapport": "報告中的說明"
   },
   "opbouw": {
     "geen": "此群組尚無構造組合。",
@@ -289,7 +295,8 @@
     "rangschikUitleg": "把所有區塊重新整齊地上下排列；各自調整過的位置會被取消",
     "leeg": "尚無載重。請用上方按鈕新增。",
     "blokUitleg": "點選可編輯，拖曳可移動",
-    "inBladen": "表單中的符號：{{symbool}}"
+    "inBladen": "表單中的符號：{{symbool}}",
+    "bewerken": "編輯"
   },
   "berekeningen": {
     "intro": "專案中的每張計算表都會有一節摘要與自訂備註。完整的計算輸出置於附錄 A，除非您將其直接納入本章節中。",
@@ -318,7 +325,9 @@
   },
   "markdownBlad": {
     "soort": "Markdown",
-    "ontbreekt": "缺少此計算表的內文。"
+    "ontbreekt": "缺少此計算表的內文。",
+    "soortRtf": "RTF 檔案",
+    "soortBereik": "活頁簿範圍"
   },
   "spreadsheetBlad": {
     "soort": "試算表",
@@ -507,6 +516,40 @@
       "vulling": "填實率",
       "vloerDaken": "樓板、屋頂",
       "wanden": "牆體"
+    },
+    "lokaal": {
+      "teBevestigen": "待確認",
+      "bron": "資料來源",
+      "nietIngevuld": "未填寫",
+      "veiligheid": "安全或風險等級",
+      "normenKop": "適用規範：{{land}}",
+      "editieTeBevestigen": "版次待確認",
+      "combinatie": "組合",
+      "formule": "公式",
+      "combinatiesNietIngevuld": "載重組合：未填寫。",
+      "factorenAanbevolen": "EN 1990 之建議值，除非本專案另有變更；國家附錄可變更該值。",
+      "factorenGeneratie2": "第二世代：係數依 EN 1990:2023 及其國家附錄而定。",
+      "belasting": "載重",
+      "sneeuwPlatDak": "平屋頂雪載重 s",
+      "stuwdruk": "動壓 q",
+      "klassenNietIngevuld": "使用載重：未填寫。",
+      "onderwerpen": {
+        "belastingen": "載重",
+        "wind": "風力",
+        "sneeuw": "雪載重",
+        "aardbeving": "地震",
+        "beton": "混凝土",
+        "staal": "鋼結構",
+        "hout": "木材",
+        "metselwerk": "砌石",
+        "funderingen": "基礎"
+      }
+    },
+    "bladNorm": {
+      "eigen": "此計算表依 {{normen}}（Eurocode），而非本專案所選規範（{{land}}）。其結果不構成對該些規範之檢核。",
+      "bijlage": "此計算表依 {{normen}} 及其荷蘭國家附錄，而非本專案之選用值（{{land}}）。請對照當地適用規範檢核其數值。",
+      "zonderBijlage": "此計算表依 {{normen}}，未含本專案之國家附錄選用值（{{land}}）。請對照當地適用規範檢核其數值。",
+      "generatie": "此計算表依 Eurocode 第一世代（{{normen}}），而本專案採用第二世代。"
     }
   },
   "tw": {
@@ -539,5 +582,158 @@
     "figurenHint": "檢核章節內的設計圖在標題欄加「圖 x-y」；置於附錄 A 的圖仍用附錄編號。",
     "kopVoorbeeld": "{titel} — {projectnaam}",
     "voetVoorbeeld": "{kenmerk} · {datum} · 第 {revisie} 版"
+  },
+  "opzet": {
+    "intro": "本計算書的章節、小節與文字區塊。此處的變更僅保留於本計算書。可另存為範本，讓下一份計算書以相同方式開始，或分享自訂的計算書格式。",
+    "indeling": "章節、小節與文字區塊",
+    "statusIngebouwd": "本計算書沿用內建範本 {{naam}}。該範本無法覆寫：此處的變更僅保留於本計算書。",
+    "statusEigen": "本計算書擁有自訂架構，基底為 {{naam}}。",
+    "statusTemplate": "本計算書以範本 {{naam}} 為起點並保留自訂副本：日後變更該範本不會影響本計算書。",
+    "huisstijlUitTemplate": "事務所樣式取自範本。",
+    "openen": "開啟範本…",
+    "openenUitleg": "將範本檔套用至本計算書，並儲存於自訂範本中。自行輸入的文字維持原樣。",
+    "openenTitel": "開啟計算書範本",
+    "filter": "計算書範本",
+    "bewaren": "另存為範本…",
+    "bewarenUitleg": "將本計算書的架構與文字儲存為可分享的檔案。",
+    "bewarenTitel": "儲存計算書範本",
+    "standaardInstellen": "設為預設",
+    "standaardUitleg": "將本計算書的架構與文字保留為每份新計算書的範本。",
+    "terug": "回到內建範本",
+    "terugUitleg": "使本計算書重新採用內建範本。自行輸入的文字維持原樣。",
+    "terugVraag": "回到內建範本 {{naam}}？自行輸入的文字仍保留於計算書中，被移除的部分亦可還原。",
+    "naam": "範本名稱",
+    "eigenNaam": "我的計算書格式",
+    "geopend": "範本 {{naam}} 已套用於本計算書。",
+    "toegepast": "範本 {{naam}} 已套用於本計算書。",
+    "bewaard": "已儲存為 {{bestand}}。",
+    "alsStandaard": "{{naam}} 已設為新計算書的預設範本。",
+    "standaardVoorNieuw": "新計算書的預設範本",
+    "standaardHint": "既有計算書保留各自副本，不會變更。",
+    "eigenTemplates": "我的範本",
+    "toepassen": "套用",
+    "toepassenUitleg": "將此範本套用於本計算書。自行輸入的文字維持原樣。",
+    "templateVerwijderen": "移除範本",
+    "templateVerwijderenVraag": "移除範本 {{naam}}？曾使用該範本的計算書將保留各自副本。",
+    "geenBerekeningen": "本計算書沒有「結構計算」章節，所有計算表將置於附錄 A。新增「結構計算」區塊即可恢復該章節。",
+    "titel": "標題",
+    "pagina": "新頁",
+    "rekenblok": "計算區塊",
+    "rekenblokUitleg": "此區塊由應用程式依專案資料與規範填入。可放置、移動與重新命名，但無法取代其內容。",
+    "hoger": "提升一階",
+    "dieper": "下降一階",
+    "verwijderen": "自計算書移除",
+    "toevoegen": "新增",
+    "toevoegenAan": "新增至 {{titel}}",
+    "nieuwHoofdstuk": "新增章節",
+    "nieuweParagraaf": "新增小節",
+    "nieuwTekstblok": "新增文字區塊",
+    "rekenblokken": "計算區塊",
+    "weggehaald": "已移除部分",
+    "weggehaaldUitleg": "這些部分未納入計算書，但文字會保留，還原時即可重新出現。",
+    "terugzetten": "還原",
+    "vergeten": "永久刪除",
+    "vergetenVraag": "永久刪除 {{titel}} 及其文字？",
+    "meerMeldingen": "另有 {{aantal}} 則。",
+    "landGezet": "專案的國家／地區已設為 {{land}}。",
+    "fouten": {
+      "teGroot": "{{bestand}} 過大，無法作為計算書範本。未做任何變更。",
+      "geenJson": "{{bestand}} 無法讀取。未做任何變更。",
+      "geenTemplate": "{{bestand}} 不是計算書範本。未做任何變更。",
+      "geenOpzet": "{{bestand}} 沒有章節。未做任何變更。",
+      "lezen": "無法讀取檔案：{{fout}}",
+      "bewaren": "無法儲存範本：{{fout}}"
+    },
+    "meldingen": {
+      "geenKnoop": "已略過無法讀取的部分。",
+      "onbekendeInhoud": "部分 {{id}} 使用此版本未知的區塊（{{waarde}}）：該區塊已略過。",
+      "dubbelId": "另一個名為 {{id}} 的部分已另行指派識別碼。",
+      "ongeldigId": "識別碼無法使用（{{waarde}}）的部分已改配新碼。",
+      "dubbelBlok": "區塊 {{id}} 重複列出：後者已略過。",
+      "geenTitel": "部分 {{id}} 沒有可讀的標題。",
+      "teDiep": "巢狀過深的部分已往上移。",
+      "blokMetKinderen": "原置於區塊 {{id}} 之下的部分已改置於其旁：計算區塊本身不含子部分。",
+      "berekeningenVerplaatst": "「結構計算」章節已移至最上層：計算表將置於其下。",
+      "teVeel": "檔案的部分數量過多：其餘已略過。",
+      "nieuwereVersie": "檔案來自較新版本的應用程式（格式 {{waarde}}）：此版本未知的內容已略過。",
+      "geenNaam": "檔案沒有名稱。",
+      "onbekendeTekst": "{{id}} 的文字已略過：無此部分。",
+      "onbekendLand": "範本指定了此應用程式不明的國家／地區（{{waarde}}）：維持專案的國家／地區。"
+    }
+  },
+  "lokaal": {
+    "invullen": "填寫在當地（{{land}}）適用的內容，並附資料來源。這些數值不會自動取得或代填：須取自規範中的圖或表。",
+    "teBevestigen": "尚未經官方來源確認：請對照規範檢核此數值。",
+    "bron": "這些數值的資料來源",
+    "bronVoorbeeld": "例如 國家附錄、圖或表、日期",
+    "bronHint": "顯示於報告中這些數值之下。",
+    "norm": "規範：",
+    "editieTeBevestigen": "版次待確認",
+    "waardenBron": "數值公布之來源",
+    "sneeuwPlatDak": "平屋頂雪載重 s",
+    "stuwdruk": "本計算書採用之動壓 q",
+    "nietBerekend": "依該國規範而定；由您填入，應用程式並未在此計算。",
+    "klassenUitleg": "此處（{{land}}）應用程式未載使用載重：請自規範填入 q_k 與 Q_k。",
+    "factorenAanbevolen": "EN 1990 之建議值（{{land}}）。國家附錄可變更該值：請檢核並於此調整。",
+    "factorenGeneratie2": "第二世代：尚無公開來源載明 EN 1990:2023 之最終係數，故未填入任何數值。請自規範及其國家附錄填入。",
+    "psiKop": "ψ 係數（EN 1990，表 A1.1）",
+    "combinatiesUitleg": "此處（{{land}}）無 Eurocode：請依規範原文填入載重組合。",
+    "combinatieToevoegen": "新增組合",
+    "formuleVoorbeeld": "例如 1.2D + 1.6L",
+    "vervormingen": "在荷蘭境外不填入這些限值：請填入該國適用的限值。",
+    "levensduur": "{{jaren}} 年",
+    "veiligheidHint": "取自當地適用規範（{{land}}）的等級，例如風險或重要性分類。留空：不在報告中顯示。",
+    "alleenVerwijzing": "此處（{{land}}）應用程式僅有規範參考資料，且部分內容無法確認。請參閱專案資料。"
+  },
+  "documentExport": {
+    "momentopname": "{{project}} 之快照，版次 {{revisie}}，以 Open CalcSheet Studio 於 {{moment}} 產生。本文件中的數值、公式與檢核不會重新計算：此處的變更不會重算，也不會回饋至計算。",
+    "voet": "{{project}} · 版次 {{revisie}} · 快照 {{moment}}",
+    "zonderRevisie": "無版次",
+    "pdfNietOpgenomen_one": "附錄：{{bestand}}（{{count}} 頁），未納入本文件。",
+    "pdfNietOpgenomen_other": "附錄：{{bestand}}（{{count}} 頁），未納入本文件。",
+    "iframeNietOpgenomen": "外部頁面 {{adres}}：未納入本文件。",
+    "jsNietOpgenomen": "指令碼輸出：未納入本文件。",
+    "ingebedNietOpgenomen": "內嵌內容（{{soort}}）：未納入本文件。",
+    "beeldNietOpgenomen": "[未納入圖片]"
+  },
+  "koppeling": {
+    "lezen": "讀取來源…",
+    "ontbreekt": "找不到來源（{{bestand}}）。此為已儲存的副本，最後讀取於 {{datum}}。",
+    "fout": "無法更新來源（{{bestand}}）：{{reden}}。此為已儲存的副本，最後讀取於 {{datum}}。",
+    "geenToegang": "未取得檔案存取權，無法讀取來源（{{bestand}}）。此為已儲存的副本，最後讀取於 {{datum}}。",
+    "reden": {
+      "ongeldig": "參照「{{detail}}」不是範圍名稱，也不是含儲存格的工作表",
+      "naamOntbreekt": "活頁簿中沒有範圍名稱「{{detail}}」",
+      "naamKapot": "範圍名稱指向已不存在的儲存格（{{detail}}）",
+      "meerdereGebieden": "範圍名稱由一個以上區域組成（{{detail}}）",
+      "bladOntbreekt": "活頁簿中沒有工作表「{{detail}}」",
+      "teGroot": "範圍 {{detail}} 過大，超出單一表格可容納範圍",
+      "leesFout": "無法讀取檔案",
+      "geenRtf": "此檔案不是 RTF 檔",
+      "geenWerkmap": "此檔案不是活頁簿（.xlsx）"
+    }
+  },
+  "alsBlad": {
+    "maak": "轉為含計算文字的計算表",
+    "maakUitleg": "將此部分轉為含計算文字、輸入與輸出的計算表，與模組相同。符號置於 #global 區塊中，於每張計算表皆可使用。報告於此顯示該計算表的輸出。可藉復原回復一切。",
+    "uitBlad": "此部分取自計算表 {{naam}}：計算文字可自行修改，符號置於 #global 區塊中。報告於此顯示該計算表的輸出。",
+    "open": "開啟計算表",
+    "los": "回到表單",
+    "losUitleg": "報告於此重新顯示表單。計算表保留並移至結構計算；數值在計算表中，而非表單中。",
+    "vloerenDaken": "樓板與屋頂",
+    "wanden": "牆體"
+  },
+  "uitBladen": {
+    "keuze": "以計算表組成計算書",
+    "uitleg": "此時計算書的章節即為專案樹狀目錄中的計算表，依其順序排列，每張計算表含計算文字、輸入與輸出。含固定章節的表單會消失；其內容會保留，關閉此選項時即可恢復。",
+    "uitlegAan_one": "計算書由專案樹狀目錄中的計算表組成：{{count}} 張計算表作為章節或小節，其餘置於附錄 A。可在每張計算表的輸出上方選擇其在計算書中的角色。",
+    "uitlegAan_other": "計算書由專案樹狀目錄中的計算表組成：{{count}} 張計算表作為章節或小節，其餘置於附錄 A。可在每張計算表的輸出上方選擇其在計算書中的角色。"
+  },
+  "alsBladen": {
+    "knop": "章節轉為計算表",
+    "uitleg": "將本計算書的每個章節轉為計算表，其計算文字即為計算書目前顯示的內容。",
+    "geenVoorbeeld": "報告預覽尚未完成。請等待右側完成後再試。",
+    "blijvendTitel": "永久載重",
+    "voorblad": "封面"
   }
 }

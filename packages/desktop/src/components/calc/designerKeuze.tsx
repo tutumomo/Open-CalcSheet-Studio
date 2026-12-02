@@ -4,6 +4,7 @@ import BalklaagDesigner from "./BalklaagDesigner";
 import DoorsnedeDesigner from "./DoorsnedeDesigner";
 import LiggerDesigner from "./LiggerDesigner";
 import TweepaalspoerDesigner from "./TweepaalspoerDesigner";
+import MeerpaalspoerDesigner from "./MeerpaalspoerDesigner";
 import TwBoxCulvertDesigner from "./TwBoxCulvertDesigner";
 import TwDetentionBasinDesigner from "./TwDetentionBasinDesigner";
 import TwDrainageChannelDesigner from "./TwDrainageChannelDesigner";
@@ -34,6 +35,7 @@ const DESIGNERS: { marker: string; beeld: () => ReactElement }[] = [
   { marker: "Balklaag", beeld: () => <BalklaagDesigner /> },
   { marker: "Ligger van hout of staal", beeld: () => <LiggerDesigner /> },
   { marker: "Tweepaalspoer", beeld: () => <TweepaalspoerDesigner /> },
+  { marker: "Poer op drie of vier palen", beeld: () => <MeerpaalspoerDesigner /> },
   { marker: "Spanningen in een doorsnede", beeld: () => <DoorsnedeDesigner /> },
   { marker: "鋼筋混凝土矩形梁設計與檢核", beeld: () => <TwRcBeamDesigner /> },
   { marker: "鋼筋混凝土矩形柱設計與檢核", beeld: () => <TwRcColumnDesigner /> },

@@ -357,8 +357,8 @@ function bouwKnoopTw(k: Knoop, nummer: string, r: Rapport, bladen: Blad[]): Rapp
 /**
  * 依據台灣版架構（OPZET_TW）建構報告章節樹
  */
-export function bouwTwOpzet(r: Rapport, bladen: Blad[]): Rapportknoop[] {
-  return OPZET_TW
+export function bouwTwOpzet(r: Rapport, bladen: Blad[], opzet: readonly Knoop[] = OPZET_TW): Rapportknoop[] {
+  return opzet
     .filter((k) => !valtTwWeg(k, r, bladen))
     .map((k, i) => bouwKnoopTw(k, String(i + 1), r, bladen));
 }

@@ -3,10 +3,152 @@
  * GraafAfdruk.tsx): het vlak met nodes, en de graaf op papier.
  */
 
+/* ─── Het blad: de catalogus en het vlak naast elkaar ─────────── */
+
+.graaf-blad {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ─── De catalogus ────────────────────────────────────────────── */
+
+.graaf-catalogus {
+  flex: 0 0 250px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
+  border-right: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+  font-size: var(--oa-size-label);
+  color: var(--theme-text);
+}
+
+.graaf-cat-zoek {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px;
+  padding: 0 8px;
+  height: 28px;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-medium, 6px);
+  background: var(--theme-bg-lighter, var(--theme-surface));
+  color: var(--theme-text-muted);
+}
+
+.graaf-cat-zoek:focus-within {
+  border-color: var(--theme-accent);
+}
+
+.graaf-cat-zoek input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+}
+
+.graaf-cat-lijst {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 6px 8px;
+}
+
+.graaf-cat-kop {
+  margin: 10px 4px 4px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--theme-text-muted);
+}
+
+.graaf-cat-groepkop,
+.graaf-cat-regel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--oa-radius-small, 4px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.graaf-cat-groepkop {
+  font-weight: 600;
+}
+
+.graaf-cat-regel {
+  padding-left: 22px;
+  cursor: grab;
+}
+
+.graaf-cat-groepkop:hover,
+.graaf-cat-regel:hover {
+  background: var(--theme-hover);
+}
+
+.graaf-cat-regel.aangewezen {
+  background: var(--theme-accent-soft, var(--theme-hover));
+}
+
+.graaf-cat-pijl {
+  width: 10px;
+  color: var(--theme-text-muted);
+}
+
+.graaf-cat-icoon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--oa-radius-small, 4px);
+  background: var(--groep, var(--graaf-kleur-leeg));
+  color: var(--oa-text-on-accent);
+}
+
+.graaf-cat-naam {
+  flex: 1;
+  min-width: 0;
+}
+
+.graaf-cat-aantal {
+  font-weight: 400;
+  color: var(--theme-text-muted);
+}
+
+.graaf-cat-uitleg {
+  flex-basis: 100%;
+  padding-left: 28px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--theme-text-muted);
+}
+
+.graaf-cat-leeg {
+  padding: 8px;
+  color: var(--theme-text-muted);
+}
+
 /* ─── Het vlak ────────────────────────────────────────────────── */
 
 .graaf-vlak {
   position: relative;
+  flex: 1;
+  min-width: 0;
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -60,10 +202,11 @@
   pointer-events: none;
 }
 
+/* Een verbinding in de kleur van de waarde aan zijn begin (--lijn, graafKleur.ts). */
 .graaf-lijn {
   fill: none;
-  stroke: var(--theme-text-muted);
-  stroke-width: 1.6;
+  stroke: var(--lijn, var(--theme-text-muted));
+  stroke-width: 1.8;
 }
 
 .graaf-lijn.gekozen,
@@ -101,6 +244,26 @@
   padding-inline: 4px;
 }
 
+/* De knop "3D draaien" staat aan: slepen op een lege plek draait het voorbeeld. */
+.graaf-icoonknop.aan {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+}
+
+/* ─── Het kader om een keuze ──────────────────────────────────── */
+
+.graaf-kader {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px dashed var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
+  border-radius: 2px;
+}
+
+.graaf-vlak.kadert {
+  cursor: crosshair;
+}
+
 .graaf-hint {
   position: absolute;
   left: 10px;
@@ -128,23 +291,46 @@
 
 /* ─── Een node ────────────────────────────────────────────────── */
 
+/* De groepen in de categoriekleuren van de Blueprint; 7 en 8 blijven vrij (FEM Studio, Python). */
+.graaf-blad {
+  --graaf-kleur-invoer: var(--oa-category-1);
+  --graaf-kleur-lijst: var(--oa-category-2);
+  --graaf-kleur-reken: var(--oa-category-3);
+  --graaf-kleur-logica: var(--oa-category-4);
+  --graaf-kleur-tekst: var(--oa-category-5);
+  --graaf-kleur-geometrie: var(--oa-category-6);
+  --graaf-kleur-leeg: var(--theme-text-muted);
+}
+
+/* Stijl A: een rustige kaart; de groep zit in een streepje bovenaan en in het icoon. */
 .graaf-node {
   position: absolute;
   box-sizing: border-box;
   pointer-events: auto;
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  box-shadow: var(--theme-panel-shadow);
+  border-radius: var(--oa-radius-large, 10px);
+  box-shadow: var(--oa-shadow-panel, var(--theme-panel-shadow));
   font-size: var(--oa-size-label);
   color: var(--theme-text);
   user-select: none;
 }
 
+.graaf-node::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--groep, var(--graaf-kleur-leeg));
+}
+
 .graaf-node.gekozen {
   z-index: 1;
   border-color: var(--theme-accent);
-  box-shadow: 0 0 0 1px var(--theme-accent), var(--theme-panel-shadow);
+  box-shadow: 0 0 0 2px var(--theme-accent), var(--oa-shadow-panel, var(--theme-panel-shadow));
 }
 
 .graaf-node.fout {
@@ -154,46 +340,69 @@
 .graaf-node-kop {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   box-sizing: border-box;
-  padding: 0 4px 0 8px;
-  background: var(--theme-bg);
+  padding: 0 6px 0 8px;
   border-bottom: 1px solid var(--theme-border-subtle);
-  border-radius: 5px 5px 0 0;
   cursor: move;
 }
 
-.graaf-soort-codeblok .graaf-node-kop,
-.graaf-soort-bekijken .graaf-node-kop {
-  background: var(--theme-accent-soft);
+.graaf-node-icoon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--oa-radius-medium, 6px);
+  background: var(--groep, var(--graaf-kleur-leeg));
+  color: var(--oa-text-on-accent);
+}
+
+.graaf-node-namen {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
 }
 
 .graaf-node-titel {
-  flex: 1;
-  min-width: 0;
+  display: block;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-weight: 600;
 }
 
-.graaf-node-weg {
+.graaf-node-soort {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  color: var(--theme-text-muted);
+}
+
+/* Het oogje: de uitkomst onder de node tonen of verbergen. */
+.graaf-oog {
   flex: none;
-  width: 18px;
-  height: 18px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small, 4px);
   background: none;
   color: var(--theme-text-muted);
-  font-size: 14px;
-  line-height: 1;
   cursor: pointer;
 }
 
-.graaf-node-weg:hover {
+.graaf-oog:hover {
   background: var(--theme-hover);
   color: var(--theme-text);
+}
+
+.graaf-oog.aan {
+  color: var(--theme-accent);
 }
 
 /* De rijen hebben een vaste hoogte (nodes.ts): daar rekenen de verbindingen mee. */
@@ -242,7 +451,7 @@
   height: 11px;
   box-sizing: border-box;
   margin-top: -5.5px;
-  border: 2px solid var(--theme-text-muted);
+  border: 2px solid var(--poort, var(--graaf-kleur-leeg));
   border-radius: 50%;
   background: var(--theme-surface);
   cursor: crosshair;
@@ -252,9 +461,10 @@
   left: -6px;
 }
 
+/* Een uitgang is vol, in de kleur van zijn waarde (graafKleur.ts). */
 .graaf-poort.uit {
   right: -6px;
-  background: var(--theme-text-muted);
+  background: var(--poort, var(--graaf-kleur-leeg));
 }
 
 .graaf-poort:hover,
@@ -313,6 +523,43 @@
 
 .graaf-eenheid {
   flex: 0 0 64px;
+}
+
+/* De compacte getal-node: waarde en eenheid in de rij van de uitgang. */
+.graaf-rij.getal {
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.graaf-rij.getal .graaf-veld {
+  min-width: 0;
+}
+
+.graaf-rij.getal .graaf-veld:first-child {
+  flex: 1;
+}
+
+.graaf-rij.getal .graaf-eenheid {
+  flex: 0 0 56px;
+}
+
+.graaf-schuifknop {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-small, 4px);
+  background: var(--theme-surface);
+  color: var(--theme-text-muted);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.graaf-schuifknop[aria-expanded="true"] {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
 }
 
 .graaf-schuif {
@@ -421,6 +668,234 @@
 
 .graaf-melding.fout {
   color: var(--oa-error);
+}
+
+/* ─── Groepen ─────────────────────────────────────────────────── */
+
+/* Een zacht kader in de accentkleur; alleen de titel vangt de muis. */
+.graaf-groep {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 45%, transparent);
+  border-radius: var(--oa-radius-large, 10px);
+  background: color-mix(in srgb, var(--theme-accent) 7%, transparent);
+  pointer-events: none;
+}
+
+.graaf-groep.gekozen {
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+}
+
+.graaf-groep-titel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px 0 4px;
+  pointer-events: auto;
+  cursor: move;
+  font-family: var(--oa-font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--theme-accent-text, var(--theme-accent));
+}
+
+.graaf-groep-naam {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.graaf-groep-naamveld {
+  width: 180px;
+}
+
+.graaf-groep-pijl {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--oa-radius-small, 4px);
+  background: none;
+  color: var(--theme-text-muted);
+  cursor: pointer;
+}
+
+.graaf-groep-pijl:hover {
+  background: var(--theme-hover);
+}
+
+/* Een ingeklapte groep: een kaart met de naam en het aantal leden. */
+.graaf-groep-kaart {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 60%, transparent);
+  border-radius: var(--oa-radius-large, 10px);
+  background: var(--theme-surface);
+  box-shadow: var(--oa-shadow-panel, var(--theme-panel-shadow));
+  cursor: move;
+}
+
+.graaf-groep-kaart.gekozen {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 2px var(--theme-accent), var(--oa-shadow-panel, var(--theme-panel-shadow));
+}
+
+.graaf-groep-aantal {
+  padding: 0 12px;
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-muted);
+}
+
+/* ─── Losse tekst ─────────────────────────────────────────────── */
+
+.graaf-tekstblok {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+  padding: 8px 10px;
+  border-left: 3px solid var(--theme-text-muted);
+  border-radius: var(--oa-radius-medium, 6px);
+  background: color-mix(in srgb, var(--theme-surface) 85%, transparent);
+  cursor: move;
+}
+
+.graaf-tekstblok.gekozen {
+  outline: 2px solid var(--theme-accent);
+}
+
+.graaf-tekst-titel,
+.graaf-tekst-inhoud {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--theme-text);
+  font-family: var(--oa-font-body);
+  font-size: 12px;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+
+.graaf-tekst-titel {
+  font-family: var(--oa-font-heading);
+  font-weight: 600;
+}
+
+.graaf-tekst-rand {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 8px;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+/* ─── Het rechtsklikmenu ──────────────────────────────────────── */
+
+.graaf-menu {
+  position: absolute;
+  z-index: 6;
+  min-width: 210px;
+  padding: 4px;
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-medium, 6px);
+  box-shadow: var(--oa-shadow-popup, var(--theme-panel-shadow));
+  font-size: var(--oa-size-label);
+}
+
+.graaf-menu-titel {
+  padding: 4px 8px 6px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--theme-text-muted);
+}
+
+.graaf-menu-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--oa-radius-small, 4px);
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.graaf-menu-item:hover:not(:disabled) {
+  background: var(--theme-accent-soft, var(--theme-hover));
+}
+
+.graaf-menu-item:disabled {
+  color: var(--theme-text-muted);
+  cursor: default;
+}
+
+.graaf-menu-item.gevaar {
+  color: var(--oa-error);
+}
+
+.graaf-menu-item kbd {
+  font-family: var(--oa-font-mono);
+  font-size: 10px;
+  color: var(--theme-text-muted);
+}
+
+.graaf-menu-streep {
+  margin: 4px 2px;
+  border: 0;
+  border-top: 1px solid var(--theme-border-subtle, var(--theme-border));
+}
+
+/* ─── De waarde op een verbinding ─────────────────────────────── */
+
+.graaf-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  border: 1px solid var(--lijn, var(--theme-text-muted));
+  border-radius: 999px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  font-family: var(--oa-font-numbers);
+  font-size: var(--oa-size-label);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ─── Een uitgeschakelde node ─────────────────────────────────── */
+
+.graaf-node.uit {
+  opacity: 0.5;
+}
+
+.graaf-node.uit .graaf-node-icoon {
+  position: relative;
+}
+
+.graaf-node.uit .graaf-node-icoon::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 2px;
+  background: var(--theme-text);
+  transform: rotate(-35deg);
 }
 
 /* ─── Het zoekmenu ────────────────────────────────────────────── */

@@ -378,7 +378,7 @@ export const PROJECTTOOLS: McpToolDef[] = [
     name: "project_set_data",
     kind: "mutate",
     description:
-      "Set project data fields (see projectData in project_get). Project data applies to every sheet, e.g. tw_klasse (Taiwan building use category 1-4), tw_terrein (terrain A/B/C = 1/2/3), tw_V10, tw_SDS, tw_SD1, project_nummer; and for the Eurocode sheets CC (consequence class), windgebied (wind region), terreincategorie (terrain category), DesignLife. " +
+      "Set project data fields (see projectData in project_get). Project data applies to every sheet, e.g. tw_klasse (Taiwan building use category 1-4), tw_terrein (terrain A/B/C = 1/2/3), tw_V10, tw_SDS, tw_SD1, project_nummer, land (country code; the report follows it), eurocode_generatie (1 or 2); and for the Eurocode sheets CC (consequence class), windgebied (wind region), terreincategorie (terrain category), DesignLife. " +
       "Pass name and value, or values {name: value} for several. For a choice field pass one of its option values (a label or the part of the label before ' — ' is also accepted). Only existing fields can be set; nothing is written if one value is invalid.",
     inputSchema: objectSchema({
       name: { type: "string", enum: PROJECT_VELDEN.map((v) => v.naam), description: "Field name." },

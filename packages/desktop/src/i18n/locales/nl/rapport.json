@@ -15,7 +15,10 @@
     "berekeningen": "Berekeningen",
     "bijlagen": "Bijlagen",
     "bureau": "Bureau",
-    "tw": "Taiwanees rapport"
+    "tw": "Taiwanees rapport",
+    "opzet": "Rapportopbouw",
+    "hoofdstuk": "Hoofdstuk {{nummer}}",
+    "hoofdstukken": "Hoofdstukken"
   },
   "algemeen": {
     "omhoog": "Omhoog",
@@ -91,7 +94,9 @@
     "opzetSoortOpties": {
       "tw": "Taiwanese constructieve berekening",
       "eurocode": "Eurocode-opbouw"
-    }
+    },
+    "normenHint": "Volgt het land in de projectgegevens. Tekst die je zelf typte blijft staan.",
+    "land": "Land of regio"
   },
   "revisies": {
     "intro": "De eerste revisie geeft de 1ᵉ datum van het rapport, elke latere een regel Datum wijz. De laatste revisie bepaalt de rapportstatus op het voorblad.",
@@ -243,7 +248,8 @@
     "zelfInvullen": "— (vul zelf in)",
     "verplicht": "zelf invullen",
     "leegIsTabel": "leeg = tabel",
-    "eigenWaarde": "eigen waarde"
+    "eigenWaarde": "eigen waarde",
+    "omschrijvingRapport": "Omschrijving in het rapport"
   },
   "opbouw": {
     "geen": "Nog geen opbouwen in deze groep.",
@@ -289,7 +295,8 @@
     "rangschikUitleg": "Zet alle blokken weer netjes onder elkaar; de eigen plekken vervallen",
     "leeg": "Nog geen belastingen. Voeg er een toe met de knoppen hierboven.",
     "blokUitleg": "Klik om te bewerken, sleep om te verplaatsen",
-    "inBladen": "In de rekenbladen: {{symbool}}"
+    "inBladen": "In de rekenbladen: {{symbool}}",
+    "bewerken": "Bewerken"
   },
   "berekeningen": {
     "intro": "Elk rekenblad van het project krijgt een paragraaf met een samenvatting en je eigen toelichting. De volledige uitwerking staat in bijlage A, tenzij je hem in het hoofdstuk zelf opneemt.",
@@ -318,7 +325,9 @@
   },
   "markdownBlad": {
     "soort": "Markdown",
-    "ontbreekt": "De tekst van dit blad ontbreekt."
+    "ontbreekt": "De tekst van dit blad ontbreekt.",
+    "soortRtf": "RTF-bestand",
+    "soortBereik": "Werkmapbereik"
   },
   "spreadsheetBlad": {
     "soort": "Spreadsheet",
@@ -507,6 +516,40 @@
       "vulling": "vulling",
       "vloerDaken": "VLOER, DAKEN",
       "wanden": "WANDEN"
+    },
+    "lokaal": {
+      "teBevestigen": "nog te bevestigen",
+      "bron": "Bron",
+      "nietIngevuld": "niet ingevuld",
+      "veiligheid": "Veiligheids- of risicoklasse",
+      "normenKop": "Toegepaste normen: {{land}}",
+      "editieTeBevestigen": "editie nog te bevestigen",
+      "onderwerpen": {
+        "belastingen": "Belastingen",
+        "wind": "Wind",
+        "sneeuw": "Sneeuw",
+        "aardbeving": "Aardbeving",
+        "beton": "Beton",
+        "staal": "Staal",
+        "hout": "Hout",
+        "metselwerk": "Metselwerk",
+        "funderingen": "Funderingen"
+      },
+      "combinatie": "Combinatie",
+      "formule": "Formule",
+      "combinatiesNietIngevuld": "Belastingcombinaties: niet ingevuld.",
+      "factorenAanbevolen": "Aanbevolen waarden uit EN 1990, tenzij voor dit project gewijzigd; de nationale bijlage kan ze wijzigen.",
+      "factorenGeneratie2": "Tweede generatie: de factoren volgen uit EN 1990:2023 en de nationale bijlage.",
+      "belasting": "Belasting",
+      "sneeuwPlatDak": "Sneeuwbelasting op een plat dak s",
+      "stuwdruk": "Stuwdruk q",
+      "klassenNietIngevuld": "Opgelegde belastingen: niet ingevuld."
+    },
+    "bladNorm": {
+      "eigen": "Dit blad rust op {{normen}} (Eurocodes), niet op de normen die voor dit project zijn gekozen ({{land}}). De uitkomsten zijn geen toetsing aan die normen.",
+      "bijlage": "Dit blad rust op {{normen}} met de Nederlandse nationale bijlage, niet met de keuzes van dit project ({{land}}). Controleer de waarden aan de norm die daar geldt.",
+      "zonderBijlage": "Dit blad rust op {{normen}}, zonder de nationale keuzes van dit project ({{land}}). Controleer de waarden aan de norm die daar geldt.",
+      "generatie": "Dit blad rust op de eerste generatie Eurocodes ({{normen}}), terwijl dit project de tweede generatie volgt."
     }
   },
   "tw": {
@@ -539,5 +582,158 @@
     "figurenHint": "Zet 圖 x-y in de titelhoek van elke tekening die in het hoofdstuk zelf staat; een tekening in bijlage A houdt haar A-nummer.",
     "kopVoorbeeld": "{titel} — {projectnaam}",
     "voetVoorbeeld": "{kenmerk} · {datum} · rev. {revisie}"
+  },
+  "opzet": {
+    "intro": "De hoofdstukken, paragrafen en tekstblokken van dit rapport. Wat je hier wijzigt, blijft in dit rapport. Bewaar het als template om je volgende rapport net zo te beginnen, of om je eigen rapportformat te delen.",
+    "indeling": "Hoofdstukken, paragrafen en tekstblokken",
+    "statusIngebouwd": "Dit rapport volgt het ingebouwde template {{naam}}. Dat template kan niet worden overschreven: wat je hier wijzigt, blijft in dit rapport.",
+    "statusEigen": "Dit rapport heeft een eigen opbouw, gebaseerd op {{naam}}.",
+    "statusTemplate": "Dit rapport is begonnen met het template {{naam}} en houdt een eigen kopie: als het template later verandert, verandert dit rapport niet.",
+    "huisstijlUitTemplate": "De huisstijl komt uit het template.",
+    "openen": "Template openen…",
+    "openenUitleg": "Past een templatebestand toe op dit rapport en bewaart het bij je templates. Getypte tekst blijft staan.",
+    "openenTitel": "Rapporttemplate openen",
+    "filter": "Rapporttemplate",
+    "bewaren": "Bewaren als template…",
+    "bewarenUitleg": "Bewaart de opbouw en teksten van dit rapport als bestand dat je kunt delen.",
+    "bewarenTitel": "Rapporttemplate bewaren",
+    "standaardInstellen": "Als standaard instellen",
+    "standaardUitleg": "Bewaart de opbouw en teksten van dit rapport als template voor elk nieuw rapport.",
+    "terug": "Terug naar ingebouwd",
+    "terugUitleg": "Geeft dit rapport weer het ingebouwde template. Getypte tekst blijft staan.",
+    "terugVraag": "Terug naar het ingebouwde template {{naam}}? Getypte tekst blijft in het rapport, en onderdelen die wegvallen kun je terugzetten.",
+    "naam": "Naam van het template",
+    "eigenNaam": "Mijn rapportformat",
+    "geopend": "Template {{naam}} toegepast op dit rapport.",
+    "toegepast": "Template {{naam}} toegepast op dit rapport.",
+    "bewaard": "Bewaard als {{bestand}}.",
+    "alsStandaard": "{{naam}} is nu de standaard voor nieuwe rapporten.",
+    "standaardVoorNieuw": "Standaard voor nieuwe rapporten",
+    "standaardHint": "Bestaande rapporten houden hun eigen kopie en veranderen niet.",
+    "eigenTemplates": "Mijn templates",
+    "toepassen": "Toepassen",
+    "toepassenUitleg": "Past dit template toe op dit rapport. Getypte tekst blijft staan.",
+    "templateVerwijderen": "Template verwijderen",
+    "templateVerwijderenVraag": "Template {{naam}} verwijderen? Rapporten die het gebruikten, houden hun eigen kopie.",
+    "geenBerekeningen": "Dit rapport heeft geen hoofdstuk Berekeningen, dus alle bladen staan in bijlage A. Voeg het blok Berekeningen toe om het hoofdstuk terug te krijgen.",
+    "titel": "Titel",
+    "pagina": "nieuwe pagina",
+    "rekenblok": "berekend",
+    "rekenblokUitleg": "De app vult dit blok uit de projectgegevens en de norm. Je kunt het plaatsen, verplaatsen en hernoemen, maar de inhoud niet vervangen.",
+    "hoger": "Een niveau hoger",
+    "dieper": "Een niveau dieper",
+    "verwijderen": "Uit het rapport halen",
+    "toevoegen": "Toevoegen",
+    "toevoegenAan": "Toevoegen aan {{titel}}",
+    "nieuwHoofdstuk": "Nieuw hoofdstuk",
+    "nieuweParagraaf": "Nieuwe paragraaf",
+    "nieuwTekstblok": "Nieuw tekstblok",
+    "rekenblokken": "Berekende blokken",
+    "weggehaald": "Weggehaalde onderdelen",
+    "weggehaaldUitleg": "Deze staan niet in het rapport, maar hun tekst blijft bewaard en komt terug als je ze terugzet.",
+    "terugzetten": "Terugzetten",
+    "vergeten": "Definitief weggooien",
+    "vergetenVraag": "{{titel}} en de tekst daarvan definitief weggooien?",
+    "meerMeldingen": "En nog {{aantal}}.",
+    "fouten": {
+      "teGroot": "{{bestand}} is te groot voor een rapporttemplate. Er is niets veranderd.",
+      "geenJson": "{{bestand}} is niet te lezen. Er is niets veranderd.",
+      "geenTemplate": "{{bestand}} is geen rapporttemplate. Er is niets veranderd.",
+      "geenOpzet": "{{bestand}} heeft geen hoofdstukken. Er is niets veranderd.",
+      "lezen": "Het bestand kon niet worden gelezen: {{fout}}",
+      "bewaren": "Het template kon niet worden bewaard: {{fout}}"
+    },
+    "meldingen": {
+      "geenKnoop": "Een onleesbaar onderdeel is overgeslagen.",
+      "onbekendeInhoud": "Onderdeel {{id}} gebruikt een blok dat deze versie niet kent ({{waarde}}): het blok is weggelaten.",
+      "dubbelId": "Een tweede onderdeel met de naam {{id}} heeft een eigen id gekregen.",
+      "ongeldigId": "Een onderdeel met een onbruikbaar id ({{waarde}}) heeft een nieuw id gekregen.",
+      "dubbelBlok": "Het blok {{id}} stond er twee keer: het tweede is weggelaten.",
+      "geenTitel": "Onderdeel {{id}} heeft geen leesbare titel.",
+      "teDiep": "Te diep geneste onderdelen zijn hoger gezet.",
+      "blokMetKinderen": "Onderdelen onder het blok {{id}} staan nu ernaast: een berekend blok heeft geen eigen onderdelen.",
+      "berekeningenVerplaatst": "Hoofdstuk Berekeningen is naar het hoogste niveau verplaatst: daar komen de bladen onder.",
+      "teVeel": "Het bestand heeft te veel onderdelen: de rest is weggelaten.",
+      "nieuwereVersie": "Het bestand komt uit een nieuwere versie van de app (formaat {{waarde}}): wat deze versie niet kent, is weggelaten.",
+      "geenNaam": "Het bestand heeft geen naam.",
+      "onbekendeTekst": "Teksten bij {{id}} zijn weggelaten: dat onderdeel bestaat niet.",
+      "onbekendLand": "Het template noemt een land dat deze app niet kent ({{waarde}}): het land van het project blijft."
+    },
+    "landGezet": "Het land van het project is nu {{land}}."
+  },
+  "lokaal": {
+    "invullen": "Vul in wat op de locatie geldt ({{land}}), met de bron erbij. De waarden worden niet opgehaald en niet voorgevuld: ze komen uit de kaart of de tabel in de norm.",
+    "teBevestigen": "Nog niet bevestigd bij een officiële bron: controleer deze grootheid in de norm.",
+    "bron": "Bron van deze waarden",
+    "bronVoorbeeld": "bijv. nationale bijlage, kaart of tabel, datum",
+    "bronHint": "Staat in het rapport onder deze waarden.",
+    "norm": "Norm:",
+    "editieTeBevestigen": "editie nog te bevestigen",
+    "waardenBron": "Waar de waarden staan",
+    "sneeuwPlatDak": "Sneeuwbelasting op een plat dak s",
+    "stuwdruk": "Stuwdruk q in dit rapport",
+    "nietBerekend": "Volgt uit de norm van dit land; je vult hem in, de app rekent hem hier niet uit.",
+    "klassenUitleg": "De opgelegde belastingen staan hier niet in de app ({{land}}): vul q_k en Q_k in uit de norm.",
+    "factorenAanbevolen": "Aanbevolen waarden uit EN 1990 ({{land}}). De nationale bijlage kan ze wijzigen: controleer ze en pas ze hier aan.",
+    "factorenGeneratie2": "Tweede generatie: er is geen openbare bron met de definitieve factoren van EN 1990:2023, dus er is niets voorgevuld. Vul ze in uit de norm en de nationale bijlage.",
+    "psiKop": "ψ-factoren (EN 1990, tabel A1.1)",
+    "combinatiesUitleg": "Hier geen Eurocodes ({{land}}): vul de belastingcombinaties in zoals de norm ze schrijft.",
+    "combinatieToevoegen": "Combinatie toevoegen",
+    "formuleVoorbeeld": "bijv. 1.2D + 1.6L",
+    "vervormingen": "Deze eisen zijn buiten Nederland niet voorgevuld: vul de eisen in die in dit land gelden.",
+    "levensduur": "{{jaren}} jaar",
+    "veiligheidHint": "De klasse uit de norm die hier geldt ({{land}}), bijvoorbeeld een risico- of belangcategorie. Leeg: niet in het rapport.",
+    "alleenVerwijzing": "Hier ({{land}}) heeft de app alleen verwijzingen naar de normen, en niet alles is bevestigd. Zie de projectgegevens."
+  },
+  "documentExport": {
+    "momentopname": "Momentopname van {{project}}, revisie {{revisie}}, gemaakt op {{moment}} met Open CalcSheet Studio. Getallen, formules en toetsingen in dit document rekenen niet mee: wat hier verandert, wordt niet opnieuw doorgerekend en komt niet terug in de berekening.",
+    "voet": "{{project}} · revisie {{revisie}} · momentopname {{moment}}",
+    "zonderRevisie": "zonder revisie",
+    "pdfNietOpgenomen_one": "Bijlage: {{bestand}} ({{count}} pagina), niet opgenomen in dit document.",
+    "pdfNietOpgenomen_other": "Bijlage: {{bestand}} ({{count}} pagina's), niet opgenomen in dit document.",
+    "iframeNietOpgenomen": "Externe pagina {{adres}}: niet opgenomen in dit document.",
+    "jsNietOpgenomen": "Uitvoer van een script: niet opgenomen in dit document.",
+    "ingebedNietOpgenomen": "Ingebed onderdeel ({{soort}}): niet opgenomen in dit document.",
+    "beeldNietOpgenomen": "[Afbeelding niet opgenomen]"
+  },
+  "koppeling": {
+    "lezen": "De bron wordt gelezen…",
+    "ontbreekt": "Bron niet gevonden ({{bestand}}). Dit is de bewaarde kopie, laatst gelezen op {{datum}}.",
+    "fout": "Bron niet bij te werken ({{bestand}}): {{reden}}. Dit is de bewaarde kopie, laatst gelezen op {{datum}}.",
+    "geenToegang": "Bron niet te lezen zonder bestandstoegang ({{bestand}}). Dit is de bewaarde kopie, laatst gelezen op {{datum}}.",
+    "reden": {
+      "ongeldig": "de verwijzing \"{{detail}}\" is geen bereiknaam of werkblad met cellen",
+      "naamOntbreekt": "de bereiknaam \"{{detail}}\" staat niet in de werkmap",
+      "naamKapot": "de bereiknaam wijst naar cellen die er niet meer zijn ({{detail}})",
+      "meerdereGebieden": "de bereiknaam bestaat uit meer dan één gebied ({{detail}})",
+      "bladOntbreekt": "het werkblad \"{{detail}}\" staat niet in de werkmap",
+      "teGroot": "het bereik {{detail}} is te groot voor één tabel",
+      "leesFout": "het bestand is niet te lezen",
+      "geenRtf": "het bestand is geen RTF-bestand",
+      "geenWerkmap": "het bestand is geen werkmap (.xlsx)"
+    }
+  },
+  "alsBlad": {
+    "maak": "Als blad met rekentekst",
+    "maakUitleg": "Maakt van dit onderdeel een blad met rekentekst, invoer en uitdraai, net als een module. De symbolen staan daarna in een #global-blok en blijven in elk blad bestaan. Het rapport toont hier de uitdraai van dat blad. Ongedaan maken zet alles terug.",
+    "uitBlad": "Dit onderdeel komt uit het blad {{naam}}: rekentekst die je zelf aanpast, met de symbolen in een #global-blok. Het rapport toont hier de uitdraai van dat blad.",
+    "open": "Blad openen",
+    "los": "Weer het formulier",
+    "losUitleg": "Het rapport toont hier weer het formulier. Het blad blijft staan en komt bij de berekeningen; de waarden staan in het blad, niet in het formulier.",
+    "vloerenDaken": "Vloeren en daken",
+    "wanden": "Wanden"
+  },
+  "uitBladen": {
+    "keuze": "Rapport opbouwen uit de bladen",
+    "uitleg": "De hoofdstukken van het rapport zijn dan de bladen in de projectboom, in die volgorde, elk met code, invoer en uitdraai. Het formulier met de vaste hoofdstukken vervalt; wat erin staat blijft bewaard en komt terug als je dit weer uitzet.",
+    "uitlegAan_one": "Het rapport bestaat uit de bladen in de projectboom: {{count}} blad is een hoofdstuk of paragraaf, de andere staan in bijlage A. Kies bij elk blad, boven zijn uitdraai, wat het in het rapport is.",
+    "uitlegAan_other": "Het rapport bestaat uit de bladen in de projectboom: {{count}} bladen zijn een hoofdstuk of paragraaf, de andere staan in bijlage A. Kies bij elk blad, boven zijn uitdraai, wat het in het rapport is."
+  },
+  "alsBladen": {
+    "knop": "Hoofdstukken als bladen",
+    "uitleg": "Maakt van elk hoofdstuk van dit rapport een blad, met als code precies wat het rapport nu toont.",
+    "geenVoorbeeld": "Het voorbeeld van het rapport is nog niet opgemaakt. Wacht tot het rechts klaar is en probeer het opnieuw.",
+    "blijvendTitel": "Blijvende belastingen",
+    "voorblad": "Voorblad"
   }
 }

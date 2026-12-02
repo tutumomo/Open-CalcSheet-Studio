@@ -27,11 +27,11 @@
  * opnieuw maken. Uitkomsten, figuren en elementen zijn wel afgeleid: de app rekent ze
  * opnieuw uit bij het openen en opslaan.
  */
-import type { ElementRef, GraafGegevens, IfcCalcSheet, IfcGenerationOptions, VariantenGegevens } from '../ifc-generator.js';
+import type { ControleGegevens, ElementRef, GraafGegevens, IfcCalcSheet, IfcGenerationOptions, VariantenGegevens } from '../ifc-generator.js';
 import type { VastgelegdeToets } from '../types.js';
 import { leesVastgelegdeToetsingen } from '../toetsBlok.js';
 import type { IfcxBestand, IfcxKnoop, IfcxSchema } from './typen.js';
-import { padVanElement, uuidVan } from './identiteit.js';
+import { afgeleideProjectId, isUuid, leesProjectId, padVanElement, uuidVan } from './identiteit.js';
 import { ATTR, IFCX_VERSIE, OCSS_SCHEMAS, beschrijfWaarde, ifcKlasse, importsVoor, isGeimporteerd } from './namespace.js';
 import { herken, type ElementSoort, type HerkendElement, type Herkenning } from './herkenning.js';
 import { leesFiguren, leesUitkomst, type UitkomstStatus } from './uitkomst.js';
@@ -58,6 +58,12 @@ export interface IfcxBelasting {
 }
 
 export interface IfcxProjectInvoer {
+  /**
+   * De blijvende identiteit van het project (een UUID): het pad van de wortel, waar
+   * alle andere paden van afhangen. Ontbreekt hij, dan volgt hij uit nummer en naam
+   * (`afgeleideProjectId`), zoals bij een bestand van vóór deze id.
+   */
+  id?: string;
   naam: string;
   /** De formaatversie van het projectbestand; komt in `header.dataVersion`. */
   formaatversie?: number;
@@ -87,7 +93,8 @@ export interface IfcxGelezenBlad {
   /** `aantekeningen` en `opPapier` beheert de app (store/pdfAantekeningen.ts); hier gaan ze ongezien door. */
   pdf?: { bestandsnaam: string; data: string; aantekeningen?: unknown[]; opPapier?: boolean };
   xlsx?: { bestandsnaam: string; data: string };
-  md?: { bestandsnaam: string; tekst: string; beelden?: Record<string, string>; koppenUit?: boolean };
+  /** `koppeling` beheert de app (store/koppeling.ts); hier gaat hij ongezien door. */
+  md?: { bestandsnaam: string; tekst: string; beelden?: Record<string, string>; koppenUit?: boolean; koppeling?: unknown };
   graaf?: GraafGegevens;
   tekenvel?: Record<string, unknown>;
   jupyter?: { bestandsnaam: string; data: string; metCode: boolean; automatisch?: boolean };
@@ -97,9 +104,15 @@ export interface IfcxGelezenBlad {
   varianten?: VariantenGegevens;
   /** De opgeleverde invoer (ocss::blad::ontwerp); ook leeg betekent: dit blad houdt wijzigingen bij. */
   ontwerpWaarden?: Record<string, string>;
+  /** Zoals ze in het bestand staat; de app leest haar na (store/controle.ts). */
+  controle?: ControleGegevens;
+  /** `#include`-bestanden met hun bewaarde kopie; de app leest ze na (store/includes.ts). */
+  includes?: unknown[];
 }
 
 export interface IfcxGelezenProject {
+  /** Het pad van de wortel als dat een UUID is; anders afgeleid uit nummer en naam. */
+  id: string;
   formaatversie: number;
   naam: string;
   gegevens: Record<string, string>;
@@ -164,12 +177,14 @@ function graafAttribuut(g: GraafGegevens) {
     versie: g.versie,
     nodes: g.nodes.map(({ invoer, ...n }) => ({ ...n, ...(invoer ? { invoer: paren(invoer) } : {}) })),
     verbindingen: g.verbindingen,
+    ...(g.groepen?.length ? { groepen: g.groepen } : {}),
+    ...(g.teksten?.length ? { teksten: g.teksten } : {}),
   };
 }
 
 /** De graaf uit een attribuut; het model leest hem daarna nog na (leesGraaf). */
 function graafUitAttribuut(x: unknown): GraafGegevens | undefined {
-  const g = x as { versie?: unknown; nodes?: unknown; verbindingen?: unknown } | undefined;
+  const g = x as { versie?: unknown; nodes?: unknown; verbindingen?: unknown; groepen?: unknown; teksten?: unknown } | undefined;
   if (!g || !Array.isArray(g.nodes)) return undefined;
   return {
     versie: typeof g.versie === 'number' ? g.versie : 1,
@@ -178,6 +193,8 @@ function graafUitAttribuut(x: unknown): GraafGegevens | undefined {
       return { ...rest, ...(invoer ? { invoer: uitParen(invoer) } : {}) };
     }),
     verbindingen: Array.isArray(g.verbindingen) ? (g.verbindingen as GraafGegevens['verbindingen']) : [],
+    ...(Array.isArray(g.groepen) ? { groepen: g.groepen as NonNullable<GraafGegevens['groepen']> } : {}),
+    ...(Array.isArray(g.teksten) ? { teksten: g.teksten as NonNullable<GraafGegevens['teksten']> } : {}),
   };
 }
 
@@ -233,10 +250,18 @@ interface ElementInBouw {
   toetsingen: Array<{ ref: string; blad: string; status: UitkomstStatus; uc?: number }>;
 }
 
-/** Het project als IFCX-document. Twee keer bouwen geeft dezelfde paden. */
+/** De identiteit waar het document van uitgaat: de eigen id, of afgeleid bij een project zonder. */
+export function projectIdVan(invoer: Pick<IfcxProjectInvoer, 'id' | 'naam' | 'gegevens'>): string {
+  return leesProjectId(invoer.id) ?? afgeleideProjectId(invoer.naam, invoer.gegevens?.project_nummer);
+}
+
+/**
+ * Het project als IFCX-document. Twee keer bouwen geeft dezelfde paden, en met
+ * dezelfde `id` ook na een andere projectnaam of een ander nummer.
+ */
 export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGenerationOptions = {}): IfcxBestand {
   const gegevens = invoer.gegevens ?? {};
-  const wortel = uuidVan(`project/${gegevens.project_nummer ?? ''}/${invoer.naam}`);
+  const wortel = projectIdVan(invoer);
   const onder = (deel: string) => uuidVan(`${wortel}/${deel}`);
 
   const bladen = invoer.bladen;
@@ -335,6 +360,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
         tekst: blad.md.tekst,
         ...(blad.md.beelden ? { beelden: blad.md.beelden } : {}),
         ...(blad.md.koppenUit ? { koppenUit: true } : {}),
+        ...(blad.md.koppeling ? { koppeling: blad.md.koppeling } : {}),
       };
     }
     if (blad.graaf) attributes[ATTR.graaf] = graafAttribuut(blad.graaf);
@@ -360,6 +386,8 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     if (blad.toetsingen && Object.keys(blad.toetsingen).length > 0) attributes[ATTR.toetsing] = toetsingAttribuut(blad.toetsingen);
     if (blad.varianten) attributes[ATTR.varianten] = variantenAttribuut(blad.varianten);
     if (blad.ontwerpWaarden) attributes[ATTR.ontwerp] = paren(blad.ontwerpWaarden);
+    if (blad.controle && blad.controle.registraties.length > 0) attributes[ATTR.controle] = blad.controle;
+    if (blad.includes && blad.includes.length > 0) attributes[ATTR.includes] = blad.includes;
     attributes[ATTR.uitkomst] = uitkomst;
 
     // Figuren: de tekeningen en 3D-beelden staan ook in de rekentekst; hier zijn ze als zodanig te vinden.
@@ -669,7 +697,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
     const b = a[ATTR.blad] as { id?: unknown; templateId?: unknown; bronVersie?: unknown; ref?: unknown };
     const pdf = a[ATTR.pdf] as { bestandsnaam?: unknown; data?: unknown; aantekeningen?: unknown; opPapier?: unknown } | undefined;
     const xlsx = a[ATTR.xlsx] as { bestandsnaam?: unknown; data?: unknown } | undefined;
-    const md = a[ATTR.markdown] as { bestandsnaam?: unknown; tekst?: unknown; beelden?: unknown; koppenUit?: unknown } | undefined;
+    const md = a[ATTR.markdown] as { bestandsnaam?: unknown; tekst?: unknown; beelden?: unknown; koppenUit?: unknown; koppeling?: unknown } | undefined;
     const graaf = graafUitAttribuut(a[ATTR.graaf]);
     const tekenvel = a[ATTR.tekenvel];
     const jupyter = a[ATTR.jupyter] as { bestandsnaam?: unknown; data?: unknown; metCode?: unknown; automatisch?: unknown } | undefined;
@@ -699,6 +727,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
         tekst: md.tekst,
         ...(md.beelden && typeof md.beelden === 'object' ? { beelden: md.beelden as Record<string, string> } : {}),
         ...(md.koppenUit === true ? { koppenUit: true } : {}),
+        ...(md.koppeling && typeof md.koppeling === 'object' && !Array.isArray(md.koppeling) ? { koppeling: md.koppeling } : {}),
       };
     }
     if (graaf) blad.graaf = graaf;
@@ -726,14 +755,22 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
     const varianten = variantenUitAttribuut(a[ATTR.varianten]);
     if (varianten) blad.varianten = varianten;
     if (Array.isArray(a[ATTR.ontwerp])) blad.ontwerpWaarden = uitParen(a[ATTR.ontwerp]);
+    const controle = a[ATTR.controle] as { registraties?: unknown } | undefined;
+    if (controle && typeof controle === 'object' && Array.isArray(controle.registraties)) blad.controle = controle as ControleGegevens;
+    if (Array.isArray(a[ATTR.includes])) blad.includes = a[ATTR.includes] as unknown[];
     return blad;
   });
 
   const rapportKnoop = knopen.find((k) => k.attributes?.[ATTR.rapport]);
+  const naam = tekstVan(wortel.attributes![ATTR.naam]);
+  const gegevens = uitParen(project.gegevens);
   const uit: IfcxGelezenProject = {
+    // Het pad van de wortel is de identiteit. Een bestand van vóór de eigen id heeft
+    // daar de afgeleide wortel staan: die wordt zo zijn id, met dezelfde paden.
+    id: isUuid(wortel.path) ? wortel.path : afgeleideProjectId(naam, gegevens.project_nummer),
     formaatversie: typeof project.formaatversie === 'number' ? project.formaatversie : 2,
-    naam: tekstVan(wortel.attributes![ATTR.naam]),
-    gegevens: uitParen(project.gegevens),
+    naam,
+    gegevens,
     exemplaren,
   };
   if (rapportKnoop) uit.rapport = rapportKnoop.attributes![ATTR.rapport];

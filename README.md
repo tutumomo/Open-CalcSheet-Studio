@@ -9,7 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/OpenAEC-Foundation/Open-CalcSheet-Studio?include_prereleases&label=release&color=D97706)](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases)
 [![CI](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-LGPL--3.0-blue)](#license)
-[![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Dutch-informational)](#screenshots)
+[![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Dutch%20%C2%B7%20Lithuanian-informational)](#screenshots)
 
 ### [Download](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/releases)
 
@@ -45,6 +45,7 @@ The release workflow refuses to publish files that are not signed: Windows with 
 - **You can check every step.** A result shows its name, formula, filled-in values and outcome, with units.
 - **Metric or US units.** Pick a unit system per project: SI (mm), SI (m), US customary, or your own unit for each quantity. Results, input fields, drawings and the report follow it, and the checks stay exactly the same. Define your own units too, such as `.kipf = 1000 lbf`.
 - **One project, one report.** Cover, table of contents and page numbers run through all sheets, whatever kind they are, and an optional site-location page shows OpenStreetMap maps of the project site. The side panel shows the contents and all numbers as you work.
+- **Your own report format.** The standard report is a template you can change: add, rename, move and remove chapters and text blocks, and place the calculated blocks. Save it as a `.reporttemplate` file to share it, or make it the default for new reports.
 - **The right sheet for each part.** Text, canvas, spreadsheet, node graph, drawing, notebook, Markdown or PDF, side by side in one project.
 - **Change a number, the check follows.** Sheets recalculate while you type, and a drawing or a 3D model can take its sizes from the sheet.
 - **Your data stays open.** The project file is IFCX, and you can export IFC4x3.
@@ -71,20 +72,22 @@ A project is a list of sheets. Each kind has a chapter in [the sheet kinds docum
 | Sheet | What it is |
 |-------|------------|
 | **Calculation sheet** | Text in the [calculation language](docs/rekentaal.md), with formulas, conditions, plots and drawings |
-| **Spreadsheet** | An `.xlsx` workbook with formulas, cell pointing, fill and page edges |
+| **Spreadsheet** | An `.xlsx` workbook with formulas, cell pointing, fill and page edges; a cell can feed an input field of a calculation sheet |
 | **Canvas** | Formula units placed freely, calculated top to bottom with the same kernel |
 | **Graph** | Nodes for numbers, logic, lists, text and geometry, and code blocks, with a 3D preview. Reads graph files (`.dyn`) |
 | **Drawing** | A4, A3 or A2 with views to scale: grids, levels, walls, steel sections, hollow-core floors and schemes |
 | **Jupyter** | A [notebook with Python](docs/jupyter-blad.md), numpy, scipy, pandas and matplotlib, without installing anything. Optionally it runs again after every change |
 | **Marimo** | A reactive Python notebook: move a slider and everything that depends on it follows |
 | **PDF** | An existing PDF as part of the report. Zoom in, and add notes, highlights, arrows, boxes and revision clouds, on screen and on paper |
-| **Markdown** | Existing text, as part of the report |
+| **Markdown** | Existing text, as part of the report. Also an RTF file or a range from a workbook, linked: when the source is saved, the sheet updates by itself |
 
 ## Modules and library
 
-Modules are ready-made sheets with an input screen: a **timber joist floor** and a **beam in timber or steel** to EN 1995-1-1 and EN 1993-1-1, and a **two-pile cap** to EN 1992-1-1, with the Dutch national annex. The [online module library](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio-modules) can add modules without a new release; so far it holds the floor. Every other sheet with input, a module from that library included, gets an input form built from its own fields next to the worked-out sheet. See [how the floor check works](docs/balklaag-toetsing.md) and [the pile cap check](docs/tweepaalspoer-toetsing.md).
+Modules are ready-made sheets with an input screen: a **timber joist floor** and a **beam in timber or steel** to EN 1995-1-1 and EN 1993-1-1, a **two-pile cap** and a **cap on three or four piles** to EN 1992-1-1, with the Dutch national annex. The [online module library](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio-modules) can add modules without a new release; so far it holds the floor. Every other sheet with input, a module from that library included, gets an input form built from its own fields next to the worked-out sheet. See [how the floor check works](docs/balklaag-toetsing.md), [the pile cap check](docs/tweepaalspoer-toetsing.md) and [the three and four pile cap check](docs/meerpaalspoer-toetsing.md).
 
 The two-pile cap has a 3D study model next to its drawing. It shows the cap, the piles, the column and every bar, and follows each field and blue dimension at once. **Add module** shows a picture for every choice, from a blank drawing to a Marimo notebook.
+
+**Standards per country.** Choose a country in the project data, and the report names the standards that apply there, with publisher, edition and a link to the official source. The Netherlands keeps its wind map and tables. Elsewhere you enter the quantity that applies there, such as the wind speed or zone, with its source; Eurocode countries start from the recommended values of EN 1990, and outside the Eurocodes you write the load combinations yourself. A project chooses the first or second generation of the Eurocodes. Nothing is fetched from an external service. The list covers 21 countries and regions and says what could not be confirmed. A sheet that rests on another standard than the chosen country says so on screen and on paper.
 
 **Section stresses** is mechanics, not a code check: choose an I or H section, rectangle, circle, tube, box, T or U, set the axial force, moments and shear forces in two directions, and see the stress field in the section, the neutral axis and the diagrams of σ and τ follow at once. See [what the sheet calculates](docs/doorsnede-spanningen.md).
 
@@ -106,8 +109,12 @@ The **weights library** holds over 2,300 self-weights, each with a source you ca
 | **Calculation text** (`.cpd`) | Yes | No, it is saved as the project file |
 | **Spreadsheet** (`.xlsx`) | Yes | Yes |
 | **Markdown** (`.md`) | Yes | Yes |
+| **RTF** (`.rtf`) | As a linked sheet | No |
+| **Workbook range** (`.xlsx`, by range name or cells) | As a linked table | No |
 | **Notebook** (`.ipynb`, `.py`, data files) | Yes | The work folder as `.zip` |
 | **PDF** | As a sheet | Yes, the report |
+| **DOCX** | No | Yes, the report as an editable document, with formulas as equations ([snapshot](docs/rapport-docx-odt.md)) |
+| **ODT** (OpenDocument) | No | Yes, the report as an editable document, with formulas as formula objects |
 | **DXF** | Converted to a drawing in a sheet | No |
 
 Every sheet with its text, input and results is in the IFCX file. Drawings that a module's input screen draws are not stored as figures, only what the calculation text draws itself. The two-pile cap does add its 3D model: in IFC4x3 every bar of the cage is an `IfcReinforcingBar`. Most sheets do not know where their part sits in the building, so elements without geometry are placed at the origin of the storey. See [the IFC documentation](docs/ifc-export.md).
@@ -116,9 +123,31 @@ Every sheet with its text, input and results is in the IFCX file. Drawings that 
 
 The app has a built-in MCP server and a REST API with the same 60 tools: open and save projects, add sheets, set input, calculate, export and print. It only listens on your own computer (`127.0.0.1`), behind a token. You can switch it off, make it read-only or pause it under **Settings › API and AI assistant**. See [the MCP documentation](docs/mcp.md) and [the REST API](docs/api.md).
 
+For servers there is also a calculation service without a window: the same REST routes and MCP tools over HTTP or stdio, with API keys, the results as JSON and the report as PDF. Each release publishes it as the image `ghcr.io/openaec-foundation/open-calcsheet-studio-api`. See [the calculation service](docs/rekendienst.md).
+
+## Docker
+
+Each release also publishes the Linux app as a container image, for a workspace that streams programs to the browser: the app itself, full screen, without a desktop, on one HTTP port.
+
+```sh
+docker run -p 3000:3000 -v <folder>:/openaec ghcr.io/openaec-foundation/open-calcsheet-studio:latest
+```
+
+Open `http://localhost:3000`. Your files are in `/openaec`, where the dialogs start; the settings are in the volume `/config`.
+
+| Variable | Meaning |
+|---|---|
+| `OCSS_TAAL` | Language of the app: `en`, `nl`, `lt` or `auto`. |
+| `OCSS_THEMA` | Theme: `light`, `dark`, `high-contrast-dark`, … |
+| `OCSS_BESTAND` | A project file to open at start, such as `/openaec/hall.ifccalculation`. |
+| `OCSS_SCHERM` | Screen size, default `1600x900`. |
+| `OCSS_MCP_TOKEN` | Token (64 hex characters) of the app's MCP server and REST API, on port `3001` for the internal network only; do not publish that port. Without it the app makes one. |
+
+`GET /gezond` and the image's health check are OK only when the app runs with its window on screen. The container needs no root, no `--privileged`, no FUSE and no GPU. The app connects out only for the Library examples and the module library (`raw.githubusercontent.com`), the maps, address search and water lookup (`tile.openstreetmap.org`, `nominatim.openstreetmap.org`, `overpass-api.de`), feedback the user sends (`open-feedback-studio.pages.dev`) and an ERPNext link the user sets up. There is no update check: an update is a new image. Images are signed with cosign (keyless) and carry an SBOM and a build attestation. For a server without a screen there is the calculation service, image `ghcr.io/openaec-foundation/open-calcsheet-studio-api` ([docs/rekendienst.md](docs/rekendienst.md)).
+
 ## Testing and reliability
 
-- **116 check scripts** in `scripts/`, run with `npm run check` on every pull request, on Linux and on Windows.
+- **143 check scripts** in `scripts/`, run with `npm run check` on every pull request, on Linux and on Windows.
 - **382 results against hand calculations**: 313 in `scripts/check-formules.mjs` and 69 in `scripts/check-library.mjs`, the latter where possible along another route, such as checking equilibrium.
 - **A real PDF of a mixed project** in `scripts/check-rapport-pdf.mjs`: as many pages as sheets of paper, every page its number, and every line of the table of contents on the right page.
 - **Security checks in the real app**, run by hand: `scripts/proef-js-webrtc.mjs` for scripts in a sheet, and `scripts/proef-jupyter-venster.mjs` and `scripts/proef-marimo-venster.mjs` for notebooks. They use a listening post to count what gets out.
@@ -129,17 +158,18 @@ Count sources: the files named above and `ls scripts/check-*.mjs`. A module stat
 ## Current limitations
 
 - **The weights library is not complete.** It holds what could be found with a source. Several large suppliers publish no readable weights and are missing, and sheets get replaced: check the sheet of the product you actually use.
-- **Check the results yourself.** The beam, the two-pile cap and section stresses have the status *to be checked*. The app does not replace the judgment of a structural engineer.
+- **Check the results yourself.** The beam, the pile caps and section stresses have the status *to be checked*. The app does not replace the judgment of a structural engineer.
+- **The sheets rest on the Eurocodes with the Dutch national annex.** Choosing another country changes the report, not the calculations: outside the Eurocodes a sheet shows "not checked". For many countries the list of standards is a reference and marks what is still to be confirmed.
 - **Jupyter and Marimo are only tested on Windows.** On macOS and Linux the sheet will probably not start a kernel, because the webview there limits service workers. Saved files and printing do work.
 - **Notebooks have no network.** `%pip install` does not work, and libraries that rely on JavaScript in their output (plotly, bokeh, ipywidgets) show nothing. That is a deliberate choice for now.
 - **A running cell cannot be stopped.** Marimo also has no SQL cells and follows the dark or light theme only when it loads.
 - **Fonts are not embedded in the project.** Apart from Inter and Space Grotesk, a font in your house style must be installed on the computer that prints.
 - **The library needs internet the first time.** Without a connection it stays empty until it has been fetched once. After that it uses the last version.
 - **A graph file is not always complete.** Nodes this app does not have, scripts and most geometry stay on the graph with a message and do not calculate.
-- **Spreadsheet values do not reach calculation sheets yet.** A spreadsheet stands on its own for now.
+- **Spreadsheet cells only go one way, as a number, into an input field.** A calculation sheet can take a cell (`#3.Sheet1!B4 kN`), but it cannot write back to the spreadsheet, and a formula in a calculation sheet cannot use a cell directly.
 - **No feet-and-inches with fractions yet.** You cannot type or show 5'-6 ½" yet, and temperatures stay in the unit of the sheet. Explanatory notes that quote values from a standard, the weights library and the drawings a sheet makes itself also keep their own units.
 - **Report straight to PDF is Windows only.** Other platforms use the print dialog.
-- **Some text stays in Dutch for now.** The app, the sheets, the Code tab and the report follow your language, but the variable names in the modules and some names in the IFC tree are Dutch.
+- **Some text stays in Dutch for now.** The app, the sheets, the Code tab and the report follow your language, but the variable names in the modules and some names in the IFC tree are Dutch. In Lithuanian, the worked-out modules, the formula library and the entries of the weights library are in English. See [languages](docs/talen.md) for how to add a language.
 - **Page breaks can differ slightly between screen scales.** At 100% and 150% a few lines can move to another page.
 - **No WebRTC in the app.** It is blocked everywhere, so an external page in `@iframe` that needs it will not work.
 - **Open FEM Studio projects are not there yet.** The menu item is visible but disabled.

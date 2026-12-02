@@ -1,0 +1,615 @@
+{
+  "koppen": {
+    "inleiding": "簡介",
+    "projectgegevens": "專案資訊",
+    "projectomschrijving": "工程概述",
+    "rol": "於專案中之角色與本報告範圍",
+    "constructie": "結構系統",
+    "toelichting": "結構說明",
+    "bestaand": "既有現況",
+    "bestaand-verticaal": "垂直載重傳遞路徑",
+    "bestaand-stabiliteit": "側向穩定性",
+    "bestaand-fundatie": "基礎現況",
+    "bestaand-beoordeling": "既有結構評估",
+    "wijziging": "變更設計",
+    "wijzigingNieuwbouw": "結構概念",
+    "belendingen": "鄰房現況與防護",
+    "uitvoering": "施工注意事項",
+    "uitvoering-bestaand": "既有現況施工注意",
+    "uitvoering-verbouw": "增改建及修繕",
+    "uitvoering-nieuwbouw": "新建工程",
+    "uitgangspunten": "設計基準",
+    "bouwwerk": "建築結構設計基準",
+    "brand": "結構防火設計",
+    "materialen": "採用材料規格",
+    "conservering": "鋼結構防蝕塗裝",
+    "factoren": "載重係數與載重組合",
+    "bestaand-situatie": "既有現況",
+    "trillingen": "振動分析",
+    "vervormingen": "變形與水平位移限制",
+    "montage": "安裝與施工階段",
+    "rekenprogrammatuur": "採用計算軟體",
+    "temperatuur": "溫度效應",
+    "aardbeving": "地震力分析",
+    "belastingen": "載重條件",
+    "sneeuw": "積雪載重(Q)",
+    "wind": "風力載重(Q)",
+    "regenwater": "屋頂積水載重(Q)",
+    "veranderlijk": "其他活載重(Q)",
+    "blijvend": "靜載重(G)",
+    "berekeningen": "結構計算",
+    "bijlageA": "詳細計算過程"
+  },
+  "standaard": {
+    "titels": [
+      "結構計算書及說明",
+      "結構計算書",
+      "結構設計說明",
+      "結構計算書及設計圖",
+      "既有結構評估"
+    ],
+    "rollen": [
+      "計畫主持結構技師",
+      "結構設計工程師",
+      "結構顧問",
+      "審核技師"
+    ],
+    "soortenBouwwerk": [
+      "住宅",
+      "透天住宅",
+      "集合住宅大樓",
+      "別墅",
+      "辦公大樓",
+      "廠房 / 工業廠房",
+      "附屬建物",
+      "倉儲設施"
+    ],
+    "normen": "台灣建築結構設計規範 (rc112/steel99/seis113/wind103)",
+    "eersteUitgave": "初版發行",
+    "nietVanToepassing": "不適用",
+    "materiaalType": [
+      "場鑄混凝土",
+      "木材",
+      "板材",
+      "鋼筋",
+      "結構用鋼材",
+      "鋼骨座漿無收縮水泥砂漿"
+    ],
+    "materiaalOpmerking": [
+      "（暴露環境條件見混凝土計算及設計圖）"
+    ],
+    "materialenNoot": "（除另有註明外）",
+    "bevestiging": [
+      "螺栓",
+      "木螺釘",
+      "化學錨栓"
+    ],
+    "conserveringOnderdeel": [
+      "室外部位構件",
+      "雙層壁內構件",
+      "室內部構件"
+    ],
+    "conserveringSysteem": [
+      "雙重防蝕或熱浸鍍鋅",
+      "熱浸鍍鋅",
+      "防銹底漆及面漆系統"
+    ],
+    "conserveringSlot": "防蝕處理適用於新建或新安裝之結構構件。",
+    "vervormingOnderdeel": [
+      "屋頂垂直撓度限制",
+      "樓地板垂直撓度限制",
+      "支承磚石隔間牆之樓地板",
+      "建築物側向位移限制",
+      "隔間牆側向位移限制"
+    ]
+  },
+  "teksten": {
+    "inleiding": [
+      {
+        "label": "主計算書",
+        "tekst": "本報告係應業主委託，由 {adviseur} 針對上述工程提出之結構設計計算書。\n\n本計算書依據業主所提供之建築圖說與相關資料撰寫。\n\n本報告包含結構系統之主要結構分析與構材設計計算。\n細部工程施作尚需由承攬廠商進行下列補充計算與圖說，並送交 {adviseur} 審查：\n-系統樓板之送審圖說與計算書；\n-鋼結構製造施工圖與接頭計算書；\n-地質鑽探報告與基礎工程設計建議書；"
+      },
+      {
+        "label": "僅設計基準",
+        "tekst": "本報告係應業主委託，由 {adviseur} 針對上述工程提出之結構設計說明書。\n\n本說明依據業主所提供之相關資料撰寫。\n\n本報告敘明本案結構系統之設計基準與規範依據。"
+      }
+    ],
+    "projectomschrijving": [
+      {
+        "label": "增建工程",
+        "tekst": "本工程包含既有構造物之增建施作。"
+      },
+      {
+        "label": "屋頂增建",
+        "tekst": "本工程包含屋頂層增建構造施作。"
+      },
+      {
+        "label": "新建住宅",
+        "tekst": "本工程包含新建住宅建築物之施作。"
+      },
+      {
+        "label": "改建/修繕",
+        "tekst": "本工程包含既有建築物之改建及修繕施作。"
+      }
+    ],
+    "rol": [
+      {
+        "label": "委託：結構設計",
+        "tekst": "{adviseur} 受委託辦理本工程之結構分析與設計作業。"
+      },
+      {
+        "label": "委託：獨立審查",
+        "tekst": "{adviseur} 受委託辦理本工程之第三方結構安全審查作業。"
+      }
+    ],
+    "bestaand-verticaal": [
+      {
+        "label": "磚石牆承重木梁",
+        "tekst": "樓地板採用木梁系統，載重經由磚石承重牆傳遞至基礎。"
+      },
+      {
+        "label": "木桁架屋頂及木梁",
+        "tekst": "屋頂為木桁架系統，樓地板為木梁系統。\n載重經由外側承重牆及內部承重隔間牆傳遞至基礎。"
+      },
+      {
+        "label": "承重牆RC樓板",
+        "tekst": "樓地板採用鋼筋混凝土樓板，載重經由承重牆傳遞至基礎。"
+      }
+    ],
+    "bestaand-stabiliteit": [
+      {
+        "label": "磚石承重牆",
+        "tekst": "結構系統之側向穩定性主要由磚石承重牆提供。"
+      },
+      {
+        "label": "剪力牆及樓板隔膈作用",
+        "tekst": "結構系統之側向穩定性由結構剪力牆及樓地板之水平剛性隔膈作用共同提供。"
+      }
+    ],
+    "bestaand-fundatie": [
+      {
+        "label": "不明，推測為淺基礎",
+        "tekst": "無原始竣工圖檔可稽，推測既有建築物採淺基礎設計。"
+      },
+      {
+        "label": "淺基礎",
+        "tekst": "依據調閱之原始工程圖檔，既有建築物採用淺基礎（直接基礎）。"
+      },
+      {
+        "label": "基樁基礎",
+        "tekst": "依據調閱之原始工程圖檔，既有建築物採用基樁基礎。"
+      }
+    ],
+    "bestaand-beoordeling": [
+      {
+        "label": "無堪虞理由",
+        "tekst": "經現場目視與資料檢視，既有構造物之施工品質與結構現況無堪虞之處。"
+      },
+      {
+        "label": "施工前現場勘驗",
+        "tekst": "既有構造物之現況狀況尚無完整記錄，應於工程開工前會同於現場辦理結構現況勘驗與評估。"
+      }
+    ],
+    "wijziging": [
+      {
+        "label": "承重牆開口加設鋼構門架",
+        "tekst": "於既有承重牆處敲除開口，並新設鋼結構門形構架補強。\n側向穩定性由保留之牆體提供。\n垂直載重經由鋼柱與鋼底梁傳遞至既有基礎。"
+      },
+      {
+        "label": "木梁系統增建",
+        "tekst": "增建部位之屋頂採用木梁系統，載重經由承重牆體傳遞至新建之淺基礎。"
+      }
+    ],
+    "belendingen": [
+      {
+        "label": "不予計入",
+        "tekst": "本結構計算書未考量相鄰建築物之結構互制與施工影響。"
+      }
+    ],
+    "uitvoering-bestaand": [
+      {
+        "label": "現場放樣查核尺寸",
+        "tekst": "-圖面尺寸依據調閱圖檔及建築師圖說標示。\n-施工前必須於現場逐項查核確認實際尺寸。"
+      }
+    ],
+    "uitvoering-verbouw": [
+      {
+        "label": "新設開口支撐作業",
+        "tekst": "-於既有磚石牆體開鑿新開口時，牆面及周邊構件必須妥善設置足夠之臨時支撐。"
+      },
+      {
+        "label": "拆除順序",
+        "tekst": "-承重構件僅得於新設結構就位或載重已被妥善臨時承接後始可拆除。"
+      }
+    ],
+    "uitvoering-nieuwbouw": [
+      {
+        "label": "淺基礎開挖施工注意",
+        "tekst": "-淺基礎施工：於開挖階段確認承載地層是否符合設計要求。\n-澆置混凝土前必須會同辦理鋼筋綁紮查驗。"
+      },
+      {
+        "label": "基樁施工注意",
+        "tekst": "-樁施工記錄表（打設/鑽掘日誌）及樁位偏差記錄應送交結構技師覆核。\n-辦理基礎及各樓層澆置前之鋼筋查驗。"
+      }
+    ],
+    "trillingen": [
+      {
+        "label": "樓板振動檢討",
+        "tekst": "樓板結構已辦理人行行走與使用之振動檢討。\n其餘構件未予另行評估振動。"
+      },
+      {
+        "label": "不予計入",
+        "tekst": "本計算書未針對構件之振動行為進行專案分析。"
+      }
+    ],
+    "vervormingen": [
+      {
+        "label": "標準規範要求",
+        "tekst": "本工程採用下列變形與位移限制標準。"
+      }
+    ],
+    "montage": [
+      {
+        "label": "完工使用階段",
+        "tekst": "本計算書以結構體完工後之使用狀態為分析基準。各施工階段（如臨時支撐架設與拆除過程）未包含在內。"
+      }
+    ],
+    "rekenprogrammatuur": [
+      {
+        "label": "Open CalcSheet Studio",
+        "tekst": "本報告各項計算係以 Open CalcSheet Studio 撰寫製作。"
+      },
+      {
+        "label": "Open CalcSheet Studio 附附件",
+        "tekst": "本報告各項計算係以 Open CalcSheet Studio 撰寫製作。\n使用其他分析軟體計算之成果列於附件中，附件並敘明所採用之程式版本。"
+      }
+    ],
+    "temperatuur": [
+      {
+        "label": "不適用",
+        "tekst": "本工程無特殊之溫度載重效應。"
+      },
+      {
+        "label": "按構材檢討",
+        "tekst": "溫度效應已於相關受影響構件之計算中分別檢討。"
+      }
+    ],
+    "aardbeving": [
+      {
+        "label": "非強制要求",
+        "tekst": "本項目依規定無須另訂特殊耐震設計情境。"
+      },
+      {
+        "label": "依所在地",
+        "tekst": "地震作用依據該地適用之規範。"
+      }
+    ],
+    "sneeuw": [
+      {
+        "label": "標準",
+        "tekst": "如有積雪情形，斜屋頂之雪載重與局部積雪已於相關構件中辦理計算。"
+      }
+    ],
+    "regenwater": [
+      {
+        "label": "不適用",
+        "tekst": "不適用。"
+      },
+      {
+        "label": "按屋頂構材檢討",
+        "tekst": "平屋頂之雨水積水（逕流積聚）載重已於各該屋頂構件中辦理檢核。"
+      }
+    ]
+  },
+  "normwaarden": {
+    "categorie": {
+      "A-vloer": "A 類：住宅與居住區域",
+      "A-trap": "A 類：樓梯",
+      "A-balkon": "A 類：陽台",
+      "A-gemeenschappelijk": "A 類：公共區域",
+      "B": "B 類：辦公區域",
+      "B-verkeer": "B 類：封閉交通動線區域",
+      "C-verkeer": "C 類：封閉交通動線區域",
+      "C1": "C1 類：設有桌子的區域",
+      "C2": "C2 類：設有固定座椅的區域",
+      "C3": "C3 類：無障礙物的區域",
+      "C4": "C4 類：體育活動區域",
+      "C5": "C5 類：大量人群聚集區域",
+      "D-verkeer": "D 類：封閉交通動線區域",
+      "D1": "D1 類：一般零售區域",
+      "D2": "D2 類：百貨賣場區域",
+      "E": "E 類：儲藏區域",
+      "H-dak": "H 類：屋頂"
+    },
+    "combinatie": {
+      "buitengewoon": "偶然",
+      "karakteristiek": "特徵",
+      "frequent": "經常",
+      "quasi": "準永久",
+      "nietGebruikt": "未使用"
+    },
+    "terrein": {
+      "1": "海岸",
+      "2": "鄉村/開闊",
+      "3": "市區/密集"
+    }
+  },
+  "gewichten": {
+    "groepen": {
+      "vloerelementen": "樓板構件",
+      "bestaand": "既有樓板與屋頂版",
+      "dakelementen": "屋頂構件",
+      "daktuin": "屋頂花園",
+      "hsb": "木構造輕隔間牆",
+      "glas": "玻璃帷幕牆與屋頂",
+      "steenachtig": "礦物材料",
+      "metalen": "金屬",
+      "afwerking": "裝修材料"
+    },
+    "lagen": {
+      "kanaalplaat": "空心樓板 {h} mm",
+      "kanaalplaatVerzwaard": "重型空心樓板 {h} mm",
+      "kernactivering": "空心樓板併混凝土核心活化 {h} mm",
+      "combinatievloer": "組合樓板，混凝土搭配 EPS 填充塊",
+      "ribcassette": "肋式盒板樓板",
+      "gipsvezel": "石膏纖維樓板構件 2×12.5 mm ＋ 木絲",
+      "renovatieDroog": "EPS 構件翻修樓板，乾式面層",
+      "renovatieHalfdroog": "EPS 構件翻修樓板，半乾式面層",
+      "renovatieStandaard": "EPS 構件翻修樓板，標準面層",
+      "houtvezelcement": "木纖維水泥屋頂版 100 mm",
+      "bims": "浮石混凝土板",
+      "dakpaneel": "保溫鋼製屋頂板，長跨",
+      "zonnepanelenHellend": "斜屋頂太陽能板",
+      "zonnepanelenPlat": "平屋頂太陽能板，含壓重",
+      "sedum": "苔蘚—景天植栽",
+      "substraat": "介質",
+      "granulaat": "礦物骨料",
+      "zand": "砂",
+      "gipsplaat": "石膏板",
+      "osb": "OSB/3",
+      "hpl": "濕區牆面板（HPL）",
+      "stijlwerk": "木構造立柱，填充率 9%",
+      "isolatie": "隔熱層",
+      "glasPakket": "玻璃，總玻璃厚度 25 mm",
+      "glasStijlen": "窗框 67×120 mm，每 m² 為 4 m¹",
+      "betonInSitu": "混凝土，現場澆置",
+      "betonPrefab": "混凝土，預鑄",
+      "kalkzandsteen": "鈣矽磚砌體",
+      "metselwerk": "砌體",
+      "gipsblokken": "石膏砌塊",
+      "kleiblokken": "多孔黏土砌塊",
+      "grind": "碎石",
+      "staal": "鋼材",
+      "aluminium": "鋁",
+      "gipskarton": "石膏粉刷板",
+      "gips": "石膏粉刷",
+      "cementdekvloer": "水泥粉刷層",
+      "glas": "玻璃"
+    },
+    "opmerkingen": {
+      "woningscheidend": "住宅間之分隔樓板",
+      "afschot": "具坡度之屋頂",
+      "beplanting": "供植栽用",
+      "drainage": "排水層",
+      "stijlwerk": "0.100 m × 5.0 kN/m³ × 9%",
+      "glasStijlen": "0.067 × 0.120 m × 4.0 kN/m³ × 4 m¹/m²"
+    },
+    "opbouwen": {
+      "glazenDak": "玻璃屋頂",
+      "hsbGipsplaat": "輕隔間內牆含石膏板",
+      "hsbNatteRuimte": "輕隔間內牆，濕區",
+      "glazenPui": "玻璃帷幕牆"
+    },
+    "dikteInvullen": "請輸入厚度"
+  },
+  "template": {
+    "ingebouwdNaam": "標準計算書",
+    "zonderNaam": "計算書範本",
+    "eigenLabel": "範本文字",
+    "nieuwHoofdstuk": "新增章節",
+    "nieuweParagraaf": "新增小節",
+    "nieuwTekstblok": "新增文字區塊"
+  },
+  "normen": {
+    "grootheden": {
+      "vb0": "基本風速值",
+      "sk": "地面基本積雪荷重",
+      "agr": "參考尖峰地表加速度"
+    },
+    "TWEEDE_GENERATIE_TEKST": "第二代歐洲規範（EN 1990:2023 及後續版本）",
+    "landen": {
+      "NL": {
+        "naam": "荷蘭",
+        "normenTekst": "NEN-EN 1990 to 1997",
+        "tekst": "Bbl 引用相關規範；其版本列於 Omgevingsregeling 附錄 II，具法律效力。",
+        "opmerking": "Bbl 未指定 NEN-EN 1998。NPR 9998 僅適用於荷蘭東北部。",
+        "opmerking2": "Bbl 未指定耐震規範；荷蘭東北部請參閱 NPR 9998。"
+      },
+      "EUROCODE": {
+        "naam": "無國家附錄之歐洲規範",
+        "normenTekst": "EN 1990 to EN 1998",
+        "tekst": "無國家選擇值。適用建議值；許多數值（如風與雪）僅存在於國家附錄中，須自行輸入。"
+      },
+      "AT": {
+        "naam": "奧地利",
+        "normenTekst": "ÖNORM EN 1990 to 1998 with ÖNORM B",
+        "tekst": "OIB-Richtlinie 1 引用 ÖNORM EN 1990 搭配 ÖNORM B 1990-1，並透過各邦規定具有約束力。",
+        "qb0": "基本風速壓"
+      },
+      "AU": {
+        "naam": "澳洲",
+        "normenTekst": "NCC 2025, AS/NZS 1170",
+        "tekst": "ABCB 出版 NCC 2025，透過各州及屬地之立法取得法律效力；各州適用日期不同。",
+        "regio": "風區",
+        "VR": "區域風速",
+        "sg": "地面積雪荷重",
+        "Z": "危害因子"
+      },
+      "BE": {
+        "naam": "比利時",
+        "normenTekst": "NBN EN 1990 to 1998 with ANB",
+        "tekst": "NBN 規定未附 ANB 之計算不具法律效力；未找到比利時之建築法令。"
+      },
+      "CA": {
+        "naam": "加拿大",
+        "normenTekst": "NBC 2025",
+        "tekst": "NRC 出版 NBC 2025（第 16 版），屬示範法規，唯有省份或屬地採納後方依法適用。",
+        "q": "參考風速壓，1/500",
+        "Ss": "地面積雪荷重，1/1000",
+        "Sr": "伴隨雨荷重，1/1000",
+        "PGA": "尖峰地表加速度",
+        "PGV": "尖峰地表速度",
+        "SaT": "譜加速度"
+      },
+      "CH": {
+        "naam": "瑞士",
+        "normenTekst": "SIA 260:2013, SIA 261:2020",
+        "tekst": "SIA 出版結構規範；其法律地位尚未確立。BAFU 要求依適用規範設計建築物。",
+        "qp0": "風速壓參考值",
+        "h0": "參考高度",
+        "zone": "耐震區（Z1a 至 Z3b）",
+        "agd": "設計地表加速度",
+        "baugrund": "地盤分類"
+      },
+      "DE": {
+        "naam": "德國",
+        "normenTekst": "DIN EN 1990 to 1998 with /NA, MVV TB 2025/1",
+        "tekst": "MVV TB 2025/1 為 DIBt 之示範規範，僅於各邦公告後始適用。MVV TB 係指其中所列之版本；DIN 則指 DIN 目錄中之最新版本。",
+        "opmerking": "DIN 亦列有 DIN EN 1990/NA/A1:2024-05。",
+        "tekst2": "MVV TB 2025/1 僅列 DIN 4149:2005-04。",
+        "windzone": "風區",
+        "qb0": "基本風速壓",
+        "schneelastzone": "積雪荷重區",
+        "erdbebenzone": "耐震區",
+        "untergrund": "地質土壤分級"
+      },
+      "DK": {
+        "naam": "丹麥",
+        "normenTekst": "DS/EN 1990 to 1998 with DK NA",
+        "tekst": "BR18 第 15 章具法律約束力，並引用搭配 DK NA 之歐洲規範，僅限第一代。",
+        "ag": "設計地表加速度"
+      },
+      "ES": {
+        "naam": "西班牙",
+        "normenTekst": "CTE DB SE, NCSE-02, Código Estructural",
+        "tekst": "依法適用 CTE、NCSE-02 及 Código Estructural；Código Estructural 允許採用主管機關公布國家附錄之歐洲規範。",
+        "qb": "動壓基本值",
+        "vb": "基本風速",
+        "ab": "基本地震加速度",
+        "K": "貢獻係數"
+      },
+      "FI": {
+        "naam": "芬蘭",
+        "normenTekst": "SFS-EN 1990 to 1997 with national choices",
+        "tekst": "第 477/2014 號法令：符合採環境部國家選擇值之歐洲規範；其他方法若達同等要求亦可採用。",
+        "opmerking": "無國家附錄。",
+        "opmerking2": "耐震設計僅於業主要求時，依環境部之具體指引辦理。"
+      },
+      "FR": {
+        "naam": "法國",
+        "normenTekst": "NF EN 1990 to 1998 with national annexes",
+        "tekst": "AFNOR 將歐洲規範描述為自願採用；僅耐震部分依法指定（2010-10-22 號命令，指定 NF EN 1998-1/NA 2007-12）。",
+        "zone": "地震區（1 至 5）",
+        "agr": "參考尖峰地表加速度"
+      },
+      "GB": {
+        "naam": "英國",
+        "normenTekst": "BS EN 1990 to 1998 with UK National Annexes",
+        "tekst": "Approved Document A（英格蘭）將搭配 UK NA 之 BS EN 列為實務指引，並允許其他途徑。蘇格蘭、威爾斯與北愛爾蘭尚未查核。",
+        "vbmap": "風速圖",
+        "PGA": "尖峰地表加速度（圖見 PD 6698）"
+      },
+      "IE": {
+        "naam": "愛爾蘭",
+        "normenTekst": "I.S. EN 1990 to 1997 with Irish National Annexes",
+        "tekst": "Technical Guidance Document A（2012）將搭配愛爾蘭 NA 之歐洲規範列為 A 部分之實務指引。",
+        "opmerking": "未找到國家附錄。",
+        "vbmap": "基本風速值",
+        "opmerking2": "NSAI 將愛爾蘭全境歸類為極低地震區（I.S. EN 1998-5 前言）。"
+      },
+      "IN": {
+        "naam": "印度",
+        "normenTekst": "IS 875, IS 1893, IS 456, IS 800",
+        "tekst": "BIS 稱國家建築法規為供政府與地方機構使用之示範法規；其約束力取決於地方條例。其後續版本為 SP 7:2026，其引用文獻尚未閱讀。",
+        "tekst2": "BIS 清單顯示為 2016，另一 BIS 紀錄則為同名之 2025 年版；究以何者適用尚待確認。",
+        "Vb": "基本風速",
+        "s0": "地面基本積雪荷重",
+        "Z": "地震區分區係數"
+      },
+      "IT": {
+        "naam": "義大利",
+        "normenTekst": "NTC 2018 (DM 17-01-2018)",
+        "tekst": "依法適用 NTC 2018 與 2019 年第 7 號通函；搭配國家附錄（Appendici Nazionali）之歐洲規範僅視為具公證效力之文件（第 1 與第 12 章）。",
+        "vb0": "海平面基本參考風速",
+        "qsk": "地面積雪荷重參考值",
+        "ag": "最大水平加速度",
+        "Fo": "反應譜係數",
+        "TC": "參考週期"
+      },
+      "NO": {
+        "naam": "挪威",
+        "normenTekst": "NS-EN 1990 to 1998 with NA",
+        "tekst": "TEK17 § 10-2 具法律約束力：符合搭配 NA 之歐洲規範；替代方法須證明其等效性。"
+      },
+      "NZ": {
+        "naam": "紐西蘭",
+        "normenTekst": "B1/VM1 (2nd edition), AS/NZS 1170, NZS 1170.5",
+        "tekst": "MBIE 管理法定建築法規；B1/VM1 第二版（28-07-2025）為符合規定之方式之一。TS 1170.5:2025 為替代途徑，被引用之規範仍為 NZS 1170.5:2004。",
+        "regio": "風區",
+        "VR": "區域風速",
+        "sg": "地面積雪荷重",
+        "Z": "危害因子"
+      },
+      "PL": {
+        "naam": "波蘭",
+        "normenTekst": "PN-EN 1990 to 1997 with NA",
+        "tekst": "《Warunki techniczne》第 204 條具法律約束力：符合波蘭設計規範即確保安全。最新整合版本尚未查核。",
+        "opmerking": "原文語言版本；PKN 清單中無國家附錄。",
+        "opmerking2": "PKN 表示因波蘭屬無地震區，故未提供翻譯。"
+      },
+      "SE": {
+        "naam": "瑞典",
+        "normenTekst": "BFS 2024:6, SS-EN 1990 to 1997",
+        "tekst": "依法適用 BFS 2024:6（自 2025-07-01 起取代 EKS）；搭配瑞典 NA 之歐洲規範為其一般建議所認可之途徑。Boverket 自身之數值優先適用。",
+        "opmerking": "存在，但未列入 BFS 2024:6。",
+        "vb": "參考風速",
+        "S0": "地面基本積雪荷重",
+        "opmerking2": "BFS 2024:6 未指定耐震作用之數量；歐洲規範 8 於瑞典之地位尚未確立。"
+      },
+      "US": {
+        "naam": "美國",
+        "normenTekst": "IBC 2024, ASCE/SEI 7-22",
+        "tekst": "ICC 出版 IBC 2024，唯有州或市鎮採納後方始適用。各州版本不同，部分州並無全州性之 IBC。",
+        "V": "基本風速",
+        "pg": "地面積雪荷重",
+        "SS": "短週期圖示加速度",
+        "S1": "1 秒週期圖示加速度",
+        "SDS": "短週期設計加速度",
+        "SD1": "1 秒週期設計加速度"
+      }
+    },
+    "en1990": {
+      "factoren": {
+        "1": "偶然(6.11a/b)",
+        "2": "特徵(6.14b)",
+        "3": "準永久(6.16b)"
+      },
+      "psi": {
+        "1": "A 類：住宅與居住區域",
+        "2": "B 類：辦公區域",
+        "3": "C 類：聚集區域",
+        "4": "D 類：購物區域",
+        "5": "E 類：儲藏區域",
+        "6": "F 類：交通，車輛 30 kN 以下",
+        "7": "G 類：交通，車輛 30 至 160 kN",
+        "8": "H 類：屋頂",
+        "9": "雪：芬蘭、冰島、挪威、瑞典",
+        "10": "雪：其他地區，海拔 1000 m 以上",
+        "11": "雪：其他地區，海拔 1000 m 以下",
+        "12": "風",
+        "13": "溫度（非火災）"
+      }
+    },
+    "locatiewaarde": "場址數值（參見規範）"
+  }
+}

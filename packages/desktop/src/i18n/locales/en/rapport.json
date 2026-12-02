@@ -15,7 +15,10 @@
     "berekeningen": "Calculations",
     "bijlagen": "Appendices",
     "bureau": "Office",
-    "tw": "Taiwanese report layout"
+    "tw": "Taiwanese report layout",
+    "opzet": "Report structure",
+    "hoofdstuk": "Chapter {{nummer}}",
+    "hoofdstukken": "Chapters"
   },
   "algemeen": {
     "omhoog": "Move up",
@@ -91,7 +94,9 @@
     "opzetSoortOpties": {
       "tw": "Taiwan structural calculation structure",
       "eurocode": "Eurocode structure"
-    }
+    },
+    "normenHint": "Follows the country in the project data. Text you typed yourself stays.",
+    "land": "Country or region"
   },
   "revisies": {
     "intro": "The first revision sets the report's first date; each later one adds a revision date line. The last revision sets the report status on the cover page.",
@@ -243,7 +248,8 @@
     "zelfInvullen": "— (enter a value)",
     "verplicht": "enter a value",
     "leegIsTabel": "empty = table",
-    "eigenWaarde": "own value"
+    "eigenWaarde": "own value",
+    "omschrijvingRapport": "Description in the report"
   },
   "opbouw": {
     "geen": "No build-ups in this group yet.",
@@ -289,7 +295,8 @@
     "rangschikUitleg": "Put all blocks neatly below each other again; their own positions are dropped",
     "leeg": "No loads yet. Add one with the buttons above.",
     "blokUitleg": "Click to edit, drag to move",
-    "inBladen": "In the sheets: {{symbool}}"
+    "inBladen": "In the sheets: {{symbool}}",
+    "bewerken": "Edit"
   },
   "berekeningen": {
     "intro": "Each sheet in the project gets a section with a summary and your own notes. The full output goes in appendix A, unless you include it in the chapter itself.",
@@ -318,7 +325,9 @@
   },
   "markdownBlad": {
     "soort": "Markdown",
-    "ontbreekt": "The text of this sheet is missing."
+    "ontbreekt": "The text of this sheet is missing.",
+    "soortRtf": "RTF file",
+    "soortBereik": "Workbook range"
   },
   "spreadsheetBlad": {
     "soort": "Spreadsheet",
@@ -507,6 +516,40 @@
       "vulling": "fill",
       "vloerDaken": "FLOOR, ROOFS",
       "wanden": "WALLS"
+    },
+    "lokaal": {
+      "teBevestigen": "to be confirmed",
+      "bron": "Source",
+      "nietIngevuld": "not entered",
+      "veiligheid": "Safety or risk class",
+      "normenKop": "Standards applied: {{land}}",
+      "editieTeBevestigen": "edition to be confirmed",
+      "onderwerpen": {
+        "belastingen": "Actions",
+        "wind": "Wind",
+        "sneeuw": "Snow",
+        "aardbeving": "Seismic",
+        "beton": "Concrete",
+        "staal": "Steel",
+        "hout": "Timber",
+        "metselwerk": "Masonry",
+        "funderingen": "Foundations"
+      },
+      "combinatie": "Combination",
+      "formule": "Formula",
+      "combinatiesNietIngevuld": "Load combinations: not entered.",
+      "factorenAanbevolen": "Recommended values from EN 1990, unless changed for this project; the national annex can change them.",
+      "factorenGeneratie2": "Second generation: the factors follow from EN 1990:2023 and its national annex.",
+      "belasting": "Action",
+      "sneeuwPlatDak": "Snow load on a flat roof s",
+      "stuwdruk": "Velocity pressure q",
+      "klassenNietIngevuld": "Imposed loads: not entered."
+    },
+    "bladNorm": {
+      "eigen": "This sheet rests on {{normen}} (Eurocodes), not on the standards chosen for this project ({{land}}). Its results are no check to those standards.",
+      "bijlage": "This sheet rests on {{normen}} with the Dutch national annex, not with the choices of this project ({{land}}). Check its values against the standard that applies there.",
+      "zonderBijlage": "This sheet rests on {{normen}}, without the national choices of this project ({{land}}). Check its values against the standard that applies there.",
+      "generatie": "This sheet rests on the first generation of the Eurocodes ({{normen}}), while this project uses the second generation."
     }
   },
   "tw": {
@@ -539,5 +582,158 @@
     "figurenHint": "Puts 圖 x-y in the title block of every drawing placed in the chapter itself; a drawing in appendix A keeps its A-number.",
     "kopVoorbeeld": "{titel} — {projectnaam}",
     "voetVoorbeeld": "{kenmerk} · {datum} · rev. {revisie}"
+  },
+  "opzet": {
+    "intro": "The chapters, sections and text blocks of this report. What you change here stays in this report. Save it as a template to start your next report the same way, or to share your own report format.",
+    "indeling": "Chapters, sections and text blocks",
+    "statusIngebouwd": "This report follows the built-in template {{naam}}. That template cannot be overwritten: what you change here stays in this report.",
+    "statusEigen": "This report has its own structure, based on {{naam}}.",
+    "statusTemplate": "This report started from the template {{naam}} and keeps its own copy: changing the template later does not change this report.",
+    "huisstijlUitTemplate": "The house style comes from the template.",
+    "openen": "Open template…",
+    "openenUitleg": "Applies a template file to this report and keeps it with your templates. Text you typed stays.",
+    "openenTitel": "Open report template",
+    "filter": "Report template",
+    "bewaren": "Save as template…",
+    "bewarenUitleg": "Saves the structure and texts of this report as a file you can share.",
+    "bewarenTitel": "Save report template",
+    "standaardInstellen": "Set as default",
+    "standaardUitleg": "Keeps the structure and texts of this report as the template for every new report.",
+    "terug": "Back to built-in",
+    "terugUitleg": "Gives this report the built-in template again. Text you typed stays.",
+    "terugVraag": "Back to the built-in template {{naam}}? Text you typed stays in the report, and parts that drop out can be restored.",
+    "naam": "Name of the template",
+    "eigenNaam": "My report format",
+    "geopend": "Template {{naam}} applied to this report.",
+    "toegepast": "Template {{naam}} applied to this report.",
+    "bewaard": "Saved as {{bestand}}.",
+    "alsStandaard": "{{naam}} is now the default for new reports.",
+    "standaardVoorNieuw": "Default for new reports",
+    "standaardHint": "Existing reports keep their own copy and do not change.",
+    "eigenTemplates": "My templates",
+    "toepassen": "Apply",
+    "toepassenUitleg": "Applies this template to this report. Text you typed stays.",
+    "templateVerwijderen": "Remove template",
+    "templateVerwijderenVraag": "Remove the template {{naam}}? Reports that used it keep their own copy.",
+    "geenBerekeningen": "This report has no Calculations chapter, so all sheets go in appendix A. Add the block Calculations to get the chapter back.",
+    "titel": "Title",
+    "pagina": "new page",
+    "rekenblok": "calculated",
+    "rekenblokUitleg": "The app fills this block from the project data and the standard. You can place, move and rename it, but not replace its content.",
+    "hoger": "One level up",
+    "dieper": "One level down",
+    "verwijderen": "Remove from the report",
+    "toevoegen": "Add",
+    "toevoegenAan": "Add to {{titel}}",
+    "nieuwHoofdstuk": "New chapter",
+    "nieuweParagraaf": "New section",
+    "nieuwTekstblok": "New text block",
+    "rekenblokken": "Calculated blocks",
+    "weggehaald": "Removed parts",
+    "weggehaaldUitleg": "These are not in the report, but their text is kept and comes back when you restore them.",
+    "terugzetten": "Restore",
+    "vergeten": "Delete for good",
+    "vergetenVraag": "Delete {{titel}} and its text for good?",
+    "meerMeldingen": "And {{aantal}} more.",
+    "fouten": {
+      "teGroot": "{{bestand}} is too large to be a report template. Nothing has changed.",
+      "geenJson": "{{bestand}} cannot be read. Nothing has changed.",
+      "geenTemplate": "{{bestand}} is not a report template. Nothing has changed.",
+      "geenOpzet": "{{bestand}} has no chapters. Nothing has changed.",
+      "lezen": "Could not read the file: {{fout}}",
+      "bewaren": "Could not save the template: {{fout}}"
+    },
+    "meldingen": {
+      "geenKnoop": "An unreadable part was skipped.",
+      "onbekendeInhoud": "Part {{id}} uses a block this version does not know ({{waarde}}): the block was left out.",
+      "dubbelId": "A second part called {{id}} got an id of its own.",
+      "ongeldigId": "A part with an unusable id ({{waarde}}) got a new one.",
+      "dubbelBlok": "The block {{id}} was listed twice: the second one was left out.",
+      "geenTitel": "Part {{id}} has no readable title.",
+      "teDiep": "Parts nested too deeply were moved up.",
+      "blokMetKinderen": "Parts under the block {{id}} now sit next to it: a calculated block has no parts of its own.",
+      "berekeningenVerplaatst": "The chapter Calculations was moved to the top level: the sheets go under it.",
+      "teVeel": "The file has too many parts: the rest was left out.",
+      "nieuwereVersie": "The file comes from a newer version of the app (format {{waarde}}): what this version does not know was left out.",
+      "geenNaam": "The file has no name.",
+      "onbekendeTekst": "Texts for {{id}} were left out: there is no such part.",
+      "onbekendLand": "The template names a country this app does not know ({{waarde}}): the country of the project stays."
+    },
+    "landGezet": "The country of the project is now {{land}}."
+  },
+  "lokaal": {
+    "invullen": "Enter what applies at the location ({{land}}), with its source. The values are not fetched or filled in for you: they come from the map or table in the standard.",
+    "teBevestigen": "Not yet confirmed at an official source: check this quantity against the standard.",
+    "bron": "Source of these values",
+    "bronVoorbeeld": "e.g. national annex, map or table, date",
+    "bronHint": "Shown in the report under these values.",
+    "norm": "Standard:",
+    "editieTeBevestigen": "edition to be confirmed",
+    "waardenBron": "Where the values are published",
+    "sneeuwPlatDak": "Snow load on a flat roof s",
+    "stuwdruk": "Velocity pressure q used in this report",
+    "nietBerekend": "Follows from the standard of this country; you enter it, the app does not calculate it here.",
+    "klassenUitleg": "The imposed loads are not in the app here ({{land}}): enter q_k and Q_k from the standard.",
+    "factorenAanbevolen": "Recommended values from EN 1990 ({{land}}). The national annex can change them: check them and adjust them here.",
+    "factorenGeneratie2": "Second generation: there is no public source with the final factors of EN 1990:2023, so nothing is filled in. Enter them from the standard and its national annex.",
+    "psiKop": "ψ factors (EN 1990, table A1.1)",
+    "combinatiesUitleg": "No Eurocodes here ({{land}}): enter the load combinations as the standard writes them.",
+    "combinatieToevoegen": "Add combination",
+    "formuleVoorbeeld": "e.g. 1.2D + 1.6L",
+    "vervormingen": "These limits are not filled in outside the Netherlands: enter the limits that apply in this country.",
+    "levensduur": "{{jaren}} years",
+    "veiligheidHint": "The class from the standard that applies here ({{land}}), for instance a risk or importance category. Empty: not shown in the report.",
+    "alleenVerwijzing": "Here ({{land}}) the app only has references to the standards, and not everything could be confirmed. See the project data."
+  },
+  "documentExport": {
+    "momentopname": "Snapshot of {{project}}, revision {{revisie}}, made on {{moment}} with Open CalcSheet Studio. Numbers, formulas and checks in this document do not recalculate: changes made here are not recalculated and do not return to the calculation.",
+    "voet": "{{project}} · revision {{revisie}} · snapshot {{moment}}",
+    "zonderRevisie": "no revision",
+    "pdfNietOpgenomen_one": "Appendix: {{bestand}} ({{count}} page), not included in this document.",
+    "pdfNietOpgenomen_other": "Appendix: {{bestand}} ({{count}} pages), not included in this document.",
+    "iframeNietOpgenomen": "External page {{adres}}: not included in this document.",
+    "jsNietOpgenomen": "Output of a script: not included in this document.",
+    "ingebedNietOpgenomen": "Embedded content ({{soort}}): not included in this document.",
+    "beeldNietOpgenomen": "[Image not included]"
+  },
+  "koppeling": {
+    "lezen": "Reading the source…",
+    "ontbreekt": "Source not found ({{bestand}}). This is the saved copy, last read on {{datum}}.",
+    "fout": "Source cannot be updated ({{bestand}}): {{reden}}. This is the saved copy, last read on {{datum}}.",
+    "geenToegang": "Source cannot be read without file access ({{bestand}}). This is the saved copy, last read on {{datum}}.",
+    "reden": {
+      "ongeldig": "the reference \"{{detail}}\" is not a range name or a sheet with cells",
+      "naamOntbreekt": "the range name \"{{detail}}\" is not in the workbook",
+      "naamKapot": "the range name points to cells that no longer exist ({{detail}})",
+      "meerdereGebieden": "the range name consists of more than one area ({{detail}})",
+      "bladOntbreekt": "the sheet \"{{detail}}\" is not in the workbook",
+      "teGroot": "the range {{detail}} is too large for one table",
+      "leesFout": "the file cannot be read",
+      "geenRtf": "the file is not an RTF file",
+      "geenWerkmap": "the file is not a workbook (.xlsx)"
+    }
+  },
+  "alsBlad": {
+    "maak": "As a sheet with calculation text",
+    "maakUitleg": "Turns this part into a sheet with calculation text, inputs and output, just like a module. The symbols then sit in a #global block and stay available in every sheet. The report shows the output of that sheet here. Undo puts everything back.",
+    "uitBlad": "This part comes from the sheet {{naam}}: calculation text you can change yourself, with the symbols in a #global block. The report shows the output of that sheet here.",
+    "open": "Open sheet",
+    "los": "Back to the form",
+    "losUitleg": "The report shows the form here again. The sheet stays and moves to the calculations; the values are in the sheet, not in the form.",
+    "vloerenDaken": "Floors and roofs",
+    "wanden": "Walls"
+  },
+  "uitBladen": {
+    "keuze": "Build the report from the sheets",
+    "uitleg": "The chapters of the report are then the sheets in the project tree, in that order, each with code, inputs and output. The form with the fixed chapters goes away; what is in it is kept and comes back if you turn this off again.",
+    "uitlegAan_one": "The report consists of the sheets in the project tree: {{count}} sheet is a chapter or section, the others are in appendix A. For each sheet, choose above its output what it is in the report.",
+    "uitlegAan_other": "The report consists of the sheets in the project tree: {{count}} sheets are a chapter or section, the others are in appendix A. For each sheet, choose above its output what it is in the report."
+  },
+  "alsBladen": {
+    "knop": "Chapters as sheets",
+    "uitleg": "Turns each chapter of this report into a sheet whose code is exactly what the report shows now.",
+    "geenVoorbeeld": "The report preview is not ready yet. Wait until it is done on the right and try again.",
+    "blijvendTitel": "Permanent loads",
+    "voorblad": "Cover page"
   }
 }

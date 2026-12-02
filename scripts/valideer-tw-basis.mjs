@@ -7,6 +7,7 @@
  *
  * 執行：node scripts/valideer-tw-basis.mjs
  */
+import "./lib/talen.mjs";
 import { parse, evaluate } from "../packages/core/dist/index.js";
 import { leesResultaat } from "../packages/desktop/src/components/calc/bladLezen.ts";
 import {

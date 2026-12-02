@@ -13,6 +13,38 @@
   cursor: default;
 }
 
+/* De normen van het gekozen land: een smalle tabel in de kolom van het formulier. */
+.pg-normen {
+  margin: 0 0 var(--oa-space-md);
+}
+
+.pg-normen table {
+  width: 100%;
+  margin: var(--oa-space-sm) 0;
+  border-collapse: collapse;
+  font-size: var(--oa-size-body);
+  line-height: 1.4;
+}
+
+.pg-normen th,
+.pg-normen td {
+  padding: 3px 8px 3px 0;
+  border-bottom: 1px solid var(--theme-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.pg-normen th {
+  font-weight: 600;
+  color: var(--theme-text-secondary);
+}
+
+.pg-normlink {
+  color: var(--theme-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ── Kop van het vel ─────────────────────────────────────────────── */
 
 .pg-kop {
@@ -378,4 +410,50 @@
   grid-column: 1 / -1;
   font-size: 11px;
   color: var(--oa-error, #b91c1c);
+}
+
+/* ── Normen en nationale bijlagen (NormenEditor) ─────────────────── */
+
+.pg-normen-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5mm 0 2mm;
+}
+
+.pg-normen-tabel th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--oa-text-secondary);
+  padding: 0 1.5mm 1mm 0;
+}
+
+.pg-normen-tabel td {
+  padding: 0 1.5mm 1.2mm 0;
+  vertical-align: middle;
+}
+
+.pg-normen-tabel input,
+.pg-normen-tabel select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pg-normen-tabel td:first-child {
+  width: 24%;
+}
+
+.pg-normen-tabel td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.pg-normen-knoppen {
+  display: flex;
+  gap: 2mm;
+  flex-wrap: wrap;
+}
+
+.pg-normen-leeg {
+  font-style: italic;
 }

@@ -56,6 +56,10 @@
       "compact": "精簡",
       "standard": "標準",
       "large": "大"
+    },
+    "lettertype": {
+      "ui": "介面字型",
+      "code": "程式碼字型"
     }
   },
   "editor": {
@@ -133,7 +137,12 @@
     "constructeurToevoegen": "新增技師",
     "constructeurVerwijderen": "移除技師",
     "geenConstructeurs": "尚無技師。在報告中，您可從此清單選擇負責技師與執行技師。",
-    "bestandLezenMislukt": "讀取失敗"
+    "bestandLezenMislukt": "讀取失敗",
+    "kopTekst": "頁首",
+    "voetTekst": "頁尾",
+    "kopVoetVoorbeeldKop": "{project}||{blad}",
+    "kopVoetVoorbeeldVoet": "{bureau}|第 {pagina} 頁，共 {paginas} 頁|{datum}",
+    "kopVoetHint": "計算表列印時每一頁的頁首與頁尾。以 | 分隔左、中、右。{bureau}、{project}、{blad}、{pagina}、{paginas} 與 {datum} 會自動填入。留空：則由應用程式自行產生。"
   },
   "mcp": {
     "intro": "AI助理（例如透過MCP的Claude Code）或其他程式（透過REST API）可以操作本App：凡是您能在App中做的事，從開啟與儲存專案，到新增計算表、設定輸入、計算與匯出，都可以。伺服器只監聽本機（127.0.0.1），且需要權杖。此頁籤的變更會立即生效。",

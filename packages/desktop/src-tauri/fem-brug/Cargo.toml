@@ -1,10 +1,10 @@
 [package]
 name = "ocss-fem-brug"
-version = "0.1.0"
+version = "2026.48.1"
 description = "Open CalcSheet Studio: de server van Open FEM Studio headless starten en via stdio aanspreken"
 authors = ["OpenAEC Contributors"]
 edition = "2021"
-license = "LGPL-3.0-or-later"
+license = "LGPL-3.0-only"
 publish = false
 
 # Een eigen crate zonder Tauri, zodat de tests ook op Windows draaien: een

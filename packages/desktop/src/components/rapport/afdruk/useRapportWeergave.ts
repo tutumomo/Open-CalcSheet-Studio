@@ -8,14 +8,17 @@ import { projectBladVan } from "../../../store/projectBlad";
 import { gebruikteSymbolen } from "../../../rapport/belastingBronnen";
 import type { BeeldEenheden } from "../../calc/beeldEenheden";
 import { useBeeldEenheden } from "../../calc/useBeeldEenheden";
-import type { BureauProfiel, Rapport } from "../../../rapport/model";
+import { OPENAEC_BUREAU, type BureauProfiel, type LokaleInvoer, type Rapport } from "../../../rapport/model";
+import { lokaalVan, normkeuzeVan, type Normkeuze } from "../../../rapport/normen/keuze";
 import { fmt, notatie } from "../../../rapport/normwaarden";
 import {
   bijlageRegels,
   bijlagen as bijlagenVan,
+  bladenInBijlage,
   bouwOpzet,
   inhoudsopgave,
   type Bijlage,
+  type Blad,
   type Inhoudsregel,
   type Rapportknoop,
 } from "../../../rapport/opzet";
@@ -72,6 +75,10 @@ export interface RapportWeergave {
   ne: (s: string, bron: string) => string;
   rapport: Rapport;
   gegevens: ProjectGegevens;
+  /** Het land en de generatie van het project, en of de Nederlandse tabellen gelden. */
+  normkeuze: Normkeuze;
+  /** De invoer voor dit land, voor wat buiten de Nederlandse tabellen staat. */
+  lokaal: LokaleInvoer;
   projectNaam: string;
   /** Het bureau dat op het rapport staat (zie useRapportBureau). */
   bureau: BureauProfiel;
@@ -82,6 +89,8 @@ export interface RapportWeergave {
   inhoud: Inhoudsregel[];
   /** De bladen in bijlage A voor in de inhoudsopgave; leeg zonder opmaak.bladenInInhoud. */
   inhoudBijlage: Inhoudsregel[];
+  /** De bladen in bijlage A met hun nummer. Zonder hoofdstuk Berekeningen zijn dat ze allemaal. */
+  bijlageBladen: { blad: Blad; nummer: string }[];
   bijlagen: Bijlage[];
   /** Waarden voor de invulvelden in de teksten. */
   invul: Invulwaarden;
@@ -109,9 +118,17 @@ export interface RapportWeergave {
  * op papier komen.
  */
 export function useRapportBureau(): BureauProfiel {
+  const bron = useProjectStore((s) => s.rapport.huisstijlBron);
   const vastgelegd = useProjectStore((s) => s.rapport.bureau);
   const profiel = useBureauStore((s) => s.profiel);
-  return vastgelegd.naam ? vastgelegd : profiel;
+  // Een huisstijl uit het template gaat voor, ook bij een rapport zonder vastgelegd bureau.
+  const huisstijl = useProjectStore((s) => s.rapport.huisstijl);
+  const bureau = vastgelegd.naam ? vastgelegd : profiel;
+  return useMemo(() => {
+    // De huisstijl uit de app: kop, voet, voorblad en kleuren van OpenAEC; de constructeurs blijven die van het bureau.
+    if (bron === "openaec") return { ...OPENAEC_BUREAU, constructeurs: bureau.constructeurs };
+    return huisstijl ? { ...bureau, huisstijl } : bureau;
+  }, [bron, bureau, huisstijl]);
 }
 
 /**
@@ -169,13 +186,18 @@ export function useRapportWeergave(): RapportWeergave {
   const mdWaarden = useInvulwaarden(mdTekst, true);
 
   const opzet = useMemo(() => {
-    const lijst = exemplaren.map((ex) => bladVoorOpzet(ex, (t) => vulMarkdownIn(t, mdWaarden)));
+    // Een blad in de opmaak van het rapport (Voorblad, H1 … H6) is zelf een stuk van het rapport,
+    // geen berekening: niet in hoofdstuk Berekeningen en niet in bijlage A.
+    const lijst = exemplaren
+      .filter((ex) => !ex.source?.includes("rpa-in-blad"))
+      .map((ex) => bladVoorOpzet(ex, (t) => vulMarkdownIn(t, mdWaarden)));
     const knopen = bouwOpzet(rapport, lijst);
     const metBladen = rapport.opmaak.bladenInInhoud;
     return {
       knopen,
       inhoud: inhoudsopgave(knopen, metBladen),
-      inhoudBijlage: metBladen ? bijlageRegels(knopen) : [],
+      inhoudBijlage: metBladen ? bijlageRegels(rapport, lijst) : [],
+      bijlageBladen: bladenInBijlage(rapport, lijst),
       bijlagen: bijlagenVan(rapport, lijst),
     };
   }, [rapport, exemplaren, mdWaarden]);
@@ -209,6 +231,13 @@ export function useRapportWeergave(): RapportWeergave {
     ne: (s: string, bron: string) => eenheden.getypt(s, bron, (v, dec) => fmt(v, dec, false, taal)) ?? notatie(s, taal),
   }), [taal, eenheden]);
 
+  const normkeuze = useMemo(() => normkeuzeVan(gegevens), [gegevens]);
+  const lokaal = useMemo(() => lokaalVan(rapport, normkeuze), [rapport, normkeuze]);
+  const symbolen = useMemo(
+    () => gebruikteSymbolen(rapport.belastingen, [...exemplaren.map((ex) => ex.source), projectBladVan(gegevens)]),
+    [rapport.belastingen, exemplaren, gegevens],
+  );
+
   // De nummering van tabellen en figuren, en de kop- en voettekst: uit het
   // rapport zelf, zodat een opgeleverd rapport niet meewisselt met de app.
   // De twee reeksen staan los van elkaar: alleen wat aan staat, gaat mee.
@@ -226,10 +255,8 @@ export function useRapportWeergave(): RapportWeergave {
   }, [rapport, opzet.knopen, nummerTabellen, nummerFiguren]);
   const kopvoet = useKopvoet();
 
-  const symbolen = useMemo(
-    () => gebruikteSymbolen(rapport.belastingen, [...exemplaren.map((ex) => ex.source), projectBladVan(gegevens)]),
-    [rapport.belastingen, exemplaren, gegevens],
-  );
-
-  return { taal, ...woorden, rapport, gegevens, projectNaam, bureau, bladen, ...opzet, invul, bijschriften: nummers, kopvoet, symbolen };
+  return {
+    taal, ...woorden, rapport, gegevens, normkeuze, lokaal, projectNaam, bureau, bladen,
+    ...opzet, invul, bijschriften: nummers, kopvoet, symbolen,
+  };
 }

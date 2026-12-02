@@ -15,6 +15,7 @@
  * Dit bestand en de andere kernbestanden importeren met `.ts`-extensie en
  * zonder React of stores, zodat Node ze rechtstreeks kan laden.
  */
+import type { IfcxVreemd } from "@ifc-calc/core";
 import type { TekenVel } from "../store/tekenBlad.ts";
 
 import type { Graaf } from "../graaf/model.ts";
@@ -44,10 +45,10 @@ export interface McpMarimo {
 /** Eén blad zoals de tools het zien; een uittreksel van `Exemplaar`. */
 export interface McpBlad {
   id: string;
+  /** Het kenmerk voor een verwijzing uit een ander blad (`#1.R_paal`); zie store/bladRefs.ts. */
+  ref?: string;
   naam: string;
   templateId: string;
-  /** Het kenmerk waaronder andere bladen dit blad aanroepen (`#1.R_paal`). */
-  ref?: string;
   source: string;
   waarden: Record<string, string>;
   /** De opgeleverde invoer (store/ontwerpInvoer.ts); ontbreekt als het blad niets bijhoudt. */
@@ -63,6 +64,8 @@ export interface McpBlad {
 
 /** De stand van het project op één moment. */
 export interface McpProjectStand {
+  /** De blijvende identiteit van het project (de wortel van de IFCX); zonder volgt hij uit nummer en naam. */
+  projectId?: string;
   projectNaam: string;
   bestandspad: string | null;
   gegevens: Record<string, string>;
@@ -73,6 +76,8 @@ export interface McpProjectStand {
   dirty: boolean;
   /** Uit de projectboom gehaald. */
   verborgen: { gegevens?: boolean; rapport?: boolean };
+  /** Gegevens van een ander programma uit het geopende bestand; ze gaan mee in de IFCX. */
+  vreemd?: IfcxVreemd;
   /** Het constructierapport (rapport/model.ts). */
   rapport: unknown;
   /** Aantal stappen voor ongedaan maken en opnieuw. */

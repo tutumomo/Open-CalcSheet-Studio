@@ -3,7 +3,9 @@
  * de antwoorden bij het blad vastleggen. Een `@fem`-blok stuurt een verzoek per
  * belastinggeval, met zijn rekenmodel (`bewaar`): daaruit volgen de argumenten, en het
  * antwoord wordt compact bewaard met het raster erbij (femNet.ts in de kern). Een
- * `@kern`-blok met `per` stuurt één verzoek met een reeks aanroepen (kernBlok.ts).
+ * `@fem`-blok met staven stuurt één verzoek voor het hele staafwerk, met alle
+ * rekengevallen (femStaven.ts): dezelfde weg, één antwoord. Een `@kern`-blok met `per`
+ * stuurt één verzoek met een reeks aanroepen (kernBlok.ts).
  *
  * De werkruimte rekent een blad in de rekenworker door met `toetsModus: "vragen"`.
  * Een blok zonder antwoord geeft dan een verzoek mee (doorrekening.ts). Hier gaat
@@ -49,7 +51,7 @@ import { scopeMetVerwijzingen, verwezenBladen } from "./verwijzingen";
 import { useProjectStore } from "../store/projectStore";
 import { projectScope } from "../store/projectGegevens";
 import { rekenDoor } from "../mcp/rekenen";
-import { rekentaalIncludes, rekentaalImageUrls } from "../templates/rekentaal-includes";
+import { rekentaalIncludes, rekentaalIncludeStaat, rekentaalImageUrls } from "../templates/rekentaal-includes";
 import { variantInvoer } from "../store/varianten";
 
 interface FemNu {
@@ -211,7 +213,7 @@ export async function werkToetsingenBij(ids: readonly string[] | null, maxMs = 1
           // anders geeft een veld dat er een gebruikt een fout, en gaat er geen verzoek uit.
           const metRefs = scopeMetVerwijzingen(
             ex.source, waarden, scope, verwezenBladen(ex.source, waarden, exemplaren),
-            { includes: rekentaalIncludes, imageUrls: rekentaalImageUrls }, metToetsingen({}, "lezen"),
+            { includes: rekentaalIncludes, includeStaat: rekentaalIncludeStaat, imageUrls: rekentaalImageUrls }, metToetsingen({}, "lezen"),
           );
           const { nodes } = rekenDoor(ex.source, waarden, metRefs, ex.naam, "vragen");
           legToetsingenVast(ex.id, toetsHashes(nodes));

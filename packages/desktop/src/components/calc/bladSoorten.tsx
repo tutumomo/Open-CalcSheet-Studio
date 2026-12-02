@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { useAfdrukTaal, usePapier } from "./afdrukTaal";
+import { koppenUitBron } from "../../rapport/uitBladen";
 import type { Exemplaar } from "../../store/projectStore";
 import { PDF_BLAD } from "../../store/pdfBijlage";
 import { SPREADSHEET_BLAD } from "../../store/spreadsheetBlad";
@@ -34,8 +35,11 @@ import { MarimoPapier } from "./MarimoPapier";
 export interface BladSoort {
   /** `templateId` van de bladen van deze soort. */
   templateId: string;
-  /** De naam van de soort op papier, onder de kop en in de kolom grondslag, in de taal van de uitdraai. */
-  soortTekst: (taal?: string) => string;
+  /**
+   * De naam van de soort op papier, onder de kop en in de kolom grondslag, in de taal
+   * van de uitdraai. `ex`: het blad, voor een soort met varianten (een gekoppeld blad).
+   */
+  soortTekst: (taal?: string, ex?: Exemplaar) => string;
   /**
    * Het afdrukonderdeel: de inhoud van het blad onder zijn kop, binnen de
    * bladspiegel van `maten`. Elk blok is een los kind; `print-nieuw-vel` begint een
@@ -81,9 +85,12 @@ const SOORTEN: readonly BladSoort[] = [
   },
   {
     templateId: MARKDOWN_BLAD,
-    soortTekst: (taal) => papier(taal)("markdownBlad.soort"),
+    // Een gekoppeld blad heet naar zijn bron: een RTF-bestand of een werkmapbereik.
+    soortTekst: (taal, ex) => papier(taal)(
+      ex?.md?.koppeling?.soort === "rtf" ? "markdownBlad.soortRtf" : ex?.md?.koppeling?.soort === "werkmapbereik" ? "markdownBlad.soortBereik" : "markdownBlad.soort",
+    ),
     Afdruk: MarkdownPapier,
-    useOnderkop: (ex) => [ex.md?.bestandsnaam],
+    useOnderkop: (ex) => [ex.md?.bestandsnaam, ex.md?.koppeling?.verwijzing],
     plek: "hoofdstuk",
     inhoudsKoppen: (ex, tekst) => (ex.md && !ex.md.koppenUit ? koppenVoorInhoud(tekst?.(ex.md.tekst) ?? ex.md.tekst, ex) : []),
     RapportKeuze: MarkdownRapportKeuze,
@@ -116,16 +123,22 @@ export function bladSoortVan(ex: { templateId?: string }): BladSoort | undefined
  * Een blad zoals de opzet van het rapport het leest (rapport/opzet.ts).
  * `tekst` vult de waarden uit andere bladen in (`{#2.R_paal}`), ook in de koppen
  * die in de inhoudsopgave komen.
+ *
+ * Het tweede argument mag ook een getal zijn: `exemplaren.map(bladVoorOpzet)`
+ * geeft de index mee. Die index is geen invulfunctie en wordt genegeerd.
  */
-export function bladVoorOpzet(ex: Exemplaar, tekst?: (tekst: string) => string): Blad {
+export function bladVoorOpzet(ex: Exemplaar, tekst?: ((tekst: string) => string) | number): Blad {
   const soort = bladSoortVan(ex);
+  const vul = typeof tekst === "function" ? tekst : undefined;
   return {
     id: ex.id,
     naam: ex.naam,
     plek: soort?.plek,
-    koppen: soort?.inhoudsKoppen?.(ex, tekst),
+    koppen: soort?.inhoudsKoppen?.(ex, vul),
     // Een blad met een eigen heel vel (een tekening) is een figuur in het rapport.
     ...(soort?.HeelBlad ? { figuur: true } : {}),
+    // Een rekenblad: zijn koppen, voor een rapport dat uit bladen is opgebouwd (rapport/uitBladen.ts).
+    ...(soort || typeof ex.source !== "string" ? {} : { rapportKoppen: koppenUitBron(ex.source) }),
   };
 }
 
@@ -140,7 +153,7 @@ export function LosBladAfdruk({ soort, ex, nummer, maten, anker }: {
   // Een blad verandert niet van soort, dus deze haak blijft dezelfde.
   const extra = soort.useOnderkop?.(ex) ?? [];
   const taal = useAfdrukTaal();
-  const onderkop = [soort.soortTekst(taal), ...extra].filter(Boolean).join(" · ");
+  const onderkop = [soort.soortTekst(taal, ex), ...extra].filter(Boolean).join(" · ");
   return (
     <section className="print-blad print-pdf">
       <header className="print-blad-kop" data-inhoud={anker}>

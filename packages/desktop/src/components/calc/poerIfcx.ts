@@ -5,6 +5,7 @@ import {
 import beelden from "../../i18n/locales/nl/beelden.json" with { type: "json" };
 import type { PoerDefinitie } from "./poerDefinitie.ts";
 import { POER_KLEUREN } from "./poerTekening.ts";
+import { buigStraal, maakStaaflijst, stavenTweepaal } from "./poerStaven.ts";
 
 /*
  * De tweepaalspoer als IFCX (IFC5): de poer als doorzichtig betonvolume, twee palen, de
@@ -15,6 +16,9 @@ import { POER_KLEUREN } from "./poerTekening.ts";
  * (poerDefinitie.ts), dezelfde als de tekening (poerTekening.ts), en de kleuren ook. Een
  * uitkomst van het blad staat er niet in: het document verandert alleen als de poer zelf
  * verandert.
+ *
+ * Elke staaf draagt zijn merk uit de staaflijst (poerStaven.ts) en zijn lengte langs de
+ * hartlijn; de hoeken van beugels en haarspelden buigen om de kleinste doorn, zoals daar.
  *
  * Eén vorm is een eigen knoop; de staven nemen die over met `inherits` en krijgen alleen
  * een eigen plaatsing, zoals de balken in balklaagIfcx.ts. Alle lengtes in de definitie
@@ -45,18 +49,60 @@ const ATTR = {
   mesh: "usd::usdgeom::mesh",
   plaatsing: "usd::xformop",
   diameter: "ocss::calc::diameter",
+  merk: "ocss::calc::merk",
   aantal: "ocss::calc::aantalStaven",
   getoond: "ocss::calc::aantalGetoond",
   opmerking: "ocss::calc::opmerking",
+  poerId: "ocss::poer::id",
+  paalId: "ocss::paal::id",
+  revisie: "ocss::revisie",
 } as const;
 
 /** De beschrijving van de eigen attributen in een los document. */
 export const POER_IFCX_SCHEMAS: Record<string, IfcxSchema> = {
   [ATTR.diameter]: { value: { dataType: "Real", quantityKind: "Length" } },
+  [ATTR.merk]: { value: { dataType: "Integer" } },
   [ATTR.aantal]: { value: { dataType: "Integer" } },
   [ATTR.getoond]: BALKLAAG_IFCX_SCHEMAS[ATTR.getoond],
   [ATTR.opmerking]: BALKLAAG_IFCX_SCHEMAS[ATTR.opmerking],
+  [ATTR.poerId]: { value: { dataType: "String" } },
+  [ATTR.paalId]: { value: { dataType: "String" } },
+  [ATTR.revisie]: { value: { dataType: "Integer" } },
 };
+
+/**
+ * De koppeling van een poer met een palenplan en zijn revisie (palenplan.ts, poerRevisie.ts):
+ * de vaste id van de poer en zijn palen, het revisienummer van het detail, en de plaats en
+ * draaiing in het plan (mm en graden). Zonder koppeling staat de poer op de oorsprong.
+ */
+export interface PoerKoppelingIfcx {
+  poerId?: string | null;
+  paalIds?: string[];
+  revisie?: number;
+  plaatsing?: { x: number; y: number; z: number; hoek: number } | null;
+}
+
+/** De attributen van de koppeling op de wortel van een poer: id, revisie en plaats. */
+export function koppelAttributen(k: PoerKoppelingIfcx): Record<string, unknown> {
+  const uit: Record<string, unknown> = {};
+  if (k.poerId) uit[ATTR.poerId] = k.poerId;
+  if (k.revisie && k.revisie > 0) uit[ATTR.revisie] = Math.round(k.revisie);
+  const p = k.plaatsing;
+  if (p && [p.x, p.y, p.z, p.hoek].every(Number.isFinite)) {
+    const h = (p.hoek * Math.PI) / 180;
+    const c = Math.round(Math.cos(h) * 1e12) / 1e12;
+    const s = Math.round(Math.sin(h) * 1e12) / 1e12;
+    uit[ATTR.plaatsing] = { transform: [[c, s, 0, 0], [-s, c, 0, 0], [0, 0, 1, 0], [naarM(p.x), naarM(p.y), naarM(p.z), 1]] };
+  }
+  return uit;
+}
+
+/** De vaste id van paal `i` (vanaf 0), als het plan er een gaf. */
+export const paalIdAttribuut = (k: PoerKoppelingIfcx, i: number): Record<string, unknown> =>
+  k.paalIds?.[i] ? { [ATTR.paalId]: k.paalIds[i] } : {};
+
+/** De vaste id van de poer op het betonvolume. */
+export const poerIdAttribuut = (k: PoerKoppelingIfcx): Record<string, unknown> => (k.poerId ? { [ATTR.poerId]: k.poerId } : {});
 
 /** Het betonvolume is doorzichtig: de korf moet er doorheen te zien zijn. */
 const BETON_KLEUR = "#a8adb5";
@@ -70,8 +116,6 @@ const ZIJDEN_ROND = 32;
 /** Een ombuiging in zoveel stukken per kwart cirkel; de kleine hoeken van een beugel met minder. */
 const BOOG_STUKKEN = 5;
 const HOEK_STUKKEN = 3;
-/** De straal van de hoeken in een beugel en een haarspeld, in staafdiameters; zoals de doorsnede op de tekening. */
-const HOEK_STRAAL = 2;
 /**
  * Zoveel staven per soort staan hooguit in het beeld. Tijdens het typen komt een hart-op-hart
  * van 1 mm voorbij; zonder grens loopt de app dan vast op duizenden beugels.
@@ -254,7 +298,7 @@ export function poerModelTelling(p: PoerDefinitie): { totaal: number; getoond: n
  * De eerste knoop is de wortel (IfcElementAssembly); de paden zijn vaste UUID's, afgeleid
  * van `bladId`. Null als de poer geen volume heeft: dan is er niets te tekenen.
  */
-export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTeksten = NEDERLANDS): IfcxKnoop[] | null {
+export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTeksten = NEDERLANDS, koppeling: PoerKoppelingIfcx = {}): IfcxKnoop[] | null {
   if (!(p.l > 0 && p.b > 0 && p.h > 0)) return null;
   const pad = (naam: string) => uuidVan(`${bladId}/tweepaalspoer/${naam}`);
   const knopen: IfcxKnoop[] = [];
@@ -295,6 +339,7 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
       [ATTR.lengte]: naarM(p.l),
       [ATTR.breedte]: naarM(p.b),
       [ATTR.hoogte]: naarM(p.h),
+      ...poerIdAttribuut(koppeling),
     },
   });
   kinderen.Poer = poerPad;
@@ -319,6 +364,7 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
           [ATTR.dikte]: naarM(p.paal.y),
           [ATTR.opmerking]: t.alleenAanzet,
           [ATTR.plaatsing]: verplaatsing(x, 0, 0),
+          ...paalIdAttribuut(koppeling, i),
         },
       });
       kinderen[`Paal_${i + 1}`] = q;
@@ -344,9 +390,12 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
 
   // ── De wapeningskorf ─────────────────────────────────────────────────────
   const s = stavenVan(p);
-  /** Een staaf: een vorm uit de korf, met zijn plaatsing, naam en diameter. */
-  const staaf = (kind: string, naam: string, vormPad: string, matPad: string, d: number, x: number, y: number, z: number) => {
+  const lijst = maakStaaflijst(stavenTweepaal(p));
+  const regelVan = (sleutel: string) => lijst.regels.find((r) => r.merk === lijst.merkVan[sleutel]);
+  /** Een staaf: een vorm uit de korf, met zijn plaatsing, naam, diameter, merk en lengte. */
+  const staaf = (kind: string, naam: string, vormPad: string, matPad: string, d: number, x: number, y: number, z: number, sleutel: string) => {
     const q = pad(`staaf/${kind}`);
+    const regel = regelVan(sleutel);
     knopen.push({
       path: q,
       inherits: { vorm: vormPad, materiaal: matPad },
@@ -355,6 +404,7 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
         [ATTR.naam]: naam,
         [ATTR.type]: `Ø${getal(d)}`,
         [ATTR.diameter]: naarM(d),
+        ...(regel ? { [ATTR.merk]: regel.merk, [ATTR.lengte]: naarM(regel.lengte) } : {}),
         [ATTR.plaatsing]: verplaatsing(x, y, z),
       },
     });
@@ -376,7 +426,7 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
         : [[-e, z], [e, z]];
       const v = vorm(`trekband/${i + 1}`, buis(lijn, "xz", tb.d / 2));
       for (const y of rij.y) {
-        staaf(`Trekband_${nummer(teller)}`, `${t.trekband} ${teller + 1}`, v, mat, tb.d, 0, y, 0);
+        staaf(`Trekband_${nummer(teller)}`, `${t.trekband} ${teller + 1}`, v, mat, tb.d, 0, y, 0, `trekband/${i + 1}`);
         teller++;
       }
     });
@@ -385,19 +435,19 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
   const bg = p.beugels;
   if (s.beugelX.length > 0 && (s.lussen.length > 0 || s.been !== null)) {
     const mat = staal("beugel", POER_KLEUREN.beugel);
-    const hoek = HOEK_STRAAL * bg.d;
+    const hoek = buigStraal(bg.d);
     const lusVormen = s.lussen.map(([a, c], i) => vorm(`beugel/${i + 1}`, buis(
       afgerond([[a, bg.zOnder], [c, bg.zOnder], [c, bg.zBoven], [a, bg.zBoven]], hoek, HOEK_STUKKEN, true), "yz", bg.d / 2, true,
     )));
     const beenVorm = s.been !== null ? vorm("beugel/been", buis([[s.been, bg.zOnder], [s.been, bg.zBoven]], "yz", bg.d / 2)) : null;
     let teller = 0;
     for (const x of s.beugelX) {
-      for (const v of lusVormen) {
-        staaf(`Beugel_${nummer(teller)}`, `${t.beugel} ${teller + 1}`, v, mat, bg.d, x, 0, 0);
+      lusVormen.forEach((v, i) => {
+        staaf(`Beugel_${nummer(teller)}`, `${t.beugel} ${teller + 1}`, v, mat, bg.d, x, 0, 0, `beugel/${i + 1}`);
         teller++;
-      }
+      });
       if (beenVorm) {
-        staaf(`Beugel_${nummer(teller)}`, `${t.beugel} ${teller + 1}`, beenVorm, mat, bg.d, x, 0, 0);
+        staaf(`Beugel_${nummer(teller)}`, `${t.beugel} ${teller + 1}`, beenVorm, mat, bg.d, x, 0, 0, "beugel/been");
         teller++;
       }
     }
@@ -410,7 +460,7 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
     let teller = 0;
     for (const z of s.zijZ) {
       for (const y of [-p.zij.y, p.zij.y]) {
-        staaf(`Zijstaaf_${nummer(teller)}`, `${t.zijstaaf} ${teller + 1}`, v, mat, p.zij.d, 0, y, z);
+        staaf(`Zijstaaf_${nummer(teller)}`, `${t.zijstaaf} ${teller + 1}`, v, mat, p.zij.d, 0, y, z, "zijstaaf");
         teller++;
       }
     }
@@ -418,23 +468,23 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
   if (s.bovenY.length > 0) {
     const mat = staal("bovenstaaf", POER_KLEUREN.overig);
     const v = vorm("bovenstaaf", buis([[-xStaaf, 0], [xStaaf, 0]], "xz", p.boven.d / 2));
-    s.bovenY.forEach((y, i) => staaf(`Bovenstaaf_${nummer(i)}`, `${t.bovenstaaf} ${i + 1}`, v, mat, p.boven.d, 0, y, p.boven.z));
+    s.bovenY.forEach((y, i) => staaf(`Bovenstaaf_${nummer(i)}`, `${t.bovenstaaf} ${i + 1}`, v, mat, p.boven.d, 0, y, p.boven.z, "bovenstaaf"));
   }
   if (s.haarspeldX.length > 0) {
     const hp = p.haarspelden;
     const mat = staal("haarspeld", POER_KLEUREN.haarspeld);
     // De breedte om de trekband, zoals in de dwarsdoorsnede op de tekening.
-    const yH = Math.max(0, tb.lagen[0]?.y.length ? Math.max(...tb.lagen[0].y) : 0) + tb.d / 2 + hp.d;
+    const yH = hp.y;
     const v = vorm("haarspeld", buis(
-      afgerond([[-yH, hp.zBoven], [-yH, hp.z], [yH, hp.z], [yH, hp.zBoven]], HOEK_STRAAL * hp.d, HOEK_STUKKEN), "yz", hp.d / 2,
+      afgerond([[-yH, hp.zBoven], [-yH, hp.z], [yH, hp.z], [yH, hp.zBoven]], buigStraal(hp.d), HOEK_STUKKEN), "yz", hp.d / 2,
     ));
-    s.haarspeldX.forEach((x, i) => staaf(`Haarspeld_${nummer(i)}`, `${t.haarspeld} ${i + 1}`, v, mat, hp.d, x, 0, 0));
+    s.haarspeldX.forEach((x, i) => staaf(`Haarspeld_${nummer(i)}`, `${t.haarspeld} ${i + 1}`, v, mat, hp.d, x, 0, 0, "haarspeld"));
   }
   if (s.dwarsXZ.length > 0) {
     const dw = p.dwarsstaven;
     const mat = staal("dwarsstaaf", POER_KLEUREN.dwarsstaaf);
     const v = vorm("dwarsstaaf", buis([[-dw.y, 0], [dw.y, 0]], "yz", dw.d / 2));
-    s.dwarsXZ.forEach(([x, z], i) => staaf(`Dwarsstaaf_${nummer(i)}`, `${t.dwarsstaaf} ${i + 1}`, v, mat, dw.d, x, 0, z));
+    s.dwarsXZ.forEach(([x, z], i) => staaf(`Dwarsstaaf_${nummer(i)}`, `${t.dwarsstaaf} ${i + 1}`, v, mat, dw.d, x, 0, z, "dwarsstaaf"));
   }
 
   const telling = poerModelTelling(p);
@@ -460,6 +510,7 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
       [ATTR.klasse]: ifcKlasse("IfcElementAssembly"),
       [ATTR.naam]: t.tweepaalspoer,
       [ATTR.omschrijving]: `${t.tweepaalspoer} ${getal(p.l)}×${getal(p.b)}×${getal(p.h)}, ${t.hartOpHart} ${getal(p.a)}`,
+      ...koppelAttributen(koppeling),
     },
   };
   return [wortel, ...knopen];
@@ -470,10 +521,10 @@ export function poerIfcxKnopen(p: PoerDefinitie, bladId: string, t: PoerModelTek
  * knopen, met een vast tijdstip: gelijke invoer geeft zo een gelijk document. Bij het
  * bewaren komt het echte tijdstip erin (ifcxBewaren.ts).
  */
-export function poerIfcxDocument(p: PoerDefinitie, opties: { bladId?: string; teksten?: PoerModelTeksten } = {}): IfcxBestand | null {
+export function poerIfcxDocument(p: PoerDefinitie, opties: { bladId?: string; teksten?: PoerModelTeksten; koppeling?: PoerKoppelingIfcx } = {}): IfcxBestand | null {
   const bladId = opties.bladId ?? "tweepaalspoer";
   const t = opties.teksten ?? NEDERLANDS;
-  const knopen = poerIfcxKnopen(p, bladId, t);
+  const knopen = poerIfcxKnopen(p, bladId, t, opties.koppeling);
   if (!knopen) return null;
   const pad = (naam: string) => uuidVan(`${bladId}/tweepaalspoer/ruimte/${naam}`);
   const laag = (naam: string, klasse: string, titel: string, kinderen: Record<string, string>): IfcxKnoop => ({

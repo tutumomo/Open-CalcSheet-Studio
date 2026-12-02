@@ -30,7 +30,8 @@
     "project": "Project",
     "projectgegevens": "Projectgegevens",
     "rapport": "Rapport",
-    "afdrukvoorbeeld": "Afdrukvoorbeeld"
+    "afdrukvoorbeeld": "Afdrukvoorbeeld",
+    "rapportvoorbeeld": "Rapportvoorbeeld"
   },
   "weergave": {
     "codeVisueel": "Code + Visueel",
@@ -98,7 +99,10 @@
       "notebook": "Notebook of Python-script…",
       "marimo": "Marimo-notebook",
       "marimoBestand": "Marimo-notebook…",
-      "grafBestand": "Grafblad uit bestand (.dyn)…"
+      "grafBestand": "Grafblad uit bestand (.dyn)…",
+      "rtf": "RTF-bestand (gekoppeld)…",
+      "bereik": "Werkmapbereik (gekoppeld)…",
+      "sjabloon": "Werkmapsjabloon toepassen…"
     },
     "inhoud": "Inhoud",
     "inhoudZonderPaginas": "De paginanummers komen erbij zodra je het afdrukvoorbeeld van het rapport opent.",
@@ -113,7 +117,8 @@
       "cat-tw-steel": "Taiwanese normen — Staal",
       "cat-tw-civil": "Taiwanese normen — Civiel",
       "cat-tw-load": "Taiwanese normen — Belastingen",
-      "rekentaal-samples": "Voorbeelden"
+      "rekentaal-samples": "Voorbeelden",
+      "cat-rapport": "Rapport"
     },
     "modules": {
       "ligger": "Ligger (hout of staal)",
@@ -141,7 +146,16 @@
       "tw-gravity-retaining-wall": "Zwaartekrachtkeermuur van ongewapend beton of metselwerk (found112 / swc_tech)",
       "tw-backwater-profile": "Wateroppervlakteprofiel in open kanaal, standaardstapmethode (swc_tech)",
       "tw-drop-structure": "Verticale valconstructie en energiedissipatie (hwdrain107)",
-      "tw-storm-sewer": "Hydraulica en configuratie van regenwaterriolen (sewer_std)"
+      "tw-storm-sewer": "Hydraulica en configuratie van regenwaterriolen (sewer_std)",
+      "meerpaalspoer": "Poer op drie of vier palen (gewapend beton)",
+      "rapport-h1": "H1 Inleiding",
+      "rapport-h2": "H2 Projectgegevens",
+      "rapport-h3": "H3 Constructie",
+      "rapport-h4": "H4 Uitgangspunten",
+      "rapport-h5": "H5 Belastingen",
+      "rapport-h6": "H6 Berekeningen",
+      "rapport-voorblad": "Voorblad",
+      "vloer-op-palen": "Bedrijfsvloer op palen (FEM)"
     }
   },
   "kiezer": {
@@ -218,7 +232,28 @@
     "verwijder": "Verwijder",
     "verwijderLabel": "{{nummer}} verwijderen",
     "verwijderVraag": "{{nummer}} ({{editie}}) uit de lokale bibliotheek verwijderen?",
-    "nietBeschikbaar": "PDF is niet meer beschikbaar"
+    "nietBeschikbaar": "PDF is niet meer beschikbaar",
+    "onderwerp": "Onderwerp",
+    "norm": "Norm",
+    "editieKop": "Editie",
+    "uitgever": "Uitgever",
+    "bron": "Officiële bron",
+    "teBevestigen": "nog te bevestigen",
+    "onderwerpen": {
+      "belastingen": "Belastingen",
+      "wind": "Wind",
+      "sneeuw": "Sneeuw",
+      "aardbeving": "Aardbeving",
+      "beton": "Beton",
+      "staal": "Staal",
+      "hout": "Hout",
+      "metselwerk": "Metselwerk",
+      "funderingen": "Funderingen"
+    },
+    "compleet": "Deze verwijzingen ({{land}}) zijn op 05-11-2026 nagekeken bij officiële of duidelijk betrouwbare bronnen. Controleer altijd de geldende editie.",
+    "verwijzing": "Hier ({{land}}) heeft de app alleen verwijzingen: niet alles is bij een officiële bron bevestigd, en wat als \"nog te bevestigen\" staat, moet nog worden nagekeken. Locatiewaarden zijn nooit voorgevuld.",
+    "tweedeGeneratie": "De tweede generatie, voor zover CEN die aantoonbaar heeft uitgegeven. Nationale bijlagen staan er nog niet bij: controleer die ({{land}}).",
+    "overgang": "Nationale publicatie van de tweede generatie uiterlijk {{publicatie}}, intrekking van de eerste uiterlijk {{intrekking}}."
   },
   "gegevens": {
     "introGeen": "Deze waarden gelden voor elk rekenblad dat je aan dit project toevoegt. Elk blad kan ze gebruiken zonder ze opnieuw te vragen.",
@@ -244,7 +279,9 @@
       "grondslagen": "Grondslagen (NEN-EN 1990 + NB)",
       "wind": "Wind (NEN-EN 1991-1-4 + NB)",
       "twGrondslagen": "Grondslagen (Taiwan)",
-      "twLocatie": "Locatie (Taiwan)"
+      "twLocatie": "Locatie (Taiwan)",
+      "land": "Land en normen",
+      "grondslagenAlgemeen": "Grondslagen"
     },
     "velden": {
       "eenheden": {
@@ -292,7 +329,9 @@
           "1": "CC1 — beperkte gevolgen",
           "2": "CC2 — middelmatige gevolgen",
           "3": "CC3 — grote gevolgen"
-        }
+        },
+        "hintEurocode": "Bepaalt K_FI (EN 1990, tabel B3): CC1 → 0,9 · CC2 → 1,0 · CC3 → 1,1, tenzij de nationale bijlage iets anders zegt. Elk blad krijgt zowel CC als K_FI.",
+        "hintEigen": "Een begrip uit de Eurocodes. Alleen de bladen die op de Eurocodes rusten gebruiken het; de klasse uit de norm van dit land komt in het rapport, bij Uitgangspunten."
       },
       "RC": {
         "label": "Betrouwbaarheidsklasse",
@@ -314,7 +353,9 @@
         "vervallen": {
           "10": "10 jaar",
           "25": "25 jaar"
-        }
+        },
+        "hintEurocode": "De categorieën per gebruik staan in EN 1990, tabel 2.1; de nationale bijlage kan ze wijzigen.",
+        "hintEigen": "Alleen de bladen die op de Eurocodes rusten gebruiken deze waarde."
       },
       "windgebied": {
         "label": "Windgebied",
@@ -373,6 +414,18 @@
       "tw_SD1": {
         "label": "Ontwerpspectrale versnelling van de locatie bij 1 s S_D1",
         "hint": "Aardbevingsnorm 2.5 (S_D1 = F_v·S_1^D; Taipei-bekken vanaf 2.7). Zelfde opmerkingen als S_DS."
+      },
+      "land": {
+        "label": "Land of regio",
+        "hint": "Bepaalt welke normen het rapport noemt en om welke waarden het vraagt. Buiten Nederland vul je de locatiewaarden zelf in, met de bron erbij; er wordt niets opgehaald bij een externe dienst."
+      },
+      "eurocode_generatie": {
+        "label": "Generatie van de Eurocodes",
+        "hint": "CEN trekt de eerste generatie uiterlijk 30-03-2028 in; welke generatie voor dit project geldt, volgt uit de nationale regels. De rekenbladen rusten op de eerste generatie.",
+        "opties": {
+          "1": "Eerste generatie (EN 1990:2002 e.v.)",
+          "2": "Tweede generatie (EN 1990:2023 e.v.)"
+        }
       }
     },
     "eenheden": {
@@ -436,7 +489,37 @@
     "twZgOnbekend": "geen geverifieerde waarde (0): het windbelastingblad weigert te rekenen; vul hem in het blad in uit tabel 2.2",
     "twWindKiezer": "V10 invullen uit provincie en district (voorgestelde waarden uit de open data van het Architecture and Building Research Institute; je kunt hem nog aanpassen en controleert hem zelf met windnorm 2.4):",
     "twStad": "Provincie / stad",
-    "twGebied": "District"
+    "twGebied": "District",
+    "jaren": "{{jaren}} jaar",
+    "normen": {
+      "kop": "Normen en nationale bijlagen",
+      "uitleg": "Leg vast welke editie van elke norm en welke nationale bijlage in dit project gelden. Ze staan op het voorblad en in de kop van elk blad dat de norm noemt. De app vult zelf geen editie in.",
+      "onderwerp": "Onderwerp",
+      "norm": "Norm",
+      "editie": "Editie",
+      "nb": "Nationale bijlage",
+      "normVoorbeeld": "bijv. NEN-EN 1995-1-1",
+      "editieVoorbeeld": "bijv. 2005+C1:2006+A1:2008",
+      "nbVoorbeeld": "bijv. NB:2013",
+      "verwijder": "Verwijderen",
+      "erbij": "Norm toevoegen",
+      "uitBladen_one": "Uit de bladen (1 norm)",
+      "uitBladen_other": "Uit de bladen ({{count}} normen)",
+      "uitBladenGeen": "Elke Eurocode die de bladen noemen, staat al in de lijst",
+      "leeg": "Nog geen normen vastgelegd. Op de afdruk staat dan dat edities en nationale bijlagen niet zijn vastgelegd.",
+      "onderwerpen": {
+        "belastingen": "Grondslagen en belastingen",
+        "wind": "Wind",
+        "sneeuw": "Sneeuw",
+        "aardbeving": "Aardbeving",
+        "beton": "Beton",
+        "staal": "Staal",
+        "hout": "Hout",
+        "metselwerk": "Metselwerk",
+        "funderingen": "Funderingen",
+        "overig": "Overig"
+      }
+    }
   },
   "windkaart": {
     "nietGevonden": "Adres niet gevonden in Nederland.",
@@ -556,7 +639,8 @@
       "vastzettenCel": "Kies een cel naast de eerste rij of kolom; de rijen erboven en de kolommen links ervan blijven staan.",
       "sorteerLeeg": "Hier staat niets om te sorteren.",
       "sorteerSamengevoegd": "Een bereik met samengevoegde cellen kan niet gesorteerd worden."
-    }
+    },
+    "vervangenGekoppeld": "Gekoppelde invoervelden: {{aantal}}. Na het vervangen nemen ze de cellen uit de nieuwe werkmap; een werkblad of cel die er niet meer is, geeft een melding en dat blad rekent niet."
   },
   "markdown": {
     "toevoegen": "Markdown toevoegen",
@@ -593,7 +677,8 @@
     "eenheidUitleg": "Klik om te bewerken, sleep om te verplaatsen.",
     "overDeVouw": "Past hier niet meer op de pagina: op papier begint deze eenheid op de volgende.",
     "verwijderen": "Eenheid verwijderen",
-    "pagina": "Pagina {{nummer}}"
+    "pagina": "Pagina {{nummer}}",
+    "rekenbladUitleg": "Dit blad op het canvas: de delen tussen de koppen als blokken onder elkaar. Verplaats of bewerk je een blok, dan komen de plekken in de rekentekst; de uitkomsten blijven gelijk zolang de volgorde gelijk blijft."
   },
   "lastblok": {
     "omschrijving": "Omschrijving",
@@ -663,7 +748,8 @@
       "eenheid": "eenheid",
       "min": "min",
       "max": "max",
-      "stap": "stap"
+      "stap": "stap",
+      "schuif": "Schuif en grenzen tonen of verbergen"
     },
     "soort": {
       "getal": "Getal",
@@ -884,7 +970,8 @@
       "lijstLeeg": "De lijst is leeg.",
       "maskerLengte": "De lijst heeft {{lijst}} elementen en het masker {{masker}}.",
       "geenLijn": "Dit moet een lijn of balk zijn.",
-      "nietOvergenomen": "Niet overgenomen uit het bestand: {{bron}}. Vervang deze node door een uit het menu."
+      "nietOvergenomen": "Niet overgenomen uit het bestand: {{bron}}. Vervang deze node door een uit het menu.",
+      "uitgeschakeld": "Uitgeschakeld: deze node rekent niet."
     },
     "voorbeeld": {
       "aantalVelden": "Aantal velden",
@@ -911,7 +998,62 @@
       "teGroot": "Dit bestand is te groot om in te lezen.",
       "mislukt": "Inlezen is mislukt: {{fout}}",
       "verslag": "{{overgenomen}} nodes rekenen mee. {{niet}} soorten nodes zijn niet overgenomen en staan met een melding op de graaf: {{namen}}."
-    }
+    },
+    "draaien": "3D draaien",
+    "draaienUitleg": "Aan: slepen op een lege plek draait het 3D-voorbeeld. Uit: slepen trekt een kader om nodes te kiezen; draaien gaat dan met Alt+slepen.",
+    "menu": {
+      "keuze_one": "{{count}} node",
+      "keuze_other": "{{count}} nodes",
+      "hernoemen": "Hernoemen",
+      "uitkomstTonen": "Uitkomst tonen",
+      "uitkomstVerbergen": "Uitkomst verbergen",
+      "uitschakelen": "Uitschakelen",
+      "inschakelen": "Inschakelen",
+      "dupliceren": "Dupliceren",
+      "uitleg": "Uitleg bij deze node",
+      "verwijderen": "Verwijderen",
+      "labelTonen": "Waarde op de lijn tonen",
+      "labelVerbergen": "Waarde op de lijn verbergen",
+      "ertussen": "Node ertussen",
+      "lijnWeg": "Verbinding verwijderen",
+      "nodeToevoegen": "Node toevoegen",
+      "plakken": "Plakken",
+      "allesKiezen": "Alles kiezen",
+      "passend": "Passend in beeld",
+      "groeperen": "Groeperen",
+      "tekstHier": "Tekst hier",
+      "opheffen": "Groep opheffen",
+      "metInhoudWeg": "Verwijderen met inhoud",
+      "tekstBewerken": "Bewerken"
+    },
+    "groep": {
+      "nieuw": "Groep",
+      "inklappen": "Inklappen",
+      "uitklappen": "Uitklappen",
+      "leden_one": "{{count}} onderdeel",
+      "leden_other": "{{count}} onderdelen"
+    },
+    "tekstblok": {
+      "titel": "Titel",
+      "tekst": "Tekst, bijvoorbeeld een aanname",
+      "breedte": "Sleep om de breedte te wijzigen"
+    },
+    "catalogus": {
+      "titel": "Catalogus van nodes",
+      "wissel": "Catalogus tonen of verbergen (Ctrl+F zoekt)",
+      "recent": "Recent",
+      "alle": "Alle nodes",
+      "groep": {
+        "invoer": "Invoer",
+        "reken": "Rekenen",
+        "logica": "Logica",
+        "lijst": "Lijsten",
+        "tekst": "Tekst",
+        "geometrie": "Geometrie"
+      }
+    },
+    "uitkomstTonen": "Uitkomst tonen (H)",
+    "uitkomstVerbergen": "Uitkomst verbergen (H)"
   },
   "jupyter": {
     "toevoegenUitleg": "Een eigen werkmap met notebooks, Python-scripts en databestanden als blad aan het project toevoegen. Python draait afgeschermd in de app; er is geen installatie nodig. Op papier komen de notebooks met hun opgeslagen uitvoer.",
@@ -1072,7 +1214,11 @@
     "openen": "Bestand openen",
     "opslaanAls": "Bestand opslaan als",
     "geenBestand": "Geen geopend bestand om te overschrijven",
-    "geenProject": "Dit IFCX-bestand bevat geen project van deze app."
+    "geenProject": "Dit IFCX-bestand bevat geen project van deze app.",
+    "geenDocs": "Er staan nog geen bestanden van deze app in deze map in Docs.",
+    "kiesDocs": "Welk bestand openen? Typ het nummer.",
+    "naamInDocs": "Naam in Docs",
+    "kopieInDocs": "Iemand anders had het bestand intussen gewijzigd. Je werk staat in een kopie: {{naam}}"
   },
   "ifcxBewaren": {
     "titel": "IFCX opslaan",
@@ -1168,5 +1314,217 @@
     "kandidaten_other": "{{count}} waarden te proberen per variant",
     "geenWaarde": "{{variant}}: geen waarde van {{van}} tot {{tot}} voldoet.",
     "terug": "← Terug naar de tabel"
+  },
+  "werkplek": {
+    "nietHier": "{{wat}}: dat kan niet in de werkplek van de SuperCloud. Daar is er geen internet buiten de app.",
+    "linkNaarBuiten": "Een link naar buiten opent niet in de werkplek van de SuperCloud. Het adres:\n\n{{url}}",
+    "kaartZonderNet": "Klik op de kaart om de speld te plaatsen, of typ coördinaten (52.37, 4.89). In de werkplek van de SuperCloud is er geen internet buiten de app: geen kaartachtergrond, adressen zoeken, kaartbeelden of meting van het water.",
+    "onlineBibliotheek": "De online bibliotheek",
+    "webpagina": "Een webpagina in een blad",
+    "script": "Een script in een blad"
+  },
+  "document": {
+    "opslaanTitel": "Rapport opslaan als document",
+    "filter": {
+      "docx": "Word-document (.docx)",
+      "odt": "OpenDocument-tekst (.odt)"
+    },
+    "nietMeeTitel": "Niet alles kan mee",
+    "nietMeeVraag": "Deze onderdelen van het rapport komen niet in het document; er staat een regel op hun plek:\n\n{{lijst}}\n\nToch exporteren?",
+    "toch": "Toch exporteren",
+    "afbreken": "Afbreken",
+    "nietMee": {
+      "pdf_one": "PDF-blad {{naam}} ({{count}} pagina)",
+      "pdf_other": "PDF-blad {{naam}} ({{count}} pagina's)",
+      "iframe": "Externe pagina {{naam}}",
+      "js": "Uitvoer van een @js-blok",
+      "ingebed": "Ingebed onderdeel ({{naam}})",
+      "beeld_one": "{{count}} afbeelding die niet kon worden omgezet",
+      "beeld_other": "{{count}} afbeeldingen die niet konden worden omgezet"
+    },
+    "schrijvenMislukt": "Het document kon niet worden opgeslagen in {{pad}}:\n{{fout}}"
+  },
+  "koppeling": {
+    "rtfUitleg": "Een RTF-bestand als blad aan het project toevoegen. Tekst, vet, cursief en lijsten gaan mee. Het blad blijft gekoppeld: wordt het bestand opgeslagen of vervangen, dan werkt het blad vanzelf bij.",
+    "rtfImporteren": "RTF-bestand koppelen…",
+    "bereikUitleg": "Een bereik uit een werkmap (.xlsx) als tabel aan het rapport toevoegen, op bereiknaam of op werkblad en cellen. Het blad blijft gekoppeld: wordt de werkmap opgeslagen, dan werkt de tabel vanzelf bij.",
+    "sjabloonUitleg": "Een bewaard werkmapsjabloon toepassen op de werkmap van dit project. Per onderdeel zie je of het in de werkmap staat, en je kiest wat erin komt.",
+    "filterRtf": "RTF-bestanden",
+    "kiesRtf": "Kies een RTF-bestand",
+    "kiesWerkmap": "Kies een werkmap",
+    "kiesSjabloon": "Kies een werkmapsjabloon",
+    "filterSjabloon": "Werkmapsjablonen",
+    "geenRtfBestand": "\"{{naam}}\" is geen RTF-bestand.",
+    "nietAlles": "Niet alles uit het bestand kon mee: {{lijst}}.",
+    "nietAllesKort": "niet alles overgenomen",
+    "beeldOvergeslagen": "een afbeelding in {{formaat}}-formaat",
+    "lezenMislukt": "Bestand lezen mislukt: {{fout}}",
+    "schrijvenMislukt": "Sjabloon wegschrijven mislukt: {{fout}}",
+    "sjabloonLeeg": "Dit project heeft geen gekoppelde werkmapbereiken om in een sjabloon te bewaren.",
+    "geenSjabloon": "Dit bestand is geen werkmapsjabloon, of het heeft geen bruikbare onderdelen.",
+    "bereikTitel": "Werkmapbereik koppelen",
+    "sjabloonTitel": "Werkmapsjabloon toepassen",
+    "werkmap": "Werkmap: {{naam}}",
+    "opNaam": "Bereiknaam",
+    "opCellen": "Werkblad en cellen",
+    "cellen": "Cellen, bijvoorbeeld B4:F20",
+    "bladnaam": "Naam van het blad",
+    "geenNamen": "Deze werkmap heeft geen bereiknamen; kies een werkblad en cellen.",
+    "uitlegNaam": "De bereiknaam wordt bij elke wijziging opnieuw opgezocht: rijen die in het bereik worden ingevoegd, komen vanzelf in de tabel.",
+    "uitlegCellen": "Deze cellen liggen vast: rijen die eronder worden ingevoegd, komen er niet bij. Een bereiknaam groeit wel mee.",
+    "bereikLeeg": "Dit bereik is leeg.",
+    "bereikMaat_one": "{{blad}}!{{cellen}} · {{count}} rij",
+    "bereikMaat_other": "{{blad}}!{{cellen}} · {{count}} rijen",
+    "invoegen": "Invoegen",
+    "annuleren": "Annuleren",
+    "sjabloonToevoegen_one": "{{count}} onderdeel toevoegen",
+    "sjabloonToevoegen_other": "{{count}} onderdelen toevoegen",
+    "sjabloonOntbreekt_one": "{{count}} onderdeel staat niet in deze werkmap.",
+    "sjabloonOntbreekt_other": "{{count}} onderdelen staan niet in deze werkmap.",
+    "onderdeel": "Onderdeel",
+    "verwijzing": "Verwijzing",
+    "inWerkmap": "In deze werkmap",
+    "gevonden_one": "{{blad}}!{{cellen}}, {{count}} rij",
+    "gevonden_other": "{{blad}}!{{cellen}}, {{count}} rijen",
+    "gelezenOp": "Laatst gelezen op {{datum}}",
+    "staat": {
+      "actueel": "Gekoppeld: {{bron}}",
+      "lezen": "Gekoppeld: {{bron}} (wordt gelezen)",
+      "ontbreekt": "Bron niet gevonden: {{bron}}",
+      "fout": "Niet bij te werken: {{bron}}",
+      "geenToegang": "Gekoppeld: {{bron}} (bewaarde kopie)"
+    },
+    "lees": "Nu lezen",
+    "leesUitleg": "De bron nu opnieuw lezen.",
+    "sjabloonBewaren": "Sjabloon bewaren…",
+    "sjabloonBewarenUitleg": "De gekoppelde werkmapbereiken van dit project, met hun plek en verwijzing, bewaren als sjabloon voor een volgend project.",
+    "voorstelKolom": "Voorstel",
+    "voorstelProjecttype": "projecttype {{woord}}",
+    "voorstelTrefwoord": "omschrijving noemt {{woord}}",
+    "voorstelNiet": "niet voorgesteld voor dit project",
+    "voorstelGeenRegel": "altijd (geen regel)",
+    "voorstelProject": "Soort bouwwerk: {{soort}}. Een onderdeel met een regel staat aan als die past bij het projecttype of bij de projectomschrijving; vink aan of uit wat je wilt.",
+    "voorstelGeenSoort": "niet ingevuld",
+    "voorstelGeenOmschrijving": "De projectomschrijving is leeg; een trefwoord kan dan niet passen.",
+    "voorstelTerug": "Terug naar het voorstel",
+    "regelProjecttype": "projecttype: {{lijst}}",
+    "regelTrefwoorden": "trefwoorden: {{lijst}}",
+    "bewaarTitel": "Werkmapsjabloon bewaren",
+    "bewaarUitleg": "Geef per onderdeel aan wanneer het bij het toepassen standaard aan staat: bij een projecttype (de soort bouwwerk in het rapport) of als de projectomschrijving een trefwoord noemt. Scheid meerdere woorden met een komma. Laat je beide leeg, dan staat het onderdeel altijd aan.",
+    "kolomProjecttype": "Bij projecttype",
+    "kolomTrefwoorden": "Als de omschrijving noemt",
+    "voorbeeldProjecttype": "bijv. woning, kantoor",
+    "voorbeeldTrefwoorden": "bijv. kelder, staal",
+    "bewaren": "Bewaren…",
+    "ontkoppel": "Ontkoppelen",
+    "ontkoppelUitleg": "De koppeling met de bron verbreken. De tekst blijft staan en is daarna gewoon te bewerken.",
+    "ontkoppelVraag": "De koppeling van \"{{naam}}\" verbreken? Het blad werkt dan niet meer vanzelf bij."
+  },
+  "controle": {
+    "tab": "Controle",
+    "titel": "Controle van dit blad (vier ogen)",
+    "uitleg": "Een tweede constructeur legt vast wie het blad controleerde, wanneer, met welke uitkomst en welke opmerkingen. Elke controle bewaart een SHA-256-hash van de rekentekst, de invoer en de uitkomst. Verandert het blad na de vrijgave, dan geldt de vrijgave niet meer.",
+    "standGeen": "Nog niet gecontroleerd.",
+    "standVrijgegeven": "Vrijgegeven door {{naam}} op {{datum}}; het blad is sindsdien niet veranderd (hash {{hash}}).",
+    "standVervallen": "Vrijgegeven door {{naam}} op {{datum}}, maar de vrijgave geldt niet meer: sindsdien veranderd: {{delen}}.",
+    "standGecontroleerd": "Gecontroleerd door {{naam}} op {{datum}}: {{uitkomst}}; niet vrijgegeven.",
+    "standGecontroleerdGewijzigd": "Gecontroleerd door {{naam}} op {{datum}}: {{uitkomst}}; niet vrijgegeven, en sindsdien veranderd: {{delen}}.",
+    "deel": {
+      "rekentekst": "rekentekst",
+      "invoer": "invoer",
+      "uitkomst": "uitkomst"
+    },
+    "hashNu": "Hash van het blad zoals het nu is: {{hash}}",
+    "rekentNiet": "Het blad rekent nu niet door, dus er valt niets vast te leggen.",
+    "nieuw": "Controle vastleggen",
+    "controleur": "Controleur",
+    "datum": "Datum",
+    "uitkomst": "Uitkomst",
+    "uitkomsten": {
+      "akkoord": "akkoord",
+      "opmerkingen": "akkoord met opmerkingen",
+      "afgekeurd": "afgekeurd"
+    },
+    "opmerkingen": "Opmerkingen",
+    "vrijgeven": "Blad vrijgeven (legt de stand van nu vast met zijn hash)",
+    "vastleggen": "Vastleggen",
+    "vastgelegd": "Controle vastgelegd.",
+    "eerder": "Eerdere controles",
+    "geenEerder": "Voor dit blad is nog geen controle vastgelegd.",
+    "vrijgave": "Vrijgegeven",
+    "hash": "Hash",
+    "ja": "ja",
+    "nee": "nee",
+    "zelfde": "= nu",
+    "zelfdeUitleg": "Deze controle gaat over het blad zoals het nu is",
+    "exporteren": "Exporteren",
+    "exportUitleg": "Alle controles van alle bladen in dit project, met per blad of de vrijgave nog geldt.",
+    "exportCsv": "Exporteren als CSV",
+    "exportJson": "Exporteren als JSON",
+    "exportTitel": "Controles exporteren",
+    "geexporteerd": "Geëxporteerd.",
+    "labelVrijgegeven": "Vrijgegeven",
+    "labelVervallen": "Vrijgave vervallen",
+    "labelGecontroleerd": "Gecontroleerd",
+    "labelUitleg": "Controle van dit blad: zie de tab Controle"
+  },
+  "bron": {
+    "venster": "Bron: {{naam}}",
+    "vorige": "Vorige",
+    "volgende": "Volgende",
+    "paginaVan": "Pagina {{pagina}} van {{aantal}}",
+    "laden": "Laden…",
+    "leesFout": "{{pad}} kon niet worden gelezen: {{fout}}",
+    "pdfFout": "De PDF kon niet worden getoond: {{fout}}",
+    "geenBlad": "Er is geen blad {{doel}} in dit project.",
+    "geenPdf": "{{doel}} is geen PDF.",
+    "alleenApp": "{{doel}} is een bestand op schijf; dat opent alleen in de app op de computer."
+  },
+  "vergelijken": {
+    "titel": "Vergelijken met een ander bestand",
+    "kies": "Bestand kiezen…",
+    "uitleg": "Kies een projectbestand (.ifccalculation, .ifcx) of een blad (.cpd). Het wordt alleen gelezen en doorgerekend, nooit geopend of veranderd.",
+    "met": "Dit project (links) naast {{naam}} (rechts).",
+    "gegevens": "Projectgegevens",
+    "gegevensGelijk": "De projectgegevens zijn gelijk.",
+    "gegevensVerschil_one": "{{count}} projectgegeven verschilt.",
+    "gegevensVerschil_other": "{{count}} projectgegevens verschillen.",
+    "bladen": "Bladen",
+    "geenBladen": "Geen van beide versies heeft bladen.",
+    "soort": {
+      "gelijk": "gelijk",
+      "gewijzigd": "gewijzigd",
+      "alleenHier": "alleen in dit project",
+      "alleenDaar": "alleen in het bestand"
+    },
+    "alleenVerschil": "Alleen verschillen",
+    "heleTekst": "Hele rekentekst",
+    "oordeel": "Oordeel",
+    "rekentekst": "Rekentekst",
+    "invoer": "Invoer",
+    "uitkomsten": "Uitkomsten",
+    "naam": "Naam",
+    "hier": "Dit project",
+    "daar": "Bestand",
+    "verschil": "Verschil",
+    "ontbreekt": "ontbreekt",
+    "geenVerschil": "Geen verschillen.",
+    "tekstGelijk": "De rekentekst is gelijk.",
+    "rekentNiet": "rekent niet door",
+    "voldoet": "voldoet",
+    "voldoetNiet": "voldoet niet"
+  },
+  "plek": {
+    "rapport": "Rapport",
+    "pagina": "p. {{van}}",
+    "paginas": "p. {{van}}–{{tot}}",
+    "uitleg": "De plek van dit blad in het rapport. Klik om het rapport daar te openen.",
+    "uitlegZonderPaginas": "De plek van dit blad in het rapport. De pagina's verschijnen zodra je het rapport een keer hebt geopend. Klik om het rapport daar te openen.",
+    "naarHoofdstuk": "Naar {{nummer}} {{titel}} in het rapport",
+    "naarBijlage": "Naar de uitwerking {{nummer}} {{titel}} in bijlage A",
+    "rolUitleg": "Wat dit blad in het rapport is",
+    "rolHoofdstuk": "Hoofdstuk",
+    "rolParagraaf": "Paragraaf",
+    "rolBijlage": "Bijlage A"
   }
 }

@@ -78,6 +78,7 @@
       "lusVerlaten": "跳出迴圈",
       "macroMetParameters": "含參數的巨集",
       "tekstconstante": "文字常數",
+      "globaal": "套用至整個專案",
       "eigenFunctie": "自訂函式",
       "anderBestand": "其他檔案",
       "nietTonen": "計算但不顯示",
@@ -280,6 +281,7 @@
       "matrix": "矩陣",
       "eenvoudig": "簡單",
       "subscript": "下標",
+      "procentInNaam": "名稱中的百分號",
       "griekseLetter": "希臘字母",
       "break": "#break（提前結束）",
       "defConstante": "#def 名稱$ = 數值",
@@ -298,10 +300,12 @@
     "omschrijving": {
       "eenvoudig": "將'b'設為300 mm",
       "subscript": "下標中可使用逗號",
+      "procentInNaam": "名稱的一部分：F_1%50 與 F_1_50 為兩個不同的變數",
       "eigenFunctie": "自訂函式",
       "drieD": "可旋轉的3D視圖，尺寸取自計算表",
       "iframe": "與計算表同寬的外部頁面；經您確認後才會載入",
-      "js": "腳本可透過calc取得計算表的數值，例如使用bibliotheek=three的可旋轉模型；經您確認後才會執行"
+      "js": "腳本可透過calc取得計算表的數值，例如使用bibliotheek=three的可旋轉模型；經您確認後才會執行",
+      "include": "插入另一個 .cpd 檔：內建的，或以相對於專案檔的路徑或絕對路徑位於磁碟上；專案會保留一份副本"
     },
     "invoeg": {
       "titel": "\"專案標題",
@@ -316,6 +320,8 @@
     "voorwaarde": "條件分支",
     "zichtbaarheid": "顯示控制",
     "femBlok": "由 Open FEM Studio 計算的板模型",
+    "femStaven": "桿件框架（梁、門架、屋架），由 Open FEM Studio 計算",
+    "femLigger": "支承上的梁，數行即可，含 M、V 與變位；由 Open FEM Studio 計算",
     "kernBlok": "Open FEM Studio 的計算工具，輸入可巢狀；結果以數值回傳",
     "lastBlok": "線載重或集中載重：載重乘以寬度、面積或長度，分為永久（G）與變動（Q）兩部分加總",
     "lastUitkomst": "載重區塊的結果",
@@ -345,7 +351,24 @@
     "omrekenen": "單位換算",
     "eenheid": "單位",
     "invoerveld": "輸入提示",
-    "variabele": "變數"
+    "variabele": "變數",
+    "fem": {
+      "knoop": "具名節點：node A: x; z",
+      "staaf": "兩節點間的桿件，命名為 s1、s2、…，無須名稱",
+      "steun": "支承：鉸支、滾支或固定支",
+      "lijnlast": "桿件上的線載重，方向向下為正（kN/m）",
+      "puntlast": "節點上的集中載重，或桿件上距某點的集中載重（kN）",
+      "eigengewicht": "自重：γ 乘以斷面（kN/m³）",
+      "geval": "載重案例；未指定時所有載重視為同一案例",
+      "combinatie": "載重組合：1.35*G + 1.5*Q",
+      "doorsnede": "斷面：型鋼如 HEA200 或 IPE300（鋼），或 A; I_y",
+      "materiaal": "材料：E; G 或 E; ν",
+      "beeld": "區塊下方的圖：M、V、N、u 或載重；關閉顯示則不輸出",
+      "rechthoek": "矩形斷面：b; h",
+      "scharnier": "鉸支承，或桿件端部的鉸接",
+      "rol": "滾支承",
+      "inklemming": "固定支承"
+    }
   },
   "formules": {
     "titel": "公式資料庫",
@@ -404,6 +427,7 @@
       "aantalGetoond": "顯示數量",
       "aantalStaven": "鋼筋數量",
       "diameter": "直徑",
+      "merk": "鋼筋標號",
       "opmerking": "備註",
       "buiging": "UC彎曲",
       "afschuiving": "UC剪力",

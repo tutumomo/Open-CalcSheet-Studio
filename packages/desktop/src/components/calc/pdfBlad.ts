@@ -165,7 +165,10 @@ async function tekenPagina(doc: PDFDocumentProxy, nummer: number): Promise<strin
   canvas.height = Math.max(1, Math.ceil(viewport.height));
   try {
     // Wit papier: een pagina zonder eigen achtergrond is anders doorzichtig.
-    await pagina.render({ canvas, viewport, background: "#ffffff" }).promise;
+    // Een verborgen webview krijgt geen animatieframes. De afdrukmodus van
+    // pdf.js tekent ook door als het hoofdvenster nooit zichtbaar wordt.
+    const intent = document.hidden ? "print" : "display";
+    await pagina.render({ canvas, viewport, background: "#ffffff", intent }).promise;
     const blob = await new Promise<Blob>((ok, mis) =>
       canvas.toBlob((b) => (b ? ok(b) : mis(new Error("canvas.toBlob gaf niets terug"))), "image/png"),
     );
@@ -405,5 +408,21 @@ export async function voegPdfBladToe(
   } catch (err) {
     console.error("PDF toevoegen mislukt:", err);
     alert(i18next.t("werkruimte:pdf.lezenMislukt", { fout: (err as Error)?.message ?? String(err) }));
+  }
+}
+
+/**
+ * Eén pagina van een PDF van schijf, voor een verwijzing met `@bron` (BronVenster.tsx): het
+ * aantal pagina's en de pagina als afbeelding (een object-URL; de aanroeper geeft hem vrij).
+ */
+export async function bronPagina(bytes: Uint8Array, nummer: number): Promise<{ url: string; aantal: number; pagina: number }> {
+  const lib = await pdfjs();
+  const doc = await lib.getDocument({ data: bytes, verbosity: lib.VerbosityLevel.ERRORS }).promise;
+  try {
+    const pagina = Math.max(1, Math.min(nummer, doc.numPages));
+    const url = await inRij(() => tekenPagina(doc, pagina));
+    return { url, aantal: doc.numPages, pagina };
+  } finally {
+    void doc.loadingTask.destroy();
   }
 }

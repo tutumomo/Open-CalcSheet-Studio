@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { usePrintStore } from "../../store/printStore";
+import { vulKopVoet } from "../../rapport/kopVoet";
+import { HUISSTIJL_BRONNEN } from "../../rapport/model";
+import { INHOUD_PLEK } from "../../rapport/inhoudVanBladen";
+import { useProjectStore } from "../../store/projectStore";
+import { usePrintStore, type AfdrukSoort } from "../../store/printStore";
+import { useRapportSprong } from "../../store/rapportSprong";
 import { useUitdraai, UitdraaiInhoud, loopkopLinks } from "./PrintDocument";
 import RapportAfdruk from "../rapport/afdruk/RapportAfdruk";
 import { useInhoudPaginas } from "../../store/inhoudPaginas";
+import { paginasVan } from "../../rapport/plek";
+import { useRapportPlek } from "./RapportPlek";
 import { huisstijlVariabelen } from "../../rapport/model";
 import { useKopvoet, useRapportBureau } from "../rapport/afdruk/useRapportWeergave";
 import {
@@ -103,11 +110,35 @@ function rapportVoet(nummer: number, voetafbeelding: string, bureaunaam: string,
  * De balk erboven en het nummer onder elk vel volgen de taal van de app, net als wat op
  * een los blad staat. Wat op een vel van het rapport staat, volgt de taal van het rapport.
  */
-export default function AfdrukVoorbeeld() {
+export default function AfdrukVoorbeeld({ ingebed }: {
+  /**
+   * Het voorbeeld staat naast het invulpaneel en toont altijd deze soort, los van wat
+   * er het laatst is afgedrukt. Het heeft dan geen knop Sluiten en begint kleiner.
+   */
+  ingebed?: AfdrukSoort;
+} = {}) {
   const { t } = useTranslation("beelden");
   const uitdraai = useUitdraai();
   const { alleBladen, onderdeel, datum } = uitdraai;
-  const soort = usePrintStore((s) => s.soort);
+  const gekozenSoort = usePrintStore((s) => s.soort);
+  const selectieNu = usePrintStore((s) => s.selectie);
+  const bladInRapport = usePrintStore((s) => s.bladInRapport);
+  const zetBladInRapport = usePrintStore((s) => s.zetBladInRapport);
+  // Het voorbeeld van één blad kan het hele rapport tonen, met dat blad gemarkeerd.
+  const eenBlad = !ingebed && gekozenSoort === "bladen" && selectieNu?.length === 1 ? selectieNu[0] : null;
+  const markeerBlad = eenBlad && bladInRapport ? eenBlad : null;
+  const soort = ingebed ?? (markeerBlad ? "rapport" : gekozenSoort);
+  const plek = useRapportPlek(markeerBlad ?? undefined);
+  const huisstijlBron = useProjectStore((s) => s.rapport.huisstijlBron ?? "bureau");
+  // Eén blad los: de paginanummers lopen door zoals in het rapport, als het blad daarin staat
+  // en het rapport al eens is opgemaakt.
+  const losPlek = useRapportPlek(eenBlad && !bladInRapport ? eenBlad : undefined);
+  const rapportTotaal = useInhoudPaginas((s) => s.totaal);
+  const losBegin = (losPlek.find((s) => s.bijlage && s.van !== undefined) ?? losPlek.find((s) => s.van !== undefined))?.van;
+  const paginaVan = useRef<{ eerste: number; totaal?: number }>({ eerste: 1 });
+  paginaVan.current = losBegin !== undefined ? { eerste: losBegin, totaal: rapportTotaal } : { eerste: 1 };
+  const paginaSleutel = `${paginaVan.current.eerste}/${paginaVan.current.totaal ?? ""}`;
+  const sprong = useRapportSprong();
   const sluitVoorbeeld = usePrintStore((s) => s.sluitVoorbeeld);
   const afdrukken = usePrintStore((s) => s.afdrukken);
   const selectie = usePrintStore((s) => s.selectie);
@@ -116,14 +147,21 @@ export default function AfdrukVoorbeeld() {
   const bereik = selectie && selectie.length === 1 ? selectie[0] : "project";
 
   const rapport = soort === "rapport";
-  const maten: Maten = MATEN[soort];
+  // Heeft het project een eigen Voorblad-blad (met de inhoudsopgave), dan is het project zelf
+  // het rapport: dezelfde bladspiegel, de voet van het bureau en het logo, geen loopkop.
+  const eigenRapport = !rapport && alleBladen.some((ex) => ex.source.includes(INHOUD_PLEK));
+  const rapportOpmaak = rapport || eigenRapport;
+  const maten: Maten = MATEN[rapportOpmaak ? "rapport" : soort];
   // Het bureau voor de voet en het logo van de vellen.
   const bureau = useRapportBureau();
   const voetafbeelding = bureau.voetafbeelding;
   const bureaunaam = bureau.naam;
   const kopLogo = bureau.logoInKop ? bureau.logo : "";
   // De kop- en voettekst uit het rapport (tw.kopvoet), met de plaatshouders ingevuld.
+  // De tekst van de huisstijl (`bureau.kopTekst`/`voetTekst`) is de fallback.
   const { kop: koptekst, voet: voettekst } = useKopvoet();
+  const kopTekst = bureau.kopTekst;
+  const voetTekst = bureau.voetTekst;
   const huisstijl = useMemo(() => huisstijlVariabelen(bureau.huisstijl), [bureau.huisstijl]);
   // Een bevestigde externe pagina (iframeBlok.ts) en een uitgevoerd `@js`-blok
   // (jsBlok.ts) vullen de vellen zelf in; de meetopstelling verandert daarbij niet.
@@ -138,13 +176,15 @@ export default function AfdrukVoorbeeld() {
   const meetRef = useRef<HTMLDivElement>(null);
   const vellenRef = useRef<HTMLDivElement>(null);
   const schuifRef = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(0.75);
+  const [zoom, setZoom] = useState(ingebed ? 0.5 : 0.75);
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   // Het punt onder de muis bij Ctrl+scrollen, om na het zoomen terug te zetten.
   const anker = useRef<{ cx: number; cy: number; x: number; y: number; van: number } | null>(null);
   const [aantal, setAantal] = useState(0);
   const [bezig, setBezig] = useState(true);
+  /** Telt elke keer dat de vellen opnieuw zijn opgebouwd: dan opnieuw markeren. */
+  const [opgebouwdTeller, setOpgebouwdTeller] = useState(0);
 
   // Kopregels per vel: dezelfde als de loopkop van de echte afdruk.
   const linksBoven = loopkopLinks(uitdraai);
@@ -183,9 +223,14 @@ export default function AfdrukVoorbeeld() {
   const naarInhoud = useCallback((e: ReactMouseEvent<HTMLDivElement>) => {
     const regel = (e.target as Element).closest<HTMLElement>("[data-naar], .rpa-inhoud .rpa-rij");
     const anker = regel?.dataset.naar ?? regel?.querySelector<HTMLElement>("[data-inhoud-doel]")?.dataset.inhoudDoel;
-    const nummer = anker ? opgebouwd.current?.nummers.get(anker) : undefined;
+    if (anker) naarAnker(anker);
+  }, []);
+
+  /** Schuift naar het vel waar dit anker van de inhoud staat; `false` als het (nog) nergens staat. */
+  const naarAnker = useCallback((anker: string): boolean => {
+    const nummer = opgebouwd.current?.nummers.get(anker);
     const vel = nummer ? vellenRef.current?.children[nummer - 1] : undefined;
-    if (!anker || !vel) return;
+    if (!vel) return false;
     vel.scrollIntoView({ block: "start" });
     // Een vel buiten beeld heeft nog geen opmaak (AfdrukVoorbeeld.css); na twee frames wel.
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -193,7 +238,16 @@ export default function AfdrukVoorbeeld() {
       const v = vel.getBoundingClientRect();
       if (kop && kop.getBoundingClientRect().top - v.top > v.height / 4) kop.scrollIntoView({ block: "start" });
     }));
+    return true;
   }, []);
+
+  // Een klik op een regel van de inhoud in het zijpaneel: het voorbeeld volgt, zodra de vellen er zijn.
+  const gesprongen = useRef(sprong.teller);
+  useEffect(() => {
+    if (!rapport || bezig || !sprong.anker || gesprongen.current === sprong.teller) return;
+    gesprongen.current = sprong.teller;
+    naarAnker(sprong.anker);
+  }, [rapport, bezig, sprong.anker, sprong.teller, naarAnker]);
 
   /**
    * Vervangt alleen de blokken die veranderden, als de indeling gelijk bleef. Geeft
@@ -250,7 +304,7 @@ export default function AfdrukVoorbeeld() {
     // De paginanummers van de inhoudsopgave, uit dezelfde verdeling als de vellen.
     const nummers = paginaVanAnkers(paginas);
     // Ook voor het zijpaneel, zodat de inhoud daar de pagina's kent (InhoudLijst.tsx).
-    if (rapport) useInhoudPaginas.setState({ paginas: Object.fromEntries(nummers) });
+    if (rapport) useInhoudPaginas.setState({ paginas: Object.fromEntries(nummers), totaal: paginas.length });
 
     iframesWeg.current?.();
     scriptsWeg.current?.();
@@ -259,7 +313,7 @@ export default function AfdrukVoorbeeld() {
     const eersten = new Set<HTMLElement>();
     paginas.forEach((pagina, i) => {
       const vel = document.createElement("div");
-      vel.className = rapport ? "av-pagina print-opmaak rpa-wortel" : "av-pagina print-opmaak";
+      vel.className = rapportOpmaak ? "av-pagina print-opmaak rpa-wortel" : "av-pagina print-opmaak";
       // De huisstijl staat als CSS-variabelen op de wortel in de meetopstelling. Een vel
       // staat daar los van, dus krijgt hij ze mee.
       for (const [naam, waarde] of Object.entries(huisstijl)) vel.style.setProperty(naam, waarde);
@@ -316,11 +370,14 @@ export default function AfdrukVoorbeeld() {
           nr.style.height = "8mm";
           vel.append(nr);
         }
-      } else if (rapport) {
+      } else if (rapportOpmaak) {
         // Geen loopkop: het rapport heeft alleen een voet, en op elk vel na het voorblad
         // het logo. Het voorblad draagt het al groter.
-        vel.append(inhoud, ...rapportVoet(i + 1, voetafbeelding, voettekst || bureaunaam, maten));
-        if (koptekst && i > 0) {
+        vel.append(inhoud, ...rapportVoet(i + paginaVan.current.eerste, voetafbeelding, voettekst || bureaunaam, maten));
+        // Het voorblad draagt het logo al groter; de loopkop van het rapport
+        // (`tw.kopvoet.kop`) staat alleen op de andere pagina's.
+        const voorblad = rapport ? i === 0 : !!inhoud.querySelector(".rpa-voorblad, .rpa-vb-titel");
+        if (koptekst && !voorblad) {
           const kopregel = document.createElement("div");
           kopregel.className = "av-rapport-kop";
           kopregel.textContent = koptekst;
@@ -328,7 +385,7 @@ export default function AfdrukVoorbeeld() {
           kopregel.style.right = `${maten.marge.rechts}mm`;
           vel.append(kopregel);
         }
-        if (kopLogo && i > 0) {
+        if (kopLogo && !voorblad) {
           const logo = document.createElement("img");
           logo.className = "av-rapport-logo";
           logo.alt = "";
@@ -339,9 +396,11 @@ export default function AfdrukVoorbeeld() {
       } else {
         const kop = document.createElement("div");
         kop.className = "av-loopkop";
-        kop.innerHTML = "<span></span><span></span>";
-        (kop.firstChild as HTMLElement).textContent = linksBoven;
-        (kop.lastChild as HTMLElement).textContent = onderdeel ?? "";
+        // Het template van de huisstijl (rapport/kopVoet.ts), of de kop zoals altijd.
+        const waarden = { bureau: bureaunaam, project: linksBoven, blad: onderdeel ?? "", pagina: i + paginaVan.current.eerste, paginas: paginaVan.current.totaal ?? paginas.length, datum };
+        const kopDelen = vulKopVoet(kopTekst, waarden) ?? [linksBoven, "", onderdeel ?? ""];
+        kop.innerHTML = "<span></span><span></span><span></span>";
+        kopDelen.forEach((d, j) => ((kop.children[j] as HTMLElement).textContent = d));
         if (kopLogo) {
           const logo = document.createElement("img");
           logo.className = "print-kop-logo";
@@ -353,18 +412,20 @@ export default function AfdrukVoorbeeld() {
         const voet = document.createElement("div");
         voet.className = "av-loopvoet";
         voet.innerHTML = "<span></span><span></span><span></span>";
-        (voet.children[0] as HTMLElement).textContent = "Open CalcSheet Studio";
-        (voet.children[1] as HTMLElement).textContent = t("afdruk.paginaVan", { nummer: i + 1, totaal: paginas.length });
-        (voet.children[2] as HTMLElement).textContent = datum;
+        const voetDelen = vulKopVoet(voetTekst, waarden)
+          ?? ["Open CalcSheet Studio", t("afdruk.paginaVan", { nummer: i + paginaVan.current.eerste, totaal: paginaVan.current.totaal ?? paginas.length }), datum];
+        voetDelen.forEach((d, j) => ((voet.children[j] as HTMLElement).textContent = d));
 
-        vel.append(kop, inhoud, voet);
+        // Het voorblad heeft geen koptekst.
+        if (inhoud.querySelector(".rpa-voorblad, .rpa-vb-titel")) vel.append(inhoud, voet);
+        else vel.append(kop, inhoud, voet);
       }
 
       // Het nummer buiten het vel: het papier klemt af wat er niet op past, en
       // een bijschrift binnen die rand zou daar in meegaan.
       const nummer = document.createElement("div");
       nummer.className = "av-nummer";
-      nummer.textContent = t("afdruk.paginaVan", { nummer: i + 1, totaal: paginas.length });
+      nummer.textContent = t("afdruk.paginaVan", { nummer: i + paginaVan.current.eerste, totaal: paginaVan.current.totaal ?? paginas.length });
 
       const omhulsel = document.createElement("div");
       omhulsel.className = "av-vel";
@@ -382,7 +443,10 @@ export default function AfdrukVoorbeeld() {
 
     setAantal(paginas.length);
     setBezig(false);
-  }, [linksBoven, onderdeel, datum, rapport, maten, voetafbeelding, bureaunaam, kopLogo, huisstijl, t, kopieVan, vervangLos]);
+    setOpgebouwdTeller((n) => n + 1);
+    // paginaSleutel: de doorlopende paginanummers van een los blad (paginaVan).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linksBoven, onderdeel, datum, rapport, rapportOpmaak, maten, voetafbeelding, bureaunaam, kopLogo, kopTekst, voetTekst, huisstijl, t, kopieVan, vervangLos, paginaSleutel]);
 
   /*
    * Opnieuw verdelen zodra de opmaak verandert.
@@ -500,13 +564,47 @@ export default function AfdrukVoorbeeld() {
     el.scrollTop = (a.y + a.cy - boven) * f + boven - a.cy;
   }, [zoom]);
 
+  /*
+   * Het rapport met één blad gemarkeerd: de vellen van dat blad krijgen een rand, en het
+   * voorbeeld springt naar de uitwerking (of anders de paragraaf) zodra de vellen er zijn,
+   * en opnieuw bij een ander blad.
+   */
+  const gemarkeerd = useMemo(() => paginasVan(plek), [plek]);
+  const gesprongenNaar = useRef<string | null>(null);
+  useEffect(() => {
+    const vellen = vellenRef.current?.children;
+    if (!vellen) return;
+    [...vellen].forEach((vel, i) => vel.classList.toggle("av-gemarkeerd", !!markeerBlad && gemarkeerd.has(i + 1)));
+    if (!markeerBlad) {
+      gesprongenNaar.current = null;
+      return;
+    }
+    if (bezig || gesprongenNaar.current === markeerBlad) return;
+    const doel = plek.find((s) => s.bijlage && s.van !== undefined) ?? plek.find((s) => s.van !== undefined);
+    if (doel && naarAnker(doel.anker)) gesprongenNaar.current = markeerBlad;
+  }, [markeerBlad, gemarkeerd, plek, bezig, opgebouwdTeller, naarAnker]);
+
   return (
     <div className="av-paneel">
       <div className="av-balk">
         <span className="av-titel">{rapport ? t("afdruk.titelRapport") : t("afdruk.titel")}</span>
+        {markeerBlad && plek.length > 0 && (
+          <span className="av-plek">{t("afdruk.plekVanBlad", { nummers: plek.map((s) => s.nummer).join(" · ") })}</span>
+        )}
         <span className="av-tel">
           {bezig ? t("afdruk.opmaken") : t("afdruk.paginas", { count: aantal })}
         </span>
+        {/* Eén blad: los, of op zijn plek in het rapport. */}
+        {eenBlad && (
+          <span className="av-schakel" role="group" aria-label={t("afdruk.weergave")}>
+            <button type="button" className={bladInRapport ? "" : "actief"} aria-pressed={!bladInRapport} onClick={() => zetBladInRapport(false)}>
+              {t("afdruk.losBlad")}
+            </button>
+            <button type="button" className={bladInRapport ? "actief" : ""} aria-pressed={bladInRapport} onClick={() => zetBladInRapport(true)}>
+              {t("afdruk.inRapport")}
+            </button>
+          </span>
+        )}
         {/* Het rapport kent geen bereik: het bevat altijd alle bladen. */}
         {!rapport && (
           <span className="av-bereik">
@@ -523,6 +621,23 @@ export default function AfdrukVoorbeeld() {
             </select>
           </span>
         )}
+        <span className="av-bereik">
+          <label htmlFor="av-huisstijl">{t("afdruk.huisstijl")}</label>
+          <select
+            id="av-huisstijl"
+            value={huisstijlBron}
+            title={t("afdruk.huisstijlUitleg")}
+            onChange={(e) => {
+              const bron = e.target.value;
+              useProjectStore.getState().werkRapportBij((r) => {
+                const { huisstijlBron: _oud, ...rest } = r;
+                return bron === "openaec" ? { ...rest, huisstijlBron: "openaec" } : rest;
+              });
+            }}
+          >
+            {HUISSTIJL_BRONNEN.map((b) => <option key={b} value={b}>{t(`afdruk.huisstijlBron.${b}`)}</option>)}
+          </select>
+        </span>
         <span className="av-rek" />
         <span className="av-zoom">
           <label htmlFor="av-zoom">{t("afdruk.zoom")}</label>
@@ -536,8 +651,8 @@ export default function AfdrukVoorbeeld() {
             ))}
           </select>
         </span>
-        <button className="av-primair" onClick={() => afdrukken()}>{t("afdruk.afdrukken")}</button>
-        <button onClick={sluitVoorbeeld}>{t("afdruk.sluiten")}</button>
+        <button className="av-primair" onClick={() => (ingebed ? afdrukken(null, ingebed) : markeerBlad ? afdrukken(null, "rapport") : afdrukken())}>{t("afdruk.afdrukken")}</button>
+        {!ingebed && <button onClick={sluitVoorbeeld}>{t("afdruk.sluiten")}</button>}
       </div>
 
       <div className="av-vellen" ref={schuifRef}>

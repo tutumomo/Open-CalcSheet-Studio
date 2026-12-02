@@ -1,5 +1,6 @@
 import i18next from "i18next";
 import type { EvaluatedNode } from "@ifc-calc/core";
+import type { NbKeuze } from "./nbKeuzes";
 
 /*
  * Wat een doorgerekend blad oplevert, gelezen uit de uitgerekende knopen.
@@ -28,6 +29,8 @@ export interface Resultaat {
    * dat te onderscheiden van een blad dat gewoon geen oordeel kent.
    */
   nietGetoetst?: boolean;
+  /** De gemerkte keuzes uit de nationale bijlage (`//@nb`, nbKeuzes.ts); ontbreekt zonder merkteken. */
+  nb?: NbKeuze[];
 }
 
 /** Twee decimalen in de notatie van de taal, zonder taal die van de app; een oneindige UC als ∞. */
@@ -64,7 +67,12 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   let norm = "";
   let uc: number | null = null;
   const tekstdelen: string[] = [];
+  // Een invoerveld dat aan een spreadsheetcel hangt en niet rekende (rekenkern,
+  // EvaluatedInputPrompt.koppeling): dan geen UC en geen oordeel, ook niet een oud.
+  let koppelingFout = false;
   for (const n of knopen(nodes)) {
+    if (n.type === "input-prompt" && n.koppeling?.fout !== undefined) koppelingFout = true;
+    if (n.type === "text" && /^#[A-Za-z0-9_]+\..*?!\S+: (?:koppeling niet gerekend|link not calculated):/.test(n.text)) koppelingFout = true;
     if (n.type === "heading" && n.level === 1 && titel === naam) {
       const [voor, na] = n.text.split(/\s+—\s+/, 2);
       titel = voor || naam;
@@ -95,6 +103,7 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   } else if (uc !== null) {
     voldoet = uc <= 1;
   }
+  if (koppelingFout) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
   const r: Resultaat = { titel, norm, uc, voldoet };
   // Alleen zonder slotzin: "Maatgevende UC … voldoet niet" gaat altijd voor.
   if (slot < 0 && /Eindoordeel: (?:ongeldige invoer, )?niet getoetst|Overall result: (?:invalid input, )?not verified|總結[：:]\s*(?:無效輸入[，,]?\s*)?未檢核/.test(tekst)) {

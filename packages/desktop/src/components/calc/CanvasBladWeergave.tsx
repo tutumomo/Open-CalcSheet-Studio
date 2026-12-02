@@ -1,10 +1,11 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import BlijvendVenster from "./BlijvendVenster";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { useProjectScope } from "../../store/actiefBlad";
 import {
-  INVOER_BREEDTE, klemOpVel, leesEenheden, maxBreedte, naastDeVouw, nieuwId, opRaster, schrijfEenheden, velBegin, velVan,
-  verwijderEenheid, VEL_BREEDTE, zetEenheid, zoomNaWiel, type Eenheid,
+  heeftEenheden, INVOER_BREEDTE, klemOpVel, leesEenheden, maxBreedte, naastDeVouw, nieuwId, opRaster, schrijfEenheden,
+  splitsOpKoppen, stapelOnderElkaar, velBegin, velVan, verwijderEenheid, VEL_BREEDTE, zetEenheid, zoomNaWiel, type Eenheid,
 } from "../../store/canvasBlad";
 import { registreerBewaarder } from "../../store/spreadsheetBlad";
 import { huisstijlVariabelen } from "../../rapport/model";
@@ -137,10 +138,14 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
 
   useEffect(() => zorgVoorKernstijlen(), []);
 
-  // Een tekst zonder merktekens (uit de API of de code) wordt hier één eenheid; de
-  // doorrekening krijgt daarom steeds de tekst met merktekens.
-  const bron = useMemo(() => schrijfEenheden(leesEenheden(source)), [source]);
-  const eenheden = useMemo(() => leesEenheden(bron), [bron]);
+  // Een gewoon rekenblad (een module, of tekst uit de API of de code) heeft geen
+  // merktekens: dan staan zijn delen tussen de koppen als eenheden onder elkaar
+  // (splitsOpKoppen). De tekst blijft ongemoeid tot je een eenheid verplaatst of
+  // bewerkt; dan komen de merktekens met deze plekken erin. De doorrekening krijgt
+  // steeds de tekst met merktekens, in de volgorde van de tekst.
+  const gemerkt = heeftEenheden(source);
+  const delen = useMemo(() => (gemerkt ? leesEenheden(source) : splitsOpKoppen(source)), [source, gemerkt]);
+  const bron = useMemo(() => schrijfEenheden(delen), [delen]);
   const { doorrekening, bezig } = useDoorrekening(bladId, bron, waarden, scope, naam);
   const htmlVan = useMemo(
     () => new Map((doorrekening?.eenheden ?? []).map((u) => [u.id, u.html])),
@@ -149,7 +154,14 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
 
   const vlak = useRef<HTMLDivElement>(null);
   const maten = useEenheidMaten(vlak);
+  const eenheden = useMemo(
+    () => (gemerkt ? delen : stapelOnderElkaar(delen, (e) => maten[e.id]?.h)),
+    [gemerkt, delen, maten],
+  );
+  const eenhedenRef = useRef(eenheden);
+  eenhedenRef.current = eenheden;
   const [open, zetOpen] = useState<OpenEenheid | null>(null);
+  const [blijvend, zetBlijvend] = useState(false);
   const openRef = useRef<OpenEenheid | null>(null);
   openRef.current = open;
   const [gesleept, zetGesleept] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -195,7 +207,15 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
     el.scrollTop += r.top + a.y * zoom - a.cy;
   }, [zoom]);
 
-  const huidigeBron = leesBron;
+  /**
+   * De huidige tekst: tussen twee renders kan er al iets zijn veranderd. Zonder
+   * merktekens de eenheden zoals ze nu op het vel staan, zodat een wijziging die
+   * plekken vastlegt.
+   */
+  const huidigeBron = useCallback(() => {
+    const nu = leesBron();
+    return heeftEenheden(nu) ? nu : schrijfEenheden(eenhedenRef.current);
+  }, [leesBron]);
 
   /** Zet wat in het open invoerveld staat in het blad; een leeg veld haalt de eenheid weg. */
   const bewaarOpen = useCallback(() => {
@@ -304,7 +324,9 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
       const y = vellen ? naastDeVouw(gesleept.y, maten[eenheid.id]?.h ?? 0) : gesleept.y;
       if (gesleept.x !== eenheid.x || y !== eenheid.y) zetBron(zetEenheid(huidigeBron(), eenheid.id, { x: gesleept.x, y }));
     } else if (!s.bewogen) {
-      zetOpen(eenheid);
+      // 5.5 Blijvende belastingen (H5): een object met zijn eigen venster.
+      if (eenheid.tekst.includes('data-inhoud="blijvend"')) zetBlijvend(true);
+      else zetOpen(eenheid);
     }
     zetGesleept(null);
   };
@@ -321,6 +343,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   const zichtbaar = eenheden.filter((u) => u.id !== open?.id);
   return (
     <div className="canvas-weergave" ref={schuif}>
+      {blijvend && bladId && <BlijvendVenster bladId={bladId} onSluit={() => zetBlijvend(false)} />}
       {bronnen && (
         <div className="canvas-balk">
           <button type="button" title={t("lastblok.nieuwUitleg")} onClick={nieuweLast}>+ {t("lastblok.nieuw")}</button>

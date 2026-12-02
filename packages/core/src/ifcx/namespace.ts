@@ -49,6 +49,8 @@ export const ATTR = {
   toetsing: 'ocss::blad::toetsing',
   varianten: 'ocss::blad::varianten',
   ontwerp: 'ocss::blad::ontwerp',
+  controle: 'ocss::blad::controle',
+  includes: 'ocss::blad::includes',
   uitkomst: 'ocss::blad::uitkomst',
   figuur: 'ocss::figuur',
   element: 'ocss::element',
@@ -87,6 +89,9 @@ const UIT_MAT = new Set(
 export function isGeimporteerd(attribuut: string): boolean {
   return UIT_IFC.has(attribuut) || UIT_PROP.has(attribuut) || UIT_USD.has(attribuut) || UIT_MAT.has(attribuut);
 }
+
+/** Alle imports die de app zelf kan schrijven; de rest van de lijst komt van een ander (vreemd.ts). */
+export const EIGEN_IMPORTS: ReadonlySet<string> = new Set([IFC_URI, PROP_URI, USD_URI, MAT_URI]);
 
 /** De imports bij deze attributen: ifc en prop altijd, usd en ifc-mat alleen als ze gebruikt worden. */
 export function importsVoor(attributen: Iterable<string>): IfcxImport[] {
@@ -174,11 +179,15 @@ const RAPPORT = object({
   beelden: opt(VRIJ),
   toelichting: opt(VRIJ),
   inHoofdstuk: opt(VRIJ),
+  bladVoor: opt(VRIJ),
+  uitBladen: opt(VRIJ),
+  bladRol: opt(VRIJ),
+  huisstijlBron: opt(VRIJ),
   bijlagen: opt(lijst(TEKST)),
   nieuwePagina: opt(VRIJ),
   opmaak: opt(object(velden(['constructieprincipe', 'subkoppen', 'bladenInInhoud', 'bijlageParagrafen'], JANEE))),
   bureau: opt(object({
-    ...velden(['naam', 'adres', 'postcode', 'plaats', 'telefoon', 'email', 'logo', 'voetafbeelding']),
+    ...velden(['naam', 'adres', 'postcode', 'plaats', 'telefoon', 'email', 'logo', 'voetafbeelding', 'kopTekst', 'voetTekst']),
     logoInKop: opt(JANEE),
     huisstijl: opt(object(velden(['hoofdkleur', 'accentkleur', 'tabeltekst', 'invoerkleur', 'lettertype']))),
     constructeurs: opt(lijst(object(velden(['naam', 'telefoon', 'email'])))),
@@ -192,6 +201,13 @@ const RAPPORT = object({
     kopvoet: opt(object(velden(['kop', 'voet']))),
     nummering: opt(object({ tabellen: opt(JANEE), figuren: opt(JANEE) })),
   })),
+  // Het eigen rapporttemplate (rapport/template.ts in de app). De opzet is een boom met vrije
+  // ids en titels per taal: de app controleert hem bij het lezen, veld voor veld.
+  opzet: opt(lijst(VRIJ)),
+  varianten: opt(VRIJ),
+  weggehaald: opt(lijst(VRIJ)),
+  template: opt(VRIJ),
+  huisstijl: opt(object(velden(['hoofdkleur', 'accentkleur', 'tabeltekst', 'invoerkleur', 'lettertype']))),
 });
 
 /** De schema's van alles onder `ocss::`. Elk bestand draagt ze zelf mee. */
@@ -319,6 +335,35 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       })),
     }),
   },
+  // De toetsregistratie (vier ogen): per controle wie, wanneer, de uitkomst, de opmerkingen
+  // en de sha256 van de gecontroleerde stand (rekentekst, invoer, uitkomst, geheel).
+  [ATTR.controle]: {
+    value: object({
+      registraties: lijst(object({
+        id: TEKST,
+        controleur: TEKST,
+        datum: TEKST,
+        uitkomst: TEKST,
+        opmerkingen: TEKST,
+        vrijgegeven: JANEE,
+        tijd: TEKST,
+        rekenversie: opt(TEKST),
+        hash: object({ rekentekst: TEKST, invoer: TEKST, uitkomst: TEKST, totaal: TEKST }),
+      })),
+    }),
+  },
+  // De bestanden op schijf die het blad met `#include` invoegt (include.ts): de sleutel
+  // zoals in de rekentekst (relatief tot het projectbestand, of absoluut), het pad waar
+  // het bestand laatst gelezen is, en een kopie van de tekst van die lezing.
+  [ATTR.includes]: {
+    value: lijst(object({
+      sleutel: TEKST,
+      pad: TEKST,
+      tekst: TEKST,
+      gelezenOp: TEKST,
+      hash: TEKST,
+    })),
+  },
   [ATTR.markdown]: {
     value: object({
       bestandsnaam: TEKST,
@@ -330,6 +375,16 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       beelden: opt(VRIJ),
       // De koppen uit de tekst blijven uit de inhoudsopgave van het rapport.
       koppenUit: opt(JANEE),
+      // Gekoppeld aan een bestand buiten het project (een RTF-bestand of een werkmapbereik):
+      // de tekst is de kopie van de laatste lezing; de app leest de bron opnieuw.
+      koppeling: opt(object({
+        soort: keuze('rtf', 'werkmapbereik'),
+        pad: TEKST,
+        relatief: opt(TEKST),
+        verwijzing: opt(TEKST),
+        gelezenOp: TEKST,
+        hash: TEKST,
+      })),
     }),
   },
   [ATTR.graaf]: {
@@ -343,13 +398,31 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
         naam: opt(TEKST),
         invoer: opt(lijst(PAAR)),
         geheel: opt(lijst(TEKST)),
+        verborgen: opt(JANEE),
+        uit: opt(JANEE),
+        schuif: opt(JANEE),
       })),
       verbindingen: lijst(object({
         vanNode: TEKST,
         vanPoort: TEKST,
         naarNode: TEKST,
         naarPoort: TEKST,
+        label: opt(JANEE),
       })),
+      groepen: opt(lijst(object({
+        id: TEKST,
+        naam: TEKST,
+        leden: lijst(TEKST),
+        ingeklapt: opt(JANEE),
+      }))),
+      teksten: opt(lijst(object({
+        id: TEKST,
+        x: GETAL,
+        y: GETAL,
+        breedte: GETAL,
+        titel: opt(TEKST),
+        tekst: TEKST,
+      }))),
     }),
   },
   [ATTR.tekenvel]: {

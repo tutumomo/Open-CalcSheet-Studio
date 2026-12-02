@@ -68,6 +68,24 @@ export type TreeNode =
  * `status` (zie `ModuleStatus`), niet in de indeling.
  */
 export const moduleCatalogus: TreeNode[] = [
+  // De hoofdstukken van het rapport (store/hoofdstukMaken.ts): een blad met dezelfde uitdraai
+  // als dat hoofdstuk. H5 is een canvasblad.
+  {
+    kind: "category",
+    id: "cat-rapport",
+    label: "Rapport",
+    defaultExpanded: true,
+    count: 7,
+    children: [
+      { kind: "item", id: "sheet-rapport-voorblad", label: "Voorblad", templateId: "rapport-voorblad", status: "concept" },
+      { kind: "item", id: "sheet-rapport-h1", label: "H1 Inleiding", templateId: "rapport-h1", status: "concept" },
+      { kind: "item", id: "sheet-rapport-h2", label: "H2 Projectgegevens", templateId: "rapport-h2", status: "concept" },
+      { kind: "item", id: "sheet-rapport-h3", label: "H3 Constructie", templateId: "rapport-h3", status: "concept" },
+      { kind: "item", id: "sheet-rapport-h4", label: "H4 Uitgangspunten", templateId: "rapport-h4", status: "concept" },
+      { kind: "item", id: "sheet-rapport-h5", label: "H5 Belastingen", templateId: "rapport-h5", status: "concept" },
+      { kind: "item", id: "sheet-rapport-h6", label: "H6 Berekeningen", templateId: "rapport-h6", status: "concept" },
+    ],
+  },
   {
     kind: "category",
     id: "cat-algemeen",
@@ -94,10 +112,13 @@ export const moduleCatalogus: TreeNode[] = [
     id: "cat-beton",
     label: "Beton",
     defaultExpanded: true,
-    count: 2,
+    count: 3,
     children: [
       { kind: "item", id: "sheet-voorgespannen-heipaal", label: "Voorgespannen prefab betonpaal", templateId: "voorgespannen-heipaal", status: "concept" },
+      // Gerekend door Open FEM Studio (@fem): de kern die de app meelevert.
+      { kind: "item", id: "sheet-vloer-op-palen", label: "Bedrijfsvloer op palen (FEM)", templateId: "vloer-op-palen", status: "concept" },
       { kind: "item", id: "sheet-tweepaalspoer", label: "Tweepaalspoer (gewapend beton)", templateId: "tweepaalspoer", status: "controleren" },
+      { kind: "item", id: "sheet-meerpaalspoer", label: "Poer op drie of vier palen (gewapend beton)", templateId: "meerpaalspoer", status: "controleren" },
     ],
   },
   // 台灣版（台灣設計規範模組）

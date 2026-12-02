@@ -37,43 +37,47 @@ interface TwBevestigingDef {
  */
 export const TW_STANDAARD_MATERIALEN_DEF: readonly TwMateriaalDef[] = [
   {
-    type: { en: "In-situ concrete", nl: "TPG Beton", "zh-TW": "場鑄混凝土" },
+    type: { en: "In-situ concrete", nl: "TPG Beton", lt: "Monolitinis betonas", "zh-TW": "場鑄混凝土" },
     soort: "fc'=280 kgf/cm²",
     opmerking: {
       en: "(equivalent 28 MPa; see design drawings for cover & exposure)",
       nl: "(circa 28 MPa; zie tekening voor dekking en milieuklasse)",
+      lt: "(apie 28 MPa; apsauginį sluoksnį ir aplinkos poveikį žr. projekto brėžiniuose)",
       "zh-TW": "（相當 28 MPa；保護層與暴露條件見設計圖）",
     },
   },
   {
-    type: { en: "Reinforcing steel", nl: "Wapeningsstaal", "zh-TW": "鋼筋" },
+    type: { en: "Reinforcing steel", nl: "Wapeningsstaal", lt: "Armatūrinis plienas", "zh-TW": "鋼筋" },
     soort: "SD420W",
     opmerking: {
       en: "CNS 560 (SD280W may be used for #3-#4 stirrups)",
       nl: "CNS 560 (SD280W mogelijk voor beugels #3-#4)",
+      lt: "CNS 560 (#3–#4 apkaboms galima SD280W)",
       "zh-TW": "CNS 560（#3～#4 箍筋可採 SD280W）",
     },
   },
   {
-    type: { en: "Steel", nl: "Staal", "zh-TW": "結構用鋼材" },
+    type: { en: "Steel", nl: "Staal", lt: "Plienas", "zh-TW": "結構用鋼材" },
     soort: "SN490B",
     opmerking: "CNS 13812",
   },
   {
-    type: { en: "Grout under steel", nl: "Ondervoeging staal", "zh-TW": "鋼骨座漿無收縮水泥砂漿" },
+    type: { en: "Grout under steel", nl: "Ondervoeging staal", lt: "Skiedinys po plienu", "zh-TW": "鋼骨座漿無收縮水泥砂漿" },
     soort: "fc'=420 kgf/cm²",
     opmerking: {
       en: "Baseplate grout",
       nl: "Voetplaatvoeg",
+      lt: "Atraminės plokštės skiedinys",
       "zh-TW": "柱腳座漿",
     },
   },
   {
-    type: { en: "Timber", nl: "Hout", "zh-TW": "木材" },
+    type: { en: "Timber", nl: "Hout", lt: "Mediena", "zh-TW": "木材" },
     soort: "針葉樹Ⅱ類（普通）",
     opmerking: {
       en: "Timber code 4.3",
       nl: "Houtnorm 4.3",
+      lt: "Medienos norma 4.3",
       "zh-TW": "木構規範 4.3",
     },
   },
@@ -82,15 +86,15 @@ export const TW_STANDAARD_MATERIALEN_DEF: readonly TwMateriaalDef[] = [
 /** 台灣報告預設 3 列緊結件。 */
 export const TW_STANDAARD_BEVESTIGING_DEF: readonly TwBevestigingDef[] = [
   {
-    type: { en: "High-strength bolts", nl: "Voorspanbouten", "zh-TW": "高強度螺栓" },
+    type: { en: "High-strength bolts", nl: "Voorspanbouten", lt: "Didelio stiprumo varžtai", "zh-TW": "高強度螺栓" },
     kwaliteit: "F10T",
   },
   {
-    type: { en: "Ordinary bolts", nl: "Gewone bouten", "zh-TW": "普通螺栓" },
+    type: { en: "Ordinary bolts", nl: "Gewone bouten", lt: "Paprastieji varžtai", "zh-TW": "普通螺栓" },
     kwaliteit: "A307",
   },
   {
-    type: { en: "Chemical anchors", nl: "Chemische Ankers", "zh-TW": "化學錨栓" },
+    type: { en: "Chemical anchors", nl: "Chemische Ankers", lt: "Cheminiai inkarai", "zh-TW": "化學錨栓" },
     kwaliteit: "SUS304",
   },
 ];

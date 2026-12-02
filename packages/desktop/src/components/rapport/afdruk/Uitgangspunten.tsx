@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   belastingfactorTabel,
   beta,
+  type FactorRij,
   getal,
   inspectieniveau,
   klasse,
@@ -10,10 +11,12 @@ import {
   ontwerpSupervisie,
 } from "../../../rapport/normwaarden";
 import { KOLOMMEN, materialenRijen } from "../../../rapport/materialen";
+// ── 台灣版 ────────────────────────────────────────────────────────────────
 import { KOLOMMEN_TW } from "../../../rapport/tw/materialen";
 import { kFiVoor, projectWaarde } from "../../../store/projectGegevens";
 import type { RapportWeergave } from "./useRapportWeergave";
-import { Bijschrift, Cel, Eenheid, Index, Leeg, Rij, Tekst } from "./raster";
+import { EigenCombinaties, FactorenSlot, LokaalBouwwerk } from "./Lokaal";
+import { Bijschrift, Cel, Eenheid, Index, Leeg, R, Rij, Tekst } from "./raster";
 import { bijschriftSleutel } from "../../../rapport/tw/nummering";
 
 /*
@@ -43,6 +46,7 @@ function Veld({ label, waarde, norm, invoer }: {
  * komen uit de projectgegevens; β, K_FI, supervisie en inspectie volgen daaruit.
  */
 export function Bouwwerk({ w }: { w: RapportWeergave }) {
+  if (!w.normkeuze.nlTabellen) return <LokaalBouwwerk w={w} />;
   const cc = klasse(w.gegevens.CC, 2);
   const rc = klasse(w.gegevens.RC, 2);
   const jaren = getal(projectWaarde(w.gegevens, "DesignLife"));
@@ -52,14 +56,14 @@ export function Bouwwerk({ w }: { w: RapportWeergave }) {
   return (
     <>
       <Veld label={t("afdruk.bouwwerk.soort")} waarde={w.rapport.uitgangspunten.soortBouwwerk} invoer />
-      <Veld label={t("afdruk.bouwwerk.gevolgklasse")} waarde={`CC${cc}`} invoer />
-      <Veld label={t("afdruk.bouwwerk.betrouwbaarheidsklasse")} waarde={`RC${rc}`} />
-      <Veld label={t("afdruk.bouwwerk.levensduurklasse")} waarde={String(levensduurklasse(levensduur))} />
-      <Veld label={t("afdruk.bouwwerk.levensduur")} waarde={f(levensduur, 0)} norm={tabel("NB.1–2.1")} />
-      <Veld label="β" waarde={f(beta(rc), 1)} norm={tabel("B2")} />
-      <Veld label={<>K<sub>FI</sub></>} waarde={f(kFiVoor(cc), 2)} norm={tabel("B3")} />
-      <Veld label={t("afdruk.bouwwerk.supervisie")} waarde={ontwerpSupervisie(rc)} norm={tabel("B4")} />
-      <Veld label={t("afdruk.bouwwerk.inspectie")} waarde={inspectieniveau(rc)} norm={tabel("B5")} />
+      <Veld label={t("afdruk.bouwwerk.gevolgklasse")} waarde={<>{"CC"}<R naam="CC" format="F0">{cc}</R></>} invoer />
+      <Veld label={t("afdruk.bouwwerk.betrouwbaarheidsklasse")} waarde={<>{"RC"}<R naam="RC" format="F0">{rc}</R></>} />
+      <Veld label={t("afdruk.bouwwerk.levensduurklasse")} waarde={<R naam="L_klasse" format="F0">{String(levensduurklasse(levensduur))}</R>} />
+      <Veld label={t("afdruk.bouwwerk.levensduur")} waarde={<R naam="DesignLife" format="F0">{f(levensduur, 0)}</R>} norm={tabel("NB.1–2.1")} />
+      <Veld label="β" waarde={<R naam="β" format="F1">{f(beta(rc), 1)}</R>} norm={tabel("B2")} />
+      <Veld label={<>K<sub>FI</sub></>} waarde={<R naam="K_FI" format="F2">{f(kFiVoor(cc), 2)}</R>} norm={tabel("B3")} />
+      <Veld label={t("afdruk.bouwwerk.supervisie")} waarde={<>{ontwerpSupervisie(rc).replace(/\d+$/, "")}<R naam="RC" format="F0">{rc}</R></>} norm={tabel("B4")} />
+      <Veld label={t("afdruk.bouwwerk.inspectie")} waarde={<>{inspectieniveau(rc).replace(/\d+$/, "")}<R naam="RC" format="F0">{rc}</R></>} norm={tabel("B5")} />
     </>
   );
 }
@@ -160,11 +164,16 @@ export function Conservering({ w }: { w: RapportWeergave }) {
 /**
  * 4.5 Belastingfactoren en belastingcombinaties bij de gevolgklasse van het
  * project. Opeenvolgende regels "niet van toepassing" delen één vak, zonder
- * lijn ertussen, zoals in de referentie.
+ * lijn ertussen, zoals in de referentie. Buiten de Nederlandse tabellen dezelfde tabel met de
+ * invoer van dit land; buiten de Eurocodes de eigen combinaties.
  */
 export function Factoren({ w }: { w: RapportWeergave }) {
-  const rijen = belastingfactorTabel(klasse(w.gegevens.CC, 2), w.taal);
-  const { t } = w;
+  const { t, n, normkeuze: k } = w;
+  if (!k.eurocode) return <EigenCombinaties w={w} />;
+  const rijen = k.nlTabellen
+    ? belastingfactorTabel(klasse(w.gegevens.CC, 2), w.taal)
+    : w.lokaal.factoren.map((r): FactorRij => ({ groep: r.groep, naam: r.naam, cellen: [n(r.gGinf), n(r.gGsup), n(r.gQ1), n(r.gQi)] }));
+  if (rijen.length === 0) return <FactorenSlot w={w} />;
   return (
     <>
       <Bijschrift tekst={w.bijschriften.get(bijschriftSleutel.factoren)} />
@@ -191,7 +200,7 @@ export function Factoren({ w }: { w: RapportWeergave }) {
             <Cel k={2} n={2} o l klasse="rpa-tt">{r.naam}</Cel>
             {r.cellen ? (
               r.cellen.map((c, j) => (
-                <Cel key={j} k={4 + j} o l r={j === 3} klasse="rpa-midden"><Index t={c} /></Cel>
+                <Cel key={j} k={4 + j} o l r={j === 3} klasse="rpa-midden">{factorCel(k.nlTabellen ? r.naam : "", j, c)}</Cel>
               ))
             ) : (
               <Cel k={4} n={4} o={!volgendeNvt} l r>{t("afdruk.factoren.nietVanToepassing")}</Cel>
@@ -200,8 +209,22 @@ export function Factoren({ w }: { w: RapportWeergave }) {
           </Rij>
         );
       })}
+      {!k.nlTabellen && <FactorenSlot w={w} />}
     </>
   );
+}
+
+/**
+ * Een cel van de factorentabel. In de Nederlandse tabel rekenen de factoren van STR mee
+ * (raster.tsx, R): γ_G,a en γ_G met twee decimalen, γ_Q zo kort mogelijk, eventueel met ψ0.
+ */
+function factorCel(rij: string, j: number, c: string): ReactNode {
+  const naam = rij.startsWith("STR(6.10a)") ? (j === 1 ? "γ_Ga" : j >= 2 ? "γ_Q" : "")
+    : rij.startsWith("STR(6.10b)") ? (j === 1 ? "γ_G" : j >= 2 ? "γ_Q" : "")
+    : "";
+  const m = naam ? c.match(/^([\d.,]+)(.*)$/) : null;
+  if (!m) return <Index t={c} />;
+  return <><R naam={naam} format={j === 1 ? "F2" : undefined}>{m[1]}</R><Index t={m[2]} /></>;
 }
 
 /** 4.6 Bestaande situatie: bouwjaar en bron, de norm die bij dat bouwjaar hoort, en wat er beschikbaar is. */
@@ -220,11 +243,14 @@ export function Bestaand({ w }: { w: RapportWeergave }) {
         <Cel k={6} o>{t("afdruk.bestaand.bron")}</Cel>
         <Cel k={7} n={2} o klasse="rpa-invoer">{b.bron}</Cel>
       </Rij>
-      <Rij>
-        <Cel k={1} n={3} o>{t("afdruk.bestaand.norm")}</Cel>
-        <Cel k={4} o>{norm}</Cel>
-        <Cel k={7} n={2} o>{t("afdruk.bestaand.afgeleid")}</Cel>
-      </Rij>
+      {/* De oude voorschriften zijn Nederlands; elders zegt het bouwjaar hier niets over. */}
+      {w.normkeuze.land.code === "NL" && (
+        <Rij>
+          <Cel k={1} n={3} o>{t("afdruk.bestaand.norm")}</Cel>
+          <Cel k={4} o>{norm}</Cel>
+          <Cel k={7} n={2} o>{t("afdruk.bestaand.afgeleid")}</Cel>
+        </Rij>
+      )}
       <Rij>
         <Cel k={1} n={3} o>{t("afdruk.bestaand.berekening")}</Cel>
         <Cel k={4} o klasse="rpa-invoer">{jaNee(b.berekeningBeschikbaar)}</Cel>

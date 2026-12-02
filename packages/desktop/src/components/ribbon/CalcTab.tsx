@@ -27,7 +27,9 @@ import {
   graafIcon,
   jupyterIcon,
   marimoIcon,
+  vergelijkIcon,
 } from "./calcIcons";
+import { useVergelijkVenster } from "../calc/VergelijkVenster";
 import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "../../store/projectStore";
 import { usePrintStore } from "../../store/printStore";
 import { useModuleKiezer } from "../../store/moduleKiezer";
@@ -40,7 +42,7 @@ import { ongedaan as cellenOngedaan, opnieuw as cellenOpnieuw, uitvoeren } from 
 import { voegLeegGrafbladToe } from "../graaf/grafbladToevoegen";
 import { voegLeegJupyterToe } from "../calc/jupyterBlad";
 import { voegLeegMarimoToe } from "../calc/marimoBlad";
-import { kanRapportPdfSchrijven, kiesRapportPdf } from "../../tauri/rapportPdf";
+import { rapportAlsPdf } from "../../tauri/rapportPdf";
 
 interface CalcTabProps {
   /** Opent de instellingen, eventueel op een bepaalde tab ("about"). */
@@ -62,7 +64,6 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
   const kanOngedaan = useProjectStore((s) => s.verleden.length > 0);
   const kanOpnieuw = useProjectStore((s) => s.toekomst.length > 0);
   const afdrukken = usePrintStore((s) => s.afdrukken);
-  const rapportNaarPdf = usePrintStore((s) => s.rapportNaarPdf);
   const toonVoorbeeld = usePrintStore((s) => s.toonVoorbeeld);
   const activeId = useProjectStore((s) => s.activeId);
   const openModuleKiezer = useModuleKiezer((s) => s.openen);
@@ -116,20 +117,7 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
    * Ook zonder rekenbladen: dan is het rapport een uitgangspuntendocument,
    * zonder hoofdstuk Berekeningen en zonder bijlage A (rapport/opzet.ts).
    */
-  const handlePrint = useCallback(async () => {
-    try {
-      if (await kanRapportPdfSchrijven()) {
-        const { projectNaam, bestandspad } = useProjectStore.getState();
-        const pad = await kiesRapportPdf(projectNaam, bestandspad);
-        if (pad) rapportNaarPdf(pad);
-        return;
-      }
-    } catch (err) {
-      console.warn("Geen bestandsnaam gekozen; de printdialoog neemt het over:", err);
-    }
-    // Het hele project is het rapport: voorblad, hoofdstukken en bijlage A.
-    afdrukken(null, "rapport");
-  }, [afdrukken, rapportNaarPdf]);
+  const handlePrint = useCallback(() => void rapportAlsPdf(), []);
 
   /** Alleen de berekening die openstaat, als losse uitdraai met een titelblok. */
   const bladOpen = exemplaren.some((e) => e.id === activeId);
@@ -249,6 +237,13 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
             label={t("calc.report")}
             size="large"
             onClick={handlePrint}
+          />
+          {/* Dit project naast een ander bestand: tekst, invoer en uitkomsten (VergelijkVenster.tsx). */}
+          <RibbonButton
+            icon={vergelijkIcon}
+            label={t("calc.vergelijken")}
+            size="large"
+            onClick={() => useVergelijkVenster.setState({ open: true })}
           />
         </RibbonGroup>
 

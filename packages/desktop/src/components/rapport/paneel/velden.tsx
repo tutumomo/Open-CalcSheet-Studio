@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { tekstRegels } from "../../../rapport/invullen";
-import { bouwOpzet, titelVan, type Rapportknoop } from "../../../rapport/opzet";
+import { bouwOpzet, opzetVan, titelVan, type Rapportknoop } from "../../../rapport/opzet";
 import { bladVoorOpzet } from "../../calc/bladSoorten";
 import { PROJECT_ID, useProjectStore } from "../../../store/projectStore";
 import { vindKnoop } from "./hulp";
@@ -115,7 +115,7 @@ export function Sectie({ id, titel, hoofdstuk, intro, children }: {
   const stand = useOpzetStand();
   const nummer = hoofdstuk ? stand.nummer(hoofdstuk) : "";
   return (
-    <section className="rapport-groep" data-sectie={id}>
+    <section className="rapport-groep" data-sectie={id} data-kop={hoofdstuk}>
       <div className="rapport-groep-kop">
         <h2>
           {nummer && <span className="rapport-nummer">{nummer}</span>}
@@ -146,12 +146,12 @@ export function Kop({ id }: { id: string }) {
   const { t } = useTranslation("rapport");
   const stand = useOpzetStand();
   const rapport = useRapport();
-  const knoop = vindKnoop(id);
+  const knoop = vindKnoop(id, opzetVan(rapport));
   const niveau = knoop?.niveau ?? 2;
   const Tag = KOPTAGS[niveau - 1];
   const nummer = stand.nummer(id);
   return (
-    <div className={`rapport-kop-rij rapport-kop-${niveau}`}>
+    <div className={`rapport-kop-rij rapport-kop-${niveau}`} data-kop={id}>
       <Tag className="rapport-kopregel">
         {nummer && <span className="rapport-nummer">{nummer}</span>}
         {knoop ? titelVan(knoop, rapport) : id}
@@ -174,8 +174,9 @@ export function Kop({ id }: { id: string }) {
 export function NieuwePagina({ id }: { id: string }) {
   const { t } = useTranslation("rapport");
   const eigen = useProjectStore((s) => s.rapport.nieuwePagina[id]);
+  const opzet = useProjectStore((s) => opzetVan(s.rapport));
   const zet = useProjectStore((s) => s.zetRapportVeld);
-  const aan = eigen ?? vindKnoop(id)?.nieuwePagina ?? false;
+  const aan = eigen ?? vindKnoop(id, opzet)?.nieuwePagina ?? false;
   return (
     <label className="rapport-vink rapport-nieuwe-pagina">
       <input

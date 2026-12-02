@@ -271,6 +271,12 @@
   page-break-before: always;
 }
 
+.print-opmaak .rpa-blad {
+  break-before: page;
+  page-break-before: always;
+}
+
+.print-opmaak .rpa-blad:first-child,
 .print-opmaak .print-blad:first-of-type {
   break-before: auto;
   page-break-before: auto;
@@ -316,6 +322,14 @@
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.15;
+}
+
+/* Op welke norm dit blad rust, als die afwijkt van het land van het project (BladNorm.tsx). */
+.print-opmaak .print-normmelding {
+  margin: 1mm 0 2mm;
+  font-size: 8.5pt;
+  font-style: italic;
+  color: var(--pr-tekst);
 }
 
 .print-opmaak .print-blad-norm {
@@ -390,7 +404,8 @@
    tekening — en de binnenmarge komt bovenop een marge die er al is.
    Het afdrukvoorbeeld bouwt deze wikkel per pagina opnieuw op; met binnenmarge
    zou elke pagina er twee keer 28px bij krijgen en overlopen. */
-.print-opmaak .print-blad .ifc-calc {
+.print-opmaak .print-blad .ifc-calc,
+.print-opmaak .rpa-blad .ifc-calc {
   max-width: none !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
@@ -875,4 +890,30 @@
    aansluiting) hebben aan 110 mm genoeg. */
 .print-opmaak .print-beeld .vd-panel[data-afdrukhoogte="110"] {
   height: 110mm !important;
+}
+
+/* ─── Normen op het voorblad (VoorbladNormen) ───────────────── */
+
+.print-opmaak .print-normen th,
+.print-opmaak .print-normen td {
+  width: auto;
+  padding-right: 8pt;
+}
+
+.print-opmaak .print-normen thead th {
+  font-weight: 600;
+  color: var(--pr-zacht);
+}
+
+.print-opmaak .print-normen-leeg {
+  margin: 0 0 10pt;
+  font-size: 9pt;
+  font-style: italic;
+  color: var(--pr-zacht);
+}
+
+/* Een verwijzing met `@bron` op papier: gewone tekst, de bron in grijs erachter. */
+.print-opmaak .calc-bron-link {
+  color: inherit;
+  text-decoration: none;
 }

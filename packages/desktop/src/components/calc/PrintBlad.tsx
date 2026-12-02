@@ -1,13 +1,14 @@
 import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Exemplaar } from "../../store/projectStore";
-import { ExemplaarContext } from "../../store/actiefBlad";
+import { ExemplaarContext, useBladNorm } from "../../store/actiefBlad";
+import { BladNormRegel } from "./BladNorm";
 import { designerVoor } from "./designerKeuze";
 import { ucTekst, type Resultaat } from "./bladResultaat";
 import { rekenversie } from "./bladVersie";
 import { isEurocodeBlad } from "./eurocodeModules";
 import { bladSoortVan, LosBladAfdruk } from "./bladSoorten";
-import { isCanvasBlad, legOpVellen, maxBreedte } from "../../store/canvasBlad";
+import { heeftEenheden, isCanvasBlad, legOpVellen, maxBreedte } from "../../store/canvasBlad";
 import { useEenheidMaten } from "./canvasMaten";
 import type { CanvasUitwerking } from "./canvasRekenen";
 import "./CanvasBladWeergave.css";
@@ -17,6 +18,8 @@ import "./JupyterBlad.css";
 import { MATEN, type Maten } from "./paginering";
 import { UitwerkingHtml } from "./UitwerkingHtml";
 import VariantenAfdruk from "./varianten/VariantenAfdruk";
+import { BladNormenRegel, NbKeuzesTabel } from "./BladNormen";
+import { ControleKop } from "./ControlePaneel";
 import "./PrintDocument.css";
 
 /*
@@ -85,6 +88,15 @@ export function Oordeel({ r }: { r: Resultaat }) {
 }
 
 /**
+ * Het oordeel in de kop van een blad. Rust het blad op een ander stelsel dan dat van het land van
+ * het project, dan is een oordeel daar niets waard: dan staat er "niet getoetst".
+ */
+function KopOordeel({ ex, r }: { ex: Exemplaar; r: Resultaat }) {
+  const afwijking = useBladNorm(ex.source);
+  return <Oordeel r={afwijking?.soort === "eigen" ? { ...r, voldoet: null, nietGetoetst: true } : r} />;
+}
+
+/**
  * Eén rekenblad in de uitdraai: de kop, het parametrische beeld, dan de
  * uitwerking. `nummer` is het volgnummer bij de losse bladen en het
  * bijlagenummer ("A.2") in het rapport.
@@ -129,6 +141,18 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
       </section>
     );
   }
+  // Een blad in de opmaak van het rapport (Voorblad, H1 … H6: rapport/hoofdstukkenAlsBladen.ts)
+  // heeft zijn eigen kop: geen bladkop met nummer, naam en projectregel erboven.
+  // Zonder `print-blad`: de compacte opmaak van een rekenblad (kleinere letter, eigen
+  // kopmarges) zou de opmaak van het rapport overschrijven.
+  const canvas = (isCanvasBlad(ex) || heeftEenheden(ex.source)) && !!eenheden;
+  if (canvas ? eenheden!.some((e) => e.html.includes("rpa-in-blad")) : html.includes("rpa-in-blad")) {
+    return (
+      <section className="rpa-blad" data-inhoud={anker}>
+        {canvas ? <CanvasVellen eenheden={eenheden!} bladId={ex.id} /> : <UitwerkingHtml html={html} bladId={ex.id} />}
+      </section>
+    );
+  }
   // Het beeld tekent zichzelf uit de waarden van dít exemplaar, niet uit het
   // blad dat toevallig openstaat. `alleenLezen` houdt tegen dat het afdrukken
   // standaardwaarden aanvult of iets anders aan het project verandert.
@@ -143,12 +167,15 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
         <span className="print-blad-titel">
           <span className="print-blad-naam">{ex.naam}</span>
           {onderkop && <span className="print-blad-norm">{onderkop}</span>}
+          <BladNormenRegel source={ex.source} />
+          <ControleKop ex={ex} />
         </span>
         <span className="print-blad-uitkomst">
           {resultaat.uc !== null && <span className="print-blad-uc">UC {ucTekst(resultaat.uc, i18n.language)}</span>}
-          <Oordeel r={resultaat} />
+          <KopOordeel ex={ex} r={resultaat} />
         </span>
       </header>
+      <BladNormRegel ex={ex} />
       {projectregel}
       {beeld && (
         <div className="print-beeld">
@@ -157,7 +184,10 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
           </ExemplaarContext.Provider>
         </div>
       )}
-      {isCanvasBlad(ex) && eenheden ? <CanvasVellen eenheden={eenheden} bladId={ex.id} /> : <UitwerkingHtml html={html} bladId={ex.id} />}
+      {/* Ook een gewoon rekenblad dat op het canvas is geschikt (merktekens), komt zo op papier. */}
+      {(isCanvasBlad(ex) || heeftEenheden(ex.source)) && eenheden ? <CanvasVellen eenheden={eenheden} bladId={ex.id} /> : <UitwerkingHtml html={html} bladId={ex.id} />}
+      {/* De gekozen waarden uit de nationale bijlage (nbKeuzes.ts), als het blad ze merkt of gebruikt. */}
+      <NbKeuzesTabel source={ex.source} nb={resultaat.nb} papier />
       {/* De varianten van het blad, als het vinkje aan staat (docs/varianten.md). */}
       {ex.varianten?.opPapier && <VariantenAfdruk ex={ex} />}
     </section>

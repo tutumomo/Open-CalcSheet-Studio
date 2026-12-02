@@ -1,6 +1,7 @@
 {
   "name": "open-calcsheet-studio",
   "private": true,
+  "license": "LGPL-3.0-only",
   "workspaces": [
     "packages/core",
     "packages/desktop"
@@ -8,6 +9,8 @@
   "scripts": {
     "dev": "npm run build --workspace=@ifc-calc/core && npm run dev --workspace=@openaec/calcsheet-studio",
     "build": "npm run build --workspace=@ifc-calc/core && npm run build --workspace=@openaec/calcsheet-studio",
+    "build:platform": "npm run build --workspace=@ifc-calc/core && npm run build:platform --workspace=@openaec/calcsheet-studio",
+    "build:rekendienst": "npm run build --workspace=@ifc-calc/core && node scripts/bouw-rekendienst.mjs --paginas",
     "build:debug": "npm run build --workspace=@ifc-calc/core && npm run tauri:build --workspace=@openaec/calcsheet-studio -- --debug --no-bundle",
     "icons": "node scripts/generate-icons.mjs && npm --prefix packages/desktop exec -- tauri icon src-tauri/icon-source.png",
     "check": "npm --prefix packages/core run build && node scripts/check-alles.mjs",

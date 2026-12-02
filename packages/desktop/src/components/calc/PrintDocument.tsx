@@ -1,12 +1,14 @@
 import { useMemo } from "react";
 import i18next from "i18next";
+import { INHOUD_PLEK } from "../../rapport/inhoudVanBladen";
+import { landcode } from "../../i18n/talen";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { projectScope, projectWaarde } from "../../store/projectGegevens";
 import { evalOptiesVan } from "../../store/projectEenheden";
+import { vastgelegdeNormen, type ProjectNorm } from "../../store/projectNormen";
 import { usePrintStore } from "../../store/printStore";
 import { ucTekst } from "./bladResultaat";
 import { rekenBladDoor, zorgVoorKernstijlen, type DoorgerekendBlad } from "./bladDoorrekenen";
-import { rekenversie } from "./bladVersie";
 import { isEurocodeBlad } from "./eurocodeModules";
 import { Oordeel, PrintBlad } from "./PrintBlad";
 import "./PrintDocument.css";
@@ -30,7 +32,12 @@ export interface Uitdraai {
   onderdeel: string | undefined;
   projectNummer: string | undefined;
   constructeur: string | undefined;
+  /** De normen met editie en nationale bijlage uit de projectgegevens (projectNormen.ts). */
+  normen: ProjectNorm[];
 }
+
+/** De laatst doorgerekende uitwerking per blad, met waarmee hij is doorgerekend. */
+const doorgerekend = new WeakMap<Exemplaar, { alle: readonly Exemplaar[]; gegevens: unknown; taal: string; toetsV: unknown; blad: DoorgerekendBlad }>();
 
 /**
  * Bouwt de gekozen bladen één keer door en levert alles wat een uitdraai nodig heeft, voor
@@ -57,7 +64,18 @@ export function useUitdraai(): Uitdraai {
     // In het eenhedenstelsel van het project, net als op het scherm.
     // Lezen: een @toets-blok zonder antwoord staat op papier als niet getoetst.
     const evalOpties = metToetsingen(evalOptiesVan(gegevens), "lezen", i18next.language);
-    return (gekozen.length ? gekozen : exemplaren).map((ex) => ({ ex, ...rekenBladDoor(ex, scope, i18next.language, evalOpties, exemplaren) }));
+    // Per blad onthouden: een blad dat niet veranderde, in een project dat niet veranderde,
+    // rekent bij een volgende keer openen niet opnieuw.
+    const taal = i18next.language;
+    return (gekozen.length ? gekozen : exemplaren).map((ex) => {
+      const vorig = doorgerekend.get(ex);
+      if (vorig && vorig.alle === exemplaren && vorig.gegevens === gegevens && vorig.taal === taal && vorig.toetsV === toetsV) {
+        return { ex, ...vorig.blad };
+      }
+      const blad = rekenBladDoor(ex, scope, taal, evalOpties, exemplaren);
+      doorgerekend.set(ex, { alle: exemplaren, gegevens, taal, toetsV, blad });
+      return { ex, ...blad };
+    });
     // De taal hoort erbij: de uitvoer volgt de taal van de app.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exemplaren, gegevens, selectie, soort, i18next.language, toetsV]);
@@ -102,13 +120,11 @@ export function useUitdraai(): Uitdraai {
     alleBladen: exemplaren,
     enkel: bladen.length === 1,
     kopregels: kop.filter((r): r is [string, string] => !!r[1]),
-    datum: new Date().toLocaleDateString(
-      i18next.language?.startsWith("nl") ? "nl-NL" : i18next.language?.startsWith("zh") ? "zh-TW" : "en-GB",
-      { day: "numeric", month: "long", year: "numeric" },
-    ),
+    datum: new Date().toLocaleDateString(landcode(i18next.language), { day: "numeric", month: "long", year: "numeric" }),
     onderdeel: gegevens.onderdeel,
     projectNummer: gegevens.project_nummer,
     constructeur: gegevens.constructeur,
+    normen: vastgelegdeNormen(gegevens),
   };
 }
 
@@ -161,7 +177,43 @@ function Resultaten({ uitdraai }: { uitdraai: Uitdraai }) {
   );
 }
 
-/** Het voorblad: projectgegevens plus de inhoud met de resultaten. */
+/**
+ * De normen van het project op het voorblad: aanduiding, editie en nationale bijlage, zoals
+ * ze in de projectgegevens zijn vastgelegd. Zonder vastlegging staat dat er, zodat een
+ * lezer weet dat de editie niet uit dit stuk blijkt.
+ */
+function VoorbladNormen({ normen }: { normen: ProjectNorm[] }) {
+  const leeg = <i>{op("nietVastgelegd")}</i>;
+  return (
+    <>
+      <p className="print-sectiekop">{op("normenKop")}</p>
+      {normen.length === 0 ? (
+        <p className="print-normen-leeg">{op("normenNiet")}</p>
+      ) : (
+        <table className="print-gegevens print-normen">
+          <thead>
+            <tr>
+              <th>{op("normKolom")}</th>
+              <th>{op("editieKolom")}</th>
+              <th>{op("nbKolom")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {normen.map((n, i) => (
+              <tr key={i}>
+                <td>{n.norm}</td>
+                <td>{n.editie.trim() || leeg}</td>
+                <td>{n.nb.trim() || leeg}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}
+
+/** Het voorblad: projectgegevens, de normen, en de inhoud met de resultaten. */
 export function PrintVoorblad({ uitdraai }: { uitdraai: Uitdraai }) {
   const { projectNaam, kopregels, datum, onderdeel, projectNummer, constructeur } = uitdraai;
   return (
@@ -182,6 +234,7 @@ export function PrintVoorblad({ uitdraai }: { uitdraai: Uitdraai }) {
           </tbody>
         </table>
       )}
+      <VoorbladNormen normen={uitdraai.normen} />
       <Resultaten uitdraai={uitdraai} />
       <div className="print-voorblad-voet">
         <span>{projectNummer ? op("project", { nummer: projectNummer }) : ""}</span>
@@ -217,16 +270,19 @@ export function PrintProjectregel({ uitdraai, rekenversie }: { uitdraai: Uitdraa
   );
 }
 
-/** Voorblad plus bladen, of bij één blad het blad met een projectregel. */
+/**
+ * Voorblad plus bladen. Heeft het project een eigen Voorblad-blad (rapport/inhoudVanBladen.ts),
+ * dan is dat het voorblad. Elk blad krijgt zijn anker voor de inhoudsopgave, ook een los blad.
+ */
 export function UitdraaiInhoud({ uitdraai }: { uitdraai: Uitdraai }) {
   const { bladen, enkel } = uitdraai;
+  const eigenVoorblad = uitdraai.alleBladen.some((ex) => ex.source.includes(INHOUD_PLEK));
   return (
     <>
-      {!enkel && <PrintVoorblad uitdraai={uitdraai} />}
+      {!enkel && !eigenVoorblad && <PrintVoorblad uitdraai={uitdraai} />}
       {bladen.map(({ ex, html, resultaat, eenheden }, i) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer={i + 1} resultaat={resultaat} titelInKop eenheden={eenheden}
-          anker={enkel ? undefined : bladAnker(ex.id)}
-          projectregel={enkel ? <PrintProjectregel uitdraai={uitdraai} rekenversie={rekenversie(ex.source)} /> : undefined} />
+          anker={bladAnker(ex.id)} />
       ))}
     </>
   );

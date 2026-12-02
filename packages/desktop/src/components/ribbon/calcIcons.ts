@@ -10,9 +10,16 @@
  * Ribbon.css). Een nieuw icoon: kies het id uit de Blueprint, niet zelf tekenen.
  */
 
-export type Sprite = "standard" | "calculations" | "spreadsheet" | "pdf";
+import { IN_WERKPLEK } from "../../werkplek/werkplek";
 
-export const sprite = (naam: Sprite) => `${import.meta.env.BASE_URL}icons/${naam}.svg`;
+export type Sprite = "standard" | "calculations" | "spreadsheet" | "pdf" | "graaf";
+
+// In de werkplek van de OpenAEC SuperCloud (`vite build --mode platform`) draait
+// de app in een frame met een opaque origin; een <use> naar een los SVG-bestand
+// wordt daar geweigerd. De platformbouw zet de sprites daarom in index.html
+// (vite.config.ts) en de iconen verwijzen naar de pagina zelf.
+export const sprite = (naam: Sprite) =>
+  IN_WERKPLEK ? "" : `${import.meta.env.BASE_URL}icons/${naam}.svg`;
 
 /** Een B2-icoon als markup voor RibbonButton: beide maten, CSS toont de juiste. */
 export function b2(id: string, uit: Sprite = "calculations"): string {
@@ -47,6 +54,7 @@ export const undoIcon = b2("edit.undo");
 export const redoIcon = b2("edit.redo");
 export const searchIcon = b2("view.search", "standard");
 export const moduleIcon = b2("calculation.module-picker");
+export const vergelijkIcon = b2("project.compare-reference");
 export const extensionsIcon = b2("extensions.manage", "standard");
 export const blankSheetIcon = b2("file.new");
 export const spreadsheetIcon = b2("spreadsheet.sheet-add");

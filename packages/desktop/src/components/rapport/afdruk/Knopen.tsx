@@ -1,19 +1,23 @@
 import type { ReactNode } from "react";
 import type { Rapportknoop } from "../../../rapport/opzet";
+import { titelUitBron, uitwerkingInRapport } from "../../../rapport/uitBladen";
 import { vulIn, type Invulwaarden } from "../../../rapport/invullen";
 import type { Rapportbeeld } from "../../../rapport/model";
+import { bladNormUit, normAfwijking } from "../../../rapport/normen/keuze";
+import { bladNormTekst } from "../../calc/BladNorm";
 import { samenvatting } from "../../calc/bladResultaat";
 import { MATEN } from "../../calc/paginering";
 import { bladSoortVan } from "../../calc/bladSoorten";
 import { UitwerkingHtml } from "../../calc/UitwerkingHtml";
-import { isCanvasBlad } from "../../../store/canvasBlad";
+import { heeftEenheden, isCanvasBlad } from "../../../store/canvasBlad";
 import { CanvasVellen } from "../../calc/PrintBlad";
 import type { RapportWeergave } from "./useRapportWeergave";
 import { Bijschrift, Cel, Leeg, PaginaCel, Rij, Tekst, Vlak } from "./raster";
-import { bijschriftSleutel } from "../../../rapport/tw/nummering";
 import { Bestaand, Bouwwerk, Brand, Conservering, Factoren, Materialen, Vervormingen } from "./Uitgangspunten";
 import { Groep, Sneeuw, Veranderlijk, Wind } from "./Belastingen";
+import { LokaleAardbeving } from "./Lokaal";
 // ── 台灣版 ────────────────────────────────────────────────────────────────
+import { bijschriftSleutel } from "../../../rapport/tw/nummering";
 import { bepaalTwEindoordeel, verzamelTwNormen } from "../../../rapport/tw/opzet";
 import {
   TW_DAK_VERANDERLIJK_T26,
@@ -62,7 +66,8 @@ function Kop({ knoop, plaats }: { knoop: Rapportknoop; plaats: Plaats }) {
   const tekst = knoop.nummer ? `${knoop.nummer} ${knoop.titel}` : knoop.titel;
   const direct = plaats.direct ? " rpa-direct" : "";
   // `data-inhoud`: de plek voor de inhoudsopgave (paginaVanAnkers in paginering.ts).
-  if (knoop.blad) return <h2 className="rpa-hb" data-inhoud={knoop.id}>{tekst}</h2>;
+  // Een blad dat een onderdeel invult, heeft de kop van dat onderdeel.
+  if (knoop.blad && !knoop.blad.vult) return <h2 className="rpa-hb" data-inhoud={knoop.id}>{tekst}</h2>;
   // Een hoofdstuk dat binnen een sectie doorloopt krijgt een extra lege regel
   // boven zich; bovenaan een vel begint het blok van drie regels meteen.
   if (knoop.niveau === 1) return <h1 className={plaats.begin ? "rpa-h1" : "rpa-h1 rpa-vervolg"} data-inhoud={knoop.id}>{tekst}</h1>;
@@ -272,11 +277,18 @@ function Berekening({ blad, w }: { blad: Blad; w: RapportWeergave }) {
   const toelichting = w.rapport.toelichting[blad.id] ?? "";
   const inHoofdstuk = blad.bijlage === "";
   const soort = b && bladSoortVan(b.ex);
+  const afwijking = b ? normAfwijking(w.normkeuze, bladNormUit(b.ex.source)) : null;
+  // Een oordeel volgens een ander stelsel is hier geen oordeel: de veilige kant is "niet getoetst".
+  const resultaat = b && afwijking?.soort === "eigen" ? { ...b.resultaat, voldoet: null, nietGetoetst: true } : b?.resultaat;
+  // Een blad dat een hoofdstuk of paragraaf is: zonder zijn titelregel, met zijn koppen genummerd.
+  const html = b && blad.genummerd ? uitwerkingInRapport(b.html, titelUitBron(b.ex.source), blad.genummerd) : b?.html ?? "";
   return (
     <>
+      {/* Boven de uitkomst: wat eronder staat, geldt volgens die norm. */}
+      {afwijking && <p className="rpa-tekst rpa-normmelding">{bladNormTekst(w.t, afwijking, w.normkeuze, w.taal)}</p>}
       {/* Zonder UC of oordeel zegt de samenvatting niets meer dan de kop. */}
-      {b && (b.resultaat.uc !== null || b.resultaat.voldoet !== null) && (
-        <p className="rpa-tekst">{samenvatting(b.resultaat, w.taal)}</p>
+      {b && resultaat && (b.resultaat.uc !== null || b.resultaat.voldoet !== null) && (
+        <p className="rpa-tekst">{samenvatting(resultaat, w.taal)}</p>
       )}
       {toelichting.trim() && <Tekst tekst={toelichting} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />}
       {inHoofdstuk && b && soort ? (
@@ -287,9 +299,9 @@ function Berekening({ blad, w }: { blad: Blad; w: RapportWeergave }) {
         // `print-blad` geeft de uitwerking dezelfde compacte opmaak als een
         // los blad; `rpa-inline` haalt de paginasprong van een los blad weg.
         <Vlak klasse="print-blad rpa-inline">
-          {isCanvasBlad(b.ex) && b.eenheden
+          {(isCanvasBlad(b.ex) || heeftEenheden(b.ex.source)) && b.eenheden
             ? <CanvasVellen eenheden={b.eenheden} bladId={b.ex.id} />
-            : <UitwerkingHtml html={b.html} bladId={b.ex.id} />}
+            : <UitwerkingHtml html={html} bladId={b.ex.id} />}
         </Vlak>
       ) : (
         blad.bijlage && <p className="rpa-tekst">{w.t("afdruk.zieBijlage", { nummer: blad.bijlage })}</p>
@@ -349,6 +361,11 @@ function InhoudVan({ knoop, w }: { knoop: Rapportknoop; w: RapportWeergave }) {
       return <Wind w={w} />;
     case "veranderlijk":
       return w.rapport.opzetSoort === "tw" ? <TwVeranderlijkInhoud w={w} /> : <Veranderlijk w={w} />;
+    case "aardbeving":
+      // In Nederland alleen de tekst, zoals een gewoon tekstblok.
+      return w.normkeuze.nlTabellen
+        ? <Tekst tekst={w.rapport.teksten[knoop.id]} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />
+        : <LokaleAardbeving w={w} />;
     case "berekeningen":
       return <BerekeningenInhoud knoop={knoop} w={w} />;
     case "tw-normen":
@@ -377,10 +394,10 @@ function voegToe(knoop: Rapportknoop, w: RapportWeergave, plaats: Plaats, uit: S
         <Vlak>
           {kop}
           {vloerenDaken.length > 0 && (
-            <Groep titel={w.t("afdruk.belastingen.vloerDaken")} opbouwen={vloerenDaken} direct inspringen={inspringen} w={w} />
+            <Groep titel={w.t("afdruk.belastingen.vloerDaken")} opbouwen={vloerenDaken} direct inspringen={inspringen} groep="v" w={w} />
           )}
           {wanden.length > 0 && !wandenApart && (
-            <Groep titel={w.t("afdruk.belastingen.wanden")} opbouwen={wanden} direct={vloerenDaken.length === 0} inspringen={inspringen} w={w} />
+            <Groep titel={w.t("afdruk.belastingen.wanden")} opbouwen={wanden} direct={vloerenDaken.length === 0} inspringen={inspringen} groep="w" w={w} />
           )}
         </Vlak>
       ),
@@ -391,7 +408,7 @@ function voegToe(knoop: Rapportknoop, w: RapportWeergave, plaats: Plaats, uit: S
         nieuwePagina: true,
         inhoud: (
           <Vlak>
-            <Groep titel={w.t("afdruk.belastingen.wanden")} opbouwen={wanden} direct={false} inspringen={inspringen} w={w} />
+            <Groep titel={w.t("afdruk.belastingen.wanden")} opbouwen={wanden} direct={false} inspringen={inspringen} groep="w" w={w} />
           </Vlak>
         ),
       });

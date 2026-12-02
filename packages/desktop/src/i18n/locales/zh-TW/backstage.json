@@ -54,6 +54,10 @@
     "asImage": "匯出為圖片",
     "asImageDesc": "儲存為 PNG 或 JPEG 圖片檔案",
     "asHtml": "匯出為 HTML",
-    "asHtmlDesc": "將文件匯出為 HTML 檔案"
+    "asHtmlDesc": "將文件匯出為 HTML 檔案",
+    "asDocx": "匯出為 Word 文件（.docx）",
+    "asDocxDesc": "將報告輸出為可編輯文件，公式以方程式呈現。屬於快照，不會重新計算",
+    "asOdt": "匯出為 OpenDocument（.odt）",
+    "asOdtDesc": "將報告輸出為可編輯的 OpenDocument 文字，公式以公式物件呈現。屬於快照，不會重新計算"
   }
 }

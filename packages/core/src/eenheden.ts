@@ -14,6 +14,8 @@ import { create, all, type MathJsInstance } from 'mathjs';
  */
 export const math: MathJsInstance = create(all, {});
 
+math.createUnit('kip', { definition: '1000 lbf', prefixes: 'long' }, { override: true });
+
 const AMERIKAANS: [string, string][] = [
   ['ksi', '1000 psi'],
   ['psf', '1 lbf/ft^2'],
@@ -28,6 +30,11 @@ const TAIWAN_MKS: [string, string][] = [
 ];
 
 for (const [naam, definitie] of [...AMERIKAANS, ...TAIWAN_MKS]) math.createUnit(naam, definitie);
+
+// Toerental: omwentelingen per minuut, als frequentie. 1500 rpm is 25 Hz. Een hoeksnelheid
+// schrijf je als 2·π·n in 1/s: `rad` heeft in de rekenbibliotheek een eigen dimensie, en
+// M·ω in kN·m·rad/s laat zich dan niet meer naar kW omrekenen.
+math.createUnit('rpm', '1/min');
 
 /** De eenheden die de rekenkern zelf kent, vóór eigen eenheden van een blad of project. */
 const INGEBOUWD: ReadonlySet<string> = new Set(Object.keys((math.Unit as unknown as { UNITS: object }).UNITS));

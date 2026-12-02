@@ -5,11 +5,40 @@ kern (`packages/core`) rekent de regels van boven naar beneden door en toont bij
 uitkomst `naam = formule = ingevulde waarden = resultaat`. Bestanden met de extensie `.cpd`
 zijn in deze taal geschreven.
 
+## Referentieversie
+
+Referentieversie: **1.0** (26-11-2026, kern 2026.48.0).
+
+Wat de rekentaal doet, ligt vast in een openbare set gevallen:
+`scripts/fixtures/rekentaal-referentie/`. Elk geval is een `.cpd` met de rekentekst en een
+`.json` met de verwachte uitkomst: de uitkomst als tekst (`"22.5 kN m"`), de eenheid, het
+onafgeronde getal, een foutmelding, of wat er in de uitwerking staat. Versie 1.0 heeft 59
+gevallen over tekst en koppen, rekenen, eenheden, invoervelden en keuzelijsten,
+voorwaarden, herhalingen, functies, macro's en `#include`, matrices, opzoeken, namen,
+opmaak, verwijzingen naar een ander blad, `@last`, grafieken en fouten. Bij elk geval staat
+in de omschrijving de handberekening.
+
+- **Controle:** `scripts/check-rekentaal-referentie.mjs` draait alle gevallen, bij elke
+  wijziging (onderdeel van `check-alles` en dus van CI). Een ander programma dat deze
+  rekentaal leest, kan dezelfde gevallen gebruiken.
+- **De versie:** `referentie.json` in de map houdt de versies bij, elk met de sha256 van
+  de gevallen. Verandert er een geval of komt er een bij, dan zakt de controle tot er een
+  nieuwe versie in `referentie.json` staat, met dezelfde versie hierboven. Een verwachting
+  wijzigen betekent dat de taal anders rekent: een nieuwe referentieversie, met in
+  `wijziging` wat er anders is. `--hash` geeft de hash van de gevallen zoals ze nu zijn.
+- **Wat de set vastlegt dat je misschien niet verwacht:** een uitkomst staat op vier
+  significante cijfers (`666700 mm^3`), `:F2` verandert alleen de weergave, een
+  variabele gaat voor een eenheid met dezelfde naam (met `m = 2` is `10 m` gelijk aan 20),
+  een regel binnen `#hide` komt niet in de uitwerking, en `1/0` is `∞` en geen fout.
+
 ## Rekenen
 
 - **Formules met eenheden:** `mm`, `kN`, `N/mm²`, `mm⁴`, … via de eenheden van mathjs.
 - **Eenheden vereenvoudigen vanzelf:** `b*h` geeft direct `mm²`, zonder `to`.
 - **Wiskundige opmaak:** KaTeX, met echte breuken, superscripts, subscripts en Griekse letters.
+- **Lange regels breken af**, op het scherm en op papier: liefst na een `=`, anders na een `+`,
+  `−` of `·` op het hoogste niveau. De vervolgregels springen in, de uitkomst blijft aan het
+  eind. Een breuk of matrix breekt niet binnen zichzelf.
 - **Live:** de editor is CodeMirror 6, de uitkomst volgt terwijl je typt.
 - **Meerdere bladen:** dezelfde module kan er meerdere keren in, elk met eigen invoer; de
   projectgegevens gelden voor alle bladen.
@@ -32,6 +61,23 @@ zijn in deze taal geschreven.
   eenheid van de bladtekst.
 - **Temperatuur** rekent niet om naar een ander stelsel: in een blad is het bijna altijd
   een verschil. Voet-en-inch met breuken (5'-6 ½") komt later.
+  - `20 degC to K` is 293,15 K, `68 degF to degC` is 20 °C, en `20 degC + 10 K` is 30 °C.
+  - In een product geldt een temperatuur als verschil: `α_T*(30 degC - 10 degC)` met
+    `α_T = 1.2e-5/K` is 2,4·10⁻⁴, met α in 1/K of in 1/degC.
+  - Let op: `30 degC - 10 degC` blijft 20 °C, en `to K` maakt daar 293,15 K van, een
+    absolute temperatuur. Schrijf een verschil daarom in K (`ΔT = 20 K`).
+- **Toerental:** `rpm` is een frequentie, omwentelingen per minuut: `1500 rpm to Hz` is
+  25 Hz. Een hoeksnelheid schrijf je als `ω = 2*pi*n to 1/s` (157,1 1/s), zonder `rad`:
+  dat heeft in de rekenbibliotheek een eigen dimensie, en dan rekent `M*ω` niet meer naar
+  kW (0,5 kNm · 157,1 1/s = 78,54 kW).
+- **Elektrisch:** `V`, `A`, `W`, `VA`, `ohm` (met voorvoegsels: `kohm`), `C` en `kWh`, ook met
+  voorvoegsels als `mA` en `kV`. Het teken Ω kan niet als eenheid: schrijf `ohm`. Pas op met
+  een variabele die zo heet: een variabele gaat voor een eenheid met dezelfde naam, dus na
+  `A = 300 mm^2` is `10 A` geen stroom meer.
+- **Nul:** `0 kN` blijft een kracht en rekent overal mee (`0 kN to N`, `0 kN/(2 m)`); een
+  deling door nul geeft ∞ en `0/0` geeft NaN, geen fout.
+- **Controle:** `scripts/check-eenheden-randgevallen.mjs` (nul, temperatuur, toerental,
+  elektrisch, met de handberekeningen bovenin).
 - **Eenhedenstelsel:** `evaluate(nodes, waarden, scope, { stelsel })` toont elke waarde in de
   eenheid van zijn grootheid (`STELSELS` in `eenheidstelsel.ts`: SI (mm), SI (m) en US
   customary). Alleen de weergave verandert: `result`, `unit` en `waarde` blijven in de
@@ -64,6 +110,38 @@ zijn in deze taal geschreven.
   (`packages/core/src/verwijzing.ts`); de app zet de waarde onder die naam in de scope
   (`packages/desktop/src/rekenen/verwijzingen.ts`). Een losse module verwijst nooit naar
   een ander blad: dat doet de constructeur in zijn eigen project.
+- **Een cel uit een spreadsheet-blad:** typ in een invoerveld `#3.Blad1!B4`: blad 3,
+  werkblad Blad1, cel B4. Een werkblad met een spatie of leesteken staat tussen enkele
+  aanhalingstekens, zoals in een spreadsheet: `#3.'Lasten vloer'!B4`. Het invoerscherm
+  heeft naast elk veld een knop om het blad, het werkblad en de cel te kiezen; daar staan
+  ook de bron, de waarde waarmee gerekend is en *Koppeling verwijderen* (het veld houdt
+  dan het laatste getal uit de cel). Alleen in een invoerveld, niet in een formule, en
+  alleen van de spreadsheet naar het rekenblad.
+- **Eenheid van de cel:** zet de eenheid van het getal in de cel achter de verwijzing:
+  `#3.Blad1!B4 kN`. Het veld rekent het dan om naar zijn eigen eenheid (12,5 kN in een
+  veld in N wordt 12 500 N). Zonder eenheid achter de verwijzing krijgt het getal de
+  eenheid van het veld, en in een veld zonder eenheid blijft het een kaal getal. Past de
+  eenheid niet (12,5 m in een veld in kN), of staat er een eenheid bij een veld zonder,
+  dan is dat een fout: er wordt nooit stil omgerekend.
+- **Wat er uit de cel komt:** een getal, of de uitkomst van een formule zoals de
+  spreadsheet die bij het bewaren in de werkmap zette. Een lege cel, tekst, een ja/nee-
+  waarde, een formulefout (`#DIV/0!`), een formule zonder uitkomst (uit een bestand van
+  elders: open het spreadsheet-blad één keer), een werkblad dat er niet is of een blad dat
+  er niet (meer) is of geen spreadsheet is, geeft een melding onder het veld, op het blad
+  en in het rapport. Anders dan bij `#2.R_paal` rekent het veld dan niet met zijn
+  standaardwaarde: het staat niet in de scope, wat ervan afhangt rekent niet, en het blad
+  krijgt geen UC en geen oordeel.
+- **Verandert de cel:** het blad rekent opnieuw; de waarde van de cel hoort bij de
+  doorrekening zoals de invoer. Een cel die nog openstaat in de spreadsheet gaat eerst
+  naar het project zodra je het blad verlaat, opslaat of de kiezer opent. Het kenmerk van
+  het blad (`#3`) blijft bij een nieuwe naam van het blad. De editor kan een werkblad niet
+  hernoemen; een andere werkmap inlezen vraagt eerst bevestiging als er velden aan het blad
+  hangen, en een werkblad dat daarna ontbreekt geeft de melding hierboven.
+- **Waar:** de kern leest de verwijzing (`leesCelVerwijzing` in
+  `packages/core/src/verwijzing.ts`) en maakt het veld (`celInvoer` in `evaluator.ts`); de app
+  leest de cel uit de XLSX (`packages/desktop/src/rekenen/spreadsheetCellen.ts`) en zet de
+  waarde of de fout onder `celNaam` in de scope (`verwijzingen.ts`). Controle:
+  `scripts/check-spreadsheet-invoer.mjs`.
 
 ## Plaat op palen
 
@@ -91,17 +169,132 @@ plaat van verschillende dikten, met veren, lijnsteunen en combinaties, rekent he
 
 - `"Title`, `'tekst`, `// commentaar`
 - `#if … #else if … #else … #end if`, `#hide / #show / #pre / #post`
+- `and(…)`, `or(…)` en `xor(…)` met twee of meer delen, gelijk aan `And(…)`, `Or(…)` en `Xor(…)`:
+  `#if and(a ≡ 1; b ≡ 2; c ≠ 4)` is onwaar zodra één deel onwaar is, op welke plaats ook
 - `#repeat n … #end repeat` en `#for var = lo : hi … #loop`, ook genest
 - `#while voorwaarde … #loop`; met `max=N` aan het eind begrensd. `#iterate x tol=… max=… … #loop`
   herhaalt tot |x_k − x_(k−1)| ≤ tol (in SI; standaard `tol=1e-9`, `max=100`). Een begrensde lus die
   zijn grens haalt zonder klaar te zijn, geeft een foutregel `NOT_CONVERGED` (via MCP met rondes en residu)
 - `#def name(p1; p2; …) … #end def` voor macro's, `#def Name$ = literal` voor constanten
-- `#include filename.cpd` voor externe macro's en SVG-tekeningen
+- `#include bestand.cpd` voegt een ander rekentaalbestand in: een ingebouwd bestand of een
+  bestand op schijf (zie hieronder)
 - `$Plot{ … @ x = lo : hi }` voor grafieken in het blad
 - Komma's in een index (`V_b,0`, `n_Int,support,points`), `$`-verwijzingen, matrix `[a;b|c;d]`
-- Opmaak (`:F2`), namen met punt of procent (`Cs.Cd`, `F_0.9G50%TotalWeight`)
+- Opmaak (`:F2`), namen met punt of procent (`Cs.Cd`, `F_0.9G50%TotalWeight`). Een procent
+  hoort bij de naam: `F_1%50` en `F_1_50` zijn twee variabelen, en in de uitwerking staat
+  F<sub>1%50</sub>. Een komma of punt in een naam wordt wél een liggend streepje
+  (`V_b,0` is `V_b_0`, `Cs.Cd` is `Cs_Cd`). Een procent zonder letter of cijfer direct
+  erna blijft een operator: `50%` is 0,5 en `n % 5` is de rest na delen. Ook een waarde
+  uit een ander blad mag een procent hebben: `#1.F_1%50`. (In de scope staat het procent
+  als de letter `ǂ`, zie `packages/core/src/naam.ts`; typ die niet zelf.)
 - `take`, `hlookup`, `hlookup_ge`, `hlookup_le`, `vlookup`, `get`, ook op matrices
 - `@select var "Label" … @end` voor een keuzelijst, bijvoorbeeld een materiaal
+- `@bron #4 p. 57 "NEN-EN 1995-1-1, 6.1.7"` voor een verwijzing naar een pagina in een eigen PDF
+
+## Een normartikel in een eigen PDF: `@bron`
+
+Een regel koppelt een normartikel aan de pagina in een PDF van de gebruiker:
+
+```text
+@bron #4 p. 57 "NEN-EN 1995-1-1, 6.1.7(2)"
+@bron "D:\Normen\NEN-EN 1993-1-1.pdf" p. 41 "NEN-EN 1993-1-1, 6.2.5"
+@bron https://voorbeeld.nl/norm.pdf p. 3 "Norm"
+```
+
+- **Het doel:** het kenmerk van een PDF-blad in het project (`#4`), een pad op schijf of een
+  adres (http of https). Een pad met spaties staat tussen dubbele aanhalingstekens. Daarna
+  de pagina (`p. 57`, `p.57`, `pagina 57`, `page 57`) en tussen aanhalingstekens de norm en
+  het artikel. Pagina en omschrijving mogen weg. Alleen nummers en een eigen omschrijving:
+  geen normtekst in het blad.
+- **Op het scherm** staat *Bron:* met de omschrijving als link, en erachter het PDF-blad met
+  zijn naam (of de bestandsnaam) en de pagina. Een klik op een PDF-blad opent dat blad op
+  die pagina; een adres opent in de browser met `#page=`; een pad op schijf opent in de
+  app in een venster op die pagina (alleen een `.pdf`, en alleen in de app op de computer:
+  de browser kan geen pad lezen). Een blad dat er niet is of geen PDF is, geeft een melding.
+- **Op papier** staat dezelfde regel als bronvermelding, zonder link:
+  *Bron: NEN-EN 1995-1-1, 6.1.7(2) (blad #4 Normtekst hout, p. 57)*.
+- **Rekenen** verandert er niet door; binnen `#hide` staat de regel er niet. Het pad of adres
+  blijft letterlijk (de kern leest er geen namen of verwijzingen in).
+- **Samenhang met de normbestanden:** het tabblad *Normbestanden* bewaart PDF's alleen op
+  deze computer; een PDF-blad gaat mee in het projectbestand. Voor een verwijzing die bij
+  een collega ook werkt: een PDF-blad (let op het auteursrecht van de norm), of een pad op
+  een gedeelde schijf.
+- **Waar:** `packages/core/src/bronBlok.ts` (lezen en de html), in de app
+  `components/calc/bronnen.ts` (invullen en openen) en `BronVenster.tsx`. Controle:
+  `scripts/check-bronnen.mjs`.
+
+## Keuzes uit de nationale bijlage: `//@nb`
+
+Een blad merkt een waarde die uit de nationale bijlage komt met een commentaarregel:
+
+```text
+γ_M0 = 1.0
+//@nb γ_M0 6.1(1)
+```
+
+- **De regel:** `//@nb naam artikel`, op een eigen regel, meestal direct onder de toekenning.
+  Voor de rekentaal is het commentaar (zoals `//@eenheid` van het canvas-blad): het rekenen
+  verandert er niet door. Schrijf in het artikel alleen nummers (`6.1(1)`, `NB.2 – A1.1`),
+  geen normtekst.
+- **De waarde** is de laatste uitkomst van die naam, ook als hij verborgen staat (`#hide`).
+  Een merkteken in een tak van `#if` die niet geldt, of bij een naam die het blad niet
+  uitrekent, telt niet mee: zo merkt de ligger γ_M0 en γ_M1 voor staal, en staan ze bij hout
+  niet in de tabel. Een verkeerd gespelde naam verdwijnt daardoor ook uit de tabel.
+- **Uit de projectgegevens** komen erbij: `K_FI`, `windgebied` en `terreincategorie`, als de
+  rekentekst ze noemt (niet in commentaar).
+- **In beeld:** onder de uitwerking een tabel *Gekozen waarden uit de nationale bijlage*
+  (symbool, waarde, artikel), met daarboven de nationale bijlage die de projectgegevens voor
+  de normen van het blad vastleggen ([projectmodel.md](projectmodel.md#normen-en-nationale-bijlagen)).
+  Op papier staat de tabel onder het blad, alleen bij een blad met een merkteken: een blad
+  zonder blijft op papier gelijk.
+- **In de modules:** de ligger merkt γ_M0 en γ_M1 (staal), de balklaag ψ_0 en ψ_2.
+- **Samenhang met de landenkeuze (pull request #30):** #30 zegt per blad of het op een andere
+  norm of bijlage rust dan het land van het project. Deze tabel laat zien wélke waarden uit
+  een bijlage komen; met #30 erbij is dat het lijstje dat in een ander land opnieuw moet
+  worden bekeken.
+- **Waar:** `components/calc/nbKeuzes.ts` (lezen, ook in de rekenworker) en `NbKeuzesTabel`
+  in `components/calc/BladNormen.tsx`. Controle: `scripts/check-nb-keuzes.mjs`.
+
+## `#include` van een bestand op schijf
+
+Vaste waarden en macro's in een eigen `.cpd`-bestand, voor meerdere bladen:
+
+```text
+project/
+├── main.ifcx
+└── lib/
+    ├── constants.cpd
+    └── more.cpd
+```
+
+```text
+#include lib/constants.cpd
+my_pi
+```
+
+- **Pad:** een relatief pad geldt vanaf de map van het projectbestand; in een ingevoegd
+  bestand vanaf de map van dat bestand (`#include more.cpd` in `lib/constants.cpd` leest
+  `lib/more.cpd`). Een absoluut pad (`C:\data\x.cpd`, `/home/…/x.cpd`) geldt zoals het er
+  staat. De ingebouwde bestanden van de app gaan voor.
+- **Genest** mag; elk bestand komt één keer in het blad. Een kring (a voegt b in, b voegt a
+  in) wordt herkend: de tweede keer komt er een melding in plaats van het bestand.
+- **Opslaan:** de `#include` blijft een verwijzing; het bestand op schijf is de bron. Het
+  project bewaart van elk ingevoegd bestand wel een kopie van de laatst gelezen tekst
+  (`ocss::blad::includes`, [projectmodel.md](projectmodel.md)). Zo opent en rekent het
+  project ook zonder het bestand.
+- **Bijwerken:** de desktop-app leest de bestanden bij openen, bij focus van het venster,
+  vóór afdrukken en elke twee seconden (dezelfde wachter als de gekoppelde bestanden).
+- **Meldingen**, op het scherm en op papier, in de taal van de uitvoer:
+  - een bestand dat niet bestaat en geen kopie heeft: een rode regel met het gevraagde pad
+    en waar gezocht is;
+  - een kring: een rode regel met de keten;
+  - het bestand is weg, het blad staat in de webversie (die leest niets van schijf) of het
+    project is nog niet opgeslagen: met een kopie rekent het blad daarmee en zegt een gele
+    regel van wanneer de kopie is; zonder kopie een rode regel met wat te doen.
+- **Code:** `packages/core/src/include.ts` (sleutels, invoegen, meldingen),
+  `packages/desktop/src/store/includes.ts` (lezen en kopieën) en
+  `packages/desktop/src/components/calc/includeBestanden.ts` (de wachter in de app).
+  Controle: `scripts/check-include.mjs`.
 
 ## Tekeningen in het blad
 
@@ -191,6 +384,52 @@ m_ks = -fem_strook(vloer; "UGT"; "mx"; 5 m; 3.75 m; 5 m; 6.25 m)
 Het antwoord wordt opgezocht en vastgelegd zoals bij `@toets` hieronder; zonder antwoord
 staat het blok als NIET GEREKEND, nooit met een uitkomst.
 
+## Een staafwerk: `@fem` met staven
+
+Hetzelfde blok rekent een staafwerk, vlak (x en z) of ruimtelijk: een ligger, een
+portaal, een kap. Het blad schrijft de doorsneden, de knopen en staven met hun
+scharnieren, de opleggingen en de lasten; Open FEM Studio rekent alle gevallen in één
+aanroep (`solve_open_fem_3d_batch`) en het blad rekent verder met N, V, M, de doorbuiging,
+de reacties en de knikfactor. Alles staat in
+[fem-model.md](fem-model.md#een-staafwerk-staven-in-fem). Een ligger kan in vijf regels:
+een profiel (`doorsnede HEA200`, staal), twee knopen, een staaf, twee steunen en een
+lijnlast, zonder geval; het blok tekent dan zelf de lasten, M, V en de doorbuiging, en
+`ligger.s1.M_max` is het grootste moment. De woorden mogen ook in het Engels (`node`,
+`beam`, `support`, `pin`, `roller`, `lineload`). Een groter voorbeeld:
+
+```text
+@fem kap
+  materiaal 11000 N/mm^2; 690 N/mm^2
+  rechthoek spoor: 59 mm; 156 mm
+  knoop A: 0; 0
+  knoop B: L; 0
+  knoop nok: L/2; h_nok
+  staaf spoor_l: A; nok; spoor; scharnier eind
+  staaf spoor_r: nok; B; spoor
+  steun A; scharnier
+  steun B; scharnier
+  geval G
+    eigengewicht 4.2 kN/m^3
+  geval S
+    lijnlast spoor_l; q_s; projectie
+    lijnlast spoor_r; q_s; projectie
+  combinatie UGT = 1.2*G + 1.5*S
+  beeld UGT M
+@end
+M_Ed = kap.UGT.spoor_l.M_max
+H = kap.UGT.A.Rx
+V_2 = fem_staaf(kap; "UGT"; "spoor_l"; "V"; 2 m)
+```
+
+- Een staaf loopt door over een knoop op zijn as: een hanenbalk hangt zo aan een spoor.
+- Een lijnlast gaat omlaag (`z`), langs `x`, loodrecht op de staaf (`lokaal`) of per meter
+  grondvlak (`projectie`, voor sneeuw); een puntlast staat op een knoop of op een staaf.
+- `analyse tweede-orde` rekent elke combinatie apart; `knikvormen n` geeft
+  `kap.UGT.alpha_cr`.
+- `fem_krachten(kap; "spoor_l"; "UGT")` geeft de snedekrachten van een staaf als
+  `forces_envelope` voor een `@toets`-blok, bijvoorbeeld de houttoets
+  `check_timber_beams`.
+
 ## Een rekentool met geneste invoer: `@kern`
 
 Een rekentool van Open FEM Studio waarvan de uitkomst uit getallen bestaat, zoals de
@@ -263,7 +502,13 @@ UC_max = kolom.uc_max
   - Een getal zonder eenheid gaat zoals het is.
   - Een grootheid in een veld zonder eenheid in de naam is een fout op die regel.
   - `forces_envelope` mag een matrix zijn, met per rij één station: combinatie, x (mm),
-    N, V_y, V_z (kN), M_t, M_y, M_z (kNm).
+    N, V_y, V_z (kN), M_t, M_y, M_z (kNm). Ook in een staaf van een lijst
+    (`inputs = [{…, forces_envelope: …}]`, zoals `check_timber_beams` die neemt), en
+    `fem_krachten` geeft die matrix uit een staafwerk.
+- **Een veld over meer regels.** Een veld loopt door op de volgende regels zolang er een
+  haak openstaat, met commentaar (`//`) ertussen. Zo staat een staaf van `inputs` met één
+  veld per regel in het blok; zie het voorbeeld van de houttoets in
+  [fem-model.md](fem-model.md#de-houttoets-check_timber_beams).
 - **De uitkomst.** Na het blok gelden de volgende variabelen. Een punt in een naam is in
   de rekentaal een liggend streepje, dus `kolom.uc_max` is `kolom_uc_max`.
   - `kolom.uc_max`: de hoogste UC.

@@ -13,6 +13,7 @@
  *   node scripts/check-tw-rapport.mjs
  */
 
+import "./lib/talen.mjs";
 import { normaliseerRapport, RAPPORT_VERSIE, standaardRapport } from "../packages/desktop/src/rapport/model.ts";
 import { wisselTaal } from "../packages/desktop/src/rapport/taalwissel.ts";
 import {

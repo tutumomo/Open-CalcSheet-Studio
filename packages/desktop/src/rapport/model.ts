@@ -10,11 +10,16 @@
  * Wat de app meelevert is meertalig, met Engels als bron (meertalig.ts). Een rapport
  * bewaart de tekst in zijn eigen taal (`Rapport.taal`), zoals de gebruiker hem ziet.
  */
-import { inTaal, type Meertalig } from "./meertalig.ts";
+import { BRONTAAL, bundel, decimaleKomma as kommaTaal } from "../i18n/talen.ts";
+import { inTaal, leesMeertalig, leesTaal, mt, RAPPORTTEKSTEN, type Meertalig } from "./meertalig.ts";
 import { normaliseerSituatie, type Situatie } from "./situatie.ts";
-import { normaliseerTw, type TwOpzet } from "./tw/blok.ts";
 import { metSymbolen } from "./belastingBronnen.ts";
-// ── 台灣版 ────────────────────────────────────────────────────────────────
+import { normaliseerTw, type TwOpzet } from "./tw/blok.ts";
+import { EN1990_FACTOREN, EN1990_PSI } from "./normen/en1990.ts";
+import { LANDEN, TWEEDE_GENERATIE_TEKST } from "./normen/landen.ts";
+import { leesWeggehaald, normaliseerOpzet, type Knoop, type Weggehaald } from "./opzet.ts";
+import { leesVarianten, type Tekstvariant } from "./standaardteksten.ts";
+// 台灣版專屬：採用材料與緊結件預設值（rapport/tw/materialen.ts）。
 import {
   TW_MEEGELEVERD_BEVESTIGING,
   TW_MEEGELEVERD_MATERIAAL_OPMERKING,
@@ -22,6 +27,7 @@ import {
   twStandaardMaterialen,
 } from "./tw/materialen.ts";
 
+export { leesTaal };
 
 export type Fase = "" | "SO" | "VO" | "DO" | "TO" | "UO";
 export const FASEN: readonly Fase[] = ["SO", "VO", "DO", "TO", "UO"];
@@ -70,6 +76,10 @@ export interface BureauProfiel {
   logoInKop: boolean;
   /** data-URL of "": over de volle paginabreedte onderaan elke pagina. */
   voetafbeelding: string;
+  /** De kop van elke pagina als template (rapport/kopVoet.ts): links|midden|rechts; leeg: zoals altijd. */
+  kopTekst?: string;
+  /** De voet van elke pagina als template; leeg: zoals altijd. */
+  voetTekst?: string;
   huisstijl: Huisstijl;
   constructeurs: Constructeur[];
 }
@@ -80,6 +90,43 @@ export const STANDAARD_HUISSTIJL: Huisstijl = {
   tabeltekst: "#1f2937",
   invoerkleur: "#1d4ed8",
   lettertype: '"Segoe UI", "Helvetica Neue", Arial, sans-serif',
+};
+
+/**
+ * De huisstijl van een rapport: wat bij een bureau hoort en niet bij de berekening. Dat is
+ * het bureauprofiel (naam, adres, logo, logo in de kop, voetafbeelding, kleuren en
+ * lettertype); de kop en de voet van elke pagina en het voorblad worden daaruit opgemaakt.
+ *
+ *   "bureau"   het bureauprofiel uit de instellingen of vastgelegd in het project (standaard)
+ *   "openaec"  de standaard die in de app zit: OpenAEC, zonder logo of voetafbeelding
+ *
+ * De keuze staat in het rapport (Rapport.huisstijlBron) en gaat zo mee in de IFCX.
+ */
+export type HuisstijlBron = "bureau" | "openaec";
+
+export const HUISSTIJL_BRONNEN: readonly HuisstijlBron[] = ["bureau", "openaec"];
+
+/** De huisstijl die in de app zit: wit papier, zwarte koppen, amber als accent, Space Grotesk. */
+export const OPENAEC_BUREAU: BureauProfiel = {
+  naam: "OpenAEC",
+  adres: "",
+  postcode: "",
+  plaats: "",
+  telefoon: "",
+  email: "",
+  logo: "",
+  logoInKop: false,
+  voetafbeelding: "",
+  kopTekst: "{project}||{blad}",
+  voetTekst: "OpenAEC|{pagina} / {paginas}|{datum}",
+  huisstijl: {
+    hoofdkleur: "#111111",
+    accentkleur: "#d97706",
+    tabeltekst: "#1f2937",
+    invoerkleur: "#b45309",
+    lettertype: '"Space Grotesk", Inter, system-ui, sans-serif',
+  },
+  constructeurs: [],
 };
 
 /**
@@ -245,6 +292,38 @@ export interface Belastingen {
   wanden: Opbouw[];
 }
 
+/** Wat de locatie levert: per grootheid (normen/landen.ts) de getypte waarde, en waar die vandaan komt. */
+export interface LokaalBlok {
+  waarden: Record<string, string>;
+  bron: string;
+}
+
+/** 4.5 in een Eurocode-land: de factoren als invoer, in de kolommen van de Nederlandse tabel. */
+export interface Factorregel { groep: string; naam: string; gGinf: string; gGsup: string; gQ1: string; gQi: string; }
+export interface Psiregel { naam: string; psi0: string; psi1: string; psi2: string; }
+/** 4.5 buiten de Eurocodes: de combinatie zoals die norm hem schrijft, bijvoorbeeld "1.2D + 1.6L". */
+export interface Combinatieregel { naam: string; formule: string; }
+/** 5.4 buiten Nederland: geen tabel om uit te kiezen, dus q_k en Q_k zijn invoer. */
+export interface LokaleKlasse { omschrijving: string; qk: string; Qk: string; }
+
+/**
+ * Wat er in een rapport buiten de Nederlandse tabellen wordt ingevuld (normen/keuze.ts). Per
+ * land apart: een waarde uit het ene land gaat niet stil mee naar het andere.
+ */
+export interface LokaleInvoer {
+  /** De klasse uit de norm van dit land (risk category, importance category), als tekst. */
+  veiligheid: string;
+  /** `q`: de stuwdruk waarmee 5.2 rekent, in kN/m²; ingevuld, niet afgeleid. */
+  wind: LokaalBlok & { q: string };
+  /** `s`: de sneeuwbelasting op een plat dak, in kN/m²; ingevuld, niet afgeleid. */
+  sneeuw: LokaalBlok & { s: string };
+  aardbeving: LokaalBlok;
+  factoren: Factorregel[];
+  psi: Psiregel[];
+  combinaties: Combinatieregel[];
+  klassen: LokaleKlasse[];
+}
+
 /**
  * Opmaakkeuzes die met een versie van de rapportopbouw zijn bijgekomen
  * (RAPPORT_VERSIE). Een nieuw rapport heeft ze aan; een ouder rapport krijgt
@@ -294,11 +373,6 @@ export interface Rapport {
   /** De taal van het rapport op papier: koppen, vaste woorden, teksten en rekenbladen. */
   taal: string;
   /**
-   * 台灣版：報告架構種類（"eurocode" 歐規 或 "tw" 台灣結構計算書）。
-   * 缺此欄位或版本小於 6 時視為 "eurocode"（舊報告維持原架構一字不變）；新開繁中報告預設 "tw"。
-   */
-  opzetSoort: "eurocode" | "tw";
-  /**
    * Per tekst-id de taal waarin de gebruiker die tekst typte. Staat die taal anders dan
    * `taal`, dan meldt het paneel dat de tekst nog vertaald moet worden (taalwissel.ts).
    * Een meegeleverde variant heeft hier geen regel: die wisselt mee.
@@ -324,6 +398,22 @@ export interface Rapport {
   toelichting: Record<string, string>;
   /** Per exemplaar-id: uitwerking in het hoofdstuk zelf in plaats van in bijlage A. */
   inHoofdstuk: Record<string, boolean>;
+  /**
+   * Per knoop-id uit opzet.ts: het blad (exemplaar-id) dat dit onderdeel invult. Het rapport
+   * toont daar de uitwerking van het blad, onder de kop en het nummer van het onderdeel; het
+   * blad staat dan niet meer in Berekeningen of bijlage A.
+   */
+  bladVoor: Record<string, string>;
+  /**
+   * Het rapport is opgebouwd uit de bladen van het project (rapport/uitBladen.ts): de vaste
+   * hoofdstukindeling vervalt, en elk blad met een rol in `bladRol` is een hoofdstuk of een
+   * paragraaf, in de volgorde van de projectboom.
+   */
+  uitBladen?: boolean;
+  /** Per exemplaar-id: "hoofdstuk" of "paragraaf". Zonder rol staat een blad in bijlage A. */
+  bladRol: Record<string, string>;
+  /** Welke huisstijl de kop, de voet en het voorblad opmaakt (HuisstijlBron); zonder: het bureau. */
+  huisstijlBron?: HuisstijlBron;
   /** Titels van eigen bijlagen (B, C, …); bijlage A is altijd de uitwerking. */
   bijlagen: string[];
   /** Per knoop-id uit opzet.ts: begint op een nieuwe pagina (overschrijft de standaard). */
@@ -337,13 +427,40 @@ export interface Rapport {
   /** Vastgelegde kopie van het bureauprofiel. */
   bureau: BureauProfiel;
   /**
-   * De Taiwanese kop- en voetgegevens: het blok van de ondertekenende ingenieur,
-   * de doorlopende kop- en voettekst en de nummering van tabellen en figuren
-   * (tw/blok.ts). Leeg van zichzelf, dus een rapport zonder ingevuld blok ziet
-   * er precies zo uit als voorheen; een nieuw optioneel veld, dus
-   * RAPPORT_VERSIE blijft gelijk.
+   * Per land de invoer buiten de Nederlandse tabellen. Ontbreekt in een Nederlands rapport,
+   * dus een oud rapport verandert niet.
+   */
+  lokaal?: Record<string, LokaleInvoer>;
+  /**
+   * De eigen kopie van de hoofdstukindeling (opzet.ts), zoals `bureau` een kopie van het
+   * profiel is: een gewijzigd template verandert dit rapport niet. Ontbreekt: het ingebouwde
+   * template. De velden hieronder ontbreken ook zolang ze niets zeggen.
+   */
+  opzet?: Knoop[];
+  /** Per tekst-id de varianten uit het template, waar die afwijken van de meegeleverde. */
+  varianten?: Record<string, Tekstvariant[]>;
+  /** Uit de opzet gehaald en terug te zetten; de tekst staat nog in `teksten`. */
+  weggehaald?: Weggehaald[];
+  /** Het template waar dit rapport mee begon. Het land van het project staat in de projectgegevens; hier wat het template zei. */
+  template?: TemplateHerkomst;
+  /** De huisstijl uit het template; gaat boven die van het bureau. */
+  huisstijl?: Huisstijl;
+  /**
+   * 台灣版：報告章節架構種類。"eurocode" 是上游的歐規章節，"tw" 是台灣七章架構
+   * （rapport/tw/opzet.ts）。Ontbreekt: "eurocode"（上游報告）of, bij taal zh-TW,
+   * "tw" voor een nieuw rapport.
+   */
+  opzetSoort?: "eurocode" | "tw";
+  /**
+   * 台灣版：台灣的簽證區塊、每頁頁首頁尾與表格／圖號編號（tw/blok.ts）。
+   * 缺此欄位時用標準值，所以沒有設定的報告外觀與之前完全相同。
    */
   tw?: TwOpzet;
+}
+
+export interface TemplateHerkomst {
+  naam: Meertalig;
+  land?: string;
 }
 
 /**
@@ -367,8 +484,9 @@ export interface Rapport {
  *   5  het rapport heeft een taal en de meegeleverde teksten zijn meertalig. Een
  *      ouder rapport krijgt taal = "nl", want zijn inhoud is Nederlands, en wat
  *      erin ontbreekt wordt Nederlands aangevuld.
- *   6  台灣版報告架構（opzetSoort: "eurocode" | "tw"）。缺此欄位或版本小於 6 時視為
- *      "eurocode"，確保舊報告維持歐洲規範章節架構逐字元完全相同；新開繁中報告預設 "tw"。
+ *   6  de Taiwan-versie heeft een eigen opzet (rapport/tw/opzet.ts) en een
+ *      eigen veld voor het normenstelsel ("eurocode" of "tw"). Oudere rapporten
+ *      blijven Eurocode-rapporten, dus er verandert niets aan hun inhoud.
  */
 export const RAPPORT_VERSIE = 6;
 
@@ -377,79 +495,59 @@ export const RAPPORT_VERSIE = 6;
 // taal. Wisselen van taal zoekt hierin (taalwissel.ts): een waarde die gelijk is aan een
 // regel hier, wisselt mee; eigen invoer blijft staan.
 
+/** De meegeleverde tekst op standaard.<sleutel> in rapportteksten.json. */
+const st = (sleutel: string): Meertalig => mt(`standaard.${sleutel}`);
+
+/** Een lijst uit standaard.<sleutel>: even lang als in het Engels, de bron. */
+function stLijst(sleutel: string): Meertalig[] {
+  const bron = bundel(BRONTAAL, RAPPORTTEKSTEN)?.standaard as Record<string, readonly unknown[]>;
+  return bron[sleutel].map((_, i) => st(`${sleutel}.${i}`));
+}
+
 /** Suggesties voor de rapporttitel; de eerste is de standaard. */
-export const TITELS: readonly Meertalig[] = [
-  { en: "Structural advice & calculations", nl: "Constructieadvies & berekeningen", "zh-TW": "結構計算書及說明" },
-  { en: "Structural calculation", nl: "Constructieve berekening", "zh-TW": "結構計算書" },
-  { en: "Structural advice", nl: "Constructief advies", "zh-TW": "結構設計說明" },
-  { en: "Structural calculations and drawings", nl: "Constructieve berekeningen en tekeningen", "zh-TW": "結構計算書及設計圖" },
-  { en: "Assessment of the existing structure", nl: "Beoordeling bestaande constructie", "zh-TW": "既有結構評估" },
-];
+export const TITELS: readonly Meertalig[] = stLijst("titels");
 
 /** Suggesties voor de rol in 2.2; de eerste is de standaard. */
-export const ROLLEN: readonly Meertalig[] = [
-  { en: "Lead structural engineer", nl: "Hoofdconstructeur", "zh-TW": "計畫主持結構技師" },
-  { en: "Structural engineer", nl: "Constructeur", "zh-TW": "結構設計工程師" },
-  { en: "Structural consultant", nl: "Constructief adviseur", "zh-TW": "結構顧問" },
-  { en: "Checking engineer", nl: "Controlerend constructeur", "zh-TW": "審核技師" },
-];
+export const ROLLEN: readonly Meertalig[] = stLijst("rollen");
 
 /** Suggesties voor de soort bouwwerk in 4.1; de eerste is de standaard. */
-export const SOORTEN_BOUWWERK: readonly Meertalig[] = [
-  { en: "Dwelling", nl: "Woning", "zh-TW": "住宅" },
-  { en: "Single-family house", nl: "Eengezinswoning", "zh-TW": "透天住宅" },
-  { en: "Apartment building", nl: "Appartementencomplex", "zh-TW": "集合住宅大樓" },
-  { en: "Villa", nl: "Villa", "zh-TW": "別墅" },
-  { en: "Office", nl: "Kantoor", "zh-TW": "辦公大樓" },
-  { en: "Industrial hall", nl: "Bedrijfshal", "zh-TW": "廠房 / 工業廠房" },
-  { en: "Outbuilding", nl: "Bijgebouw", "zh-TW": "附屬建物" },
-  { en: "Shed", nl: "Schuur", "zh-TW": "倉儲設施" },
-];
+export const SOORTEN_BOUWWERK: readonly Meertalig[] = stLijst("soortenBouwwerk");
 
-const NORMEN: Meertalig = { en: "NEN-EN 1990 to 1997", nl: "NEN-EN 1990 t/m 1997", "zh-TW": "台灣建築結構設計規範 (rc112/steel99/seis113/wind103)" };
-const EERSTE_UITGAVE: Meertalig = { en: "First issue", nl: "Eerste uitgave", "zh-TW": "初版發行" };
-const NIET_VAN_TOEPASSING: Meertalig = { en: "n/a", nl: "n.v.t.", "zh-TW": "不適用" };
+const NORMEN = st("normen");
+const EERSTE_UITGAVE = st("eersteUitgave");
+const NIET_VAN_TOEPASSING = st("nietVanToepassing");
 
+const MATERIAAL_TYPE = stLijst("materiaalType");
+const MATERIAAL_OPMERKING = stLijst("materiaalOpmerking");
 /** 4.3: de standaardregels; de sterkteklassen zijn codes en blijven in elke taal gelijk. */
 const MATERIALEN: readonly { type: Meertalig; soort: string; opmerking: Meertalig | string }[] = [
-  {
-    type: { en: "In-situ concrete", nl: "TPG Beton", "zh-TW": "場鑄混凝土" },
-    soort: "C20/25",
-    opmerking: {
-      en: "(for exposure classes see concrete calculations and drawing)",
-      nl: "(voor milieuklassen zie berekening betononderdelen en tekening)",
-      "zh-TW": "（暴露環境條件見混凝土計算及設計圖）",
-    },
-  },
-  { type: { en: "Timber", nl: "Hout", "zh-TW": "木材" }, soort: "C24", opmerking: "" },
-  { type: { en: "Wood-based panels", nl: "Plaatmateriaal", "zh-TW": "板材" }, soort: "CE2+", opmerking: "" },
-  { type: { en: "Reinforcing steel", nl: "Wapeningsstaal", "zh-TW": "鋼筋" }, soort: "B500", opmerking: "" },
-  { type: { en: "Steel", nl: "Staal", "zh-TW": "結構用鋼材" }, soort: "S235", opmerking: "JR" },
-  { type: { en: "Grout under steel", nl: "Ondervoeging staal", "zh-TW": "鋼骨座漿無收縮水泥砂漿" }, soort: "K50", opmerking: "" },
+  { type: MATERIAAL_TYPE[0], soort: "C20/25", opmerking: MATERIAAL_OPMERKING[0] },
+  { type: MATERIAAL_TYPE[1], soort: "C24", opmerking: "" },
+  { type: MATERIAAL_TYPE[2], soort: "CE2+", opmerking: "" },
+  { type: MATERIAAL_TYPE[3], soort: "B500", opmerking: "" },
+  { type: MATERIAAL_TYPE[4], soort: "S235", opmerking: "JR" },
+  { type: MATERIAAL_TYPE[5], soort: "K50", opmerking: "" },
 ];
-const MATERIALEN_NOOT: Meertalig = { en: "(unless stated otherwise)", nl: "(tenzij anders aangegeven)", "zh-TW": "（除另有註明外）" };
+const MATERIALEN_NOOT = st("materialenNoot");
+const BEVESTIGING_TYPE = stLijst("bevestiging");
 const BEVESTIGING: readonly { type: Meertalig; kwaliteit: string }[] = [
-  { type: { en: "Bolts", nl: "Bouten", "zh-TW": "螺栓" }, kwaliteit: "8.8" },
-  { type: { en: "Coach screws", nl: "Houtdraaibout", "zh-TW": "木螺釘" }, kwaliteit: "4.6" },
-  { type: { en: "Chemical anchors", nl: "Chemische Ankers", "zh-TW": "化學錨栓" }, kwaliteit: "5.8" },
+  { type: BEVESTIGING_TYPE[0], kwaliteit: "8.8" },
+  { type: BEVESTIGING_TYPE[1], kwaliteit: "4.6" },
+  { type: BEVESTIGING_TYPE[2], kwaliteit: "5.8" },
 ];
-const CONSERVERING: readonly { onderdeel: Meertalig; systeem: Meertalig }[] = [
-  { onderdeel: { en: "External structures", nl: "Buitenconstructies", "zh-TW": "室外部位構件" }, systeem: { en: "Duplex or hot-dip galvanised", nl: "Duplex of thermisch verzinkt", "zh-TW": "雙重防蝕或熱浸鍍鋅" } },
-  { onderdeel: { en: "In cavity walls", nl: "Constructies in spouw", "zh-TW": "雙層壁內構件" }, systeem: { en: "Hot-dip galvanised", nl: "Thermisch verzinkt", "zh-TW": "熱浸鍍鋅" } },
-  { onderdeel: { en: "Internal steelwork", nl: "Staal binnen", "zh-TW": "室內部構件" }, systeem: { en: "Paint system", nl: "Verf systeem", "zh-TW": "防銹底漆及面漆系統" } },
-];
-const CONSERVERING_SLOT: Meertalig = {
-  en: "Corrosion protection applies to newly installed structural elements.",
-  nl: "Conservering wordt toegepast op nieuw te plaatsen constructieonderdelen.",
-  "zh-TW": "防蝕處理適用於新建或新安裝之結構構件。",
-};
+const CONSERVERING_ONDERDEEL = stLijst("conserveringOnderdeel");
+const CONSERVERING_SYSTEEM = stLijst("conserveringSysteem");
+const CONSERVERING: readonly { onderdeel: Meertalig; systeem: Meertalig }[] =
+  CONSERVERING_ONDERDEEL.map((onderdeel, i) => ({ onderdeel, systeem: CONSERVERING_SYSTEEM[i] }));
+const CONSERVERING_SLOT = st("conserveringSlot");
+const VERVORMING_ONDERDEEL = stLijst("vervormingOnderdeel");
 /** 4.8: de eisen zijn getallen en symbolen; die krijgen de notatie van de taal (standaardVervormingen). */
 const VERVORMINGEN: readonly { onderdeel: Meertalig; ueind: string; ubij: string; uhor: string }[] = [
-  { onderdeel: { en: "Vertical deflection of roofs", nl: "Verticale doorbuiging van daken", "zh-TW": "屋頂垂直撓度限制" }, ueind: "0,004l_rep", ubij: "0,004l_rep", uhor: "" },
-  { onderdeel: { en: "Vertical deflection of floors", nl: "Verticale doorbuiging van vloeren", "zh-TW": "樓地板垂直撓度限制" }, ueind: "0,004l_rep", ubij: "0,003l_rep", uhor: "" },
-  { onderdeel: { en: "Floors with masonry walls", nl: "Vloer met steenachtige wanden", "zh-TW": "支承磚石隔間牆之樓地板" }, ueind: "", ubij: "0,002l_rep", uhor: "" },
-  { onderdeel: { en: "Horizontal displacement, building", nl: "Horizontale verplaatsing bouwwerk", "zh-TW": "建築物側向位移限制" }, ueind: "", ubij: "", uhor: "H/300" },
-  { onderdeel: { en: "Horizontal displacement, partition", nl: "Horizontale verplaatsing afscheiding", "zh-TW": "隔間牆側向位移限制" }, ueind: "", ubij: "", uhor: "< 20 mm" },
+  { onderdeel: VERVORMING_ONDERDEEL[0], ueind: "0,004l_rep", ubij: "0,004l_rep", uhor: "" },
+  { onderdeel: VERVORMING_ONDERDEEL[1], ueind: "0,004l_rep", ubij: "0,003l_rep", uhor: "" },
+  { onderdeel: VERVORMING_ONDERDEEL[2], ueind: "", ubij: "0,002l_rep", uhor: "" },
+  { onderdeel: VERVORMING_ONDERDEEL[3], ueind: "", ubij: "", uhor: "H/300" },
+  { onderdeel: VERVORMING_ONDERDEEL[4], ueind: "", ubij: "", uhor: "< 20 mm" },
 ];
 
 const meertalig = (x: Meertalig | string): x is Meertalig => typeof x !== "string";
@@ -457,7 +555,7 @@ const meertalig = (x: Meertalig | string): x is Meertalig => typeof x !== "strin
 /** Per veld wat de app er kan neerzetten; wisselTaal zoekt hierin (taalwissel.ts). */
 export const MEEGELEVERD = {
   titel: TITELS,
-  normen: [NORMEN],
+  normen: [NORMEN, ...LANDEN.filter((l) => l.normenTekst.en !== NORMEN.en).map((l) => l.normenTekst), TWEEDE_GENERATIE_TEKST],
   rol: ROLLEN,
   architect: [NIET_VAN_TOEPASSING],
   datumOnderlegger: [NIET_VAN_TOEPASSING],
@@ -471,19 +569,16 @@ export const MEEGELEVERD = {
   conserveringSysteem: CONSERVERING.map((c) => c.systeem),
   conserveringSlot: [CONSERVERING_SLOT],
   vervormingOnderdeel: VERVORMINGEN.map((v) => v.onderdeel),
+  factorNaam: EN1990_FACTOREN.map((f) => f.naam),
+  psiNaam: EN1990_PSI.map((p) => p.naam),
 } as const satisfies Record<string, readonly Meertalig[]>;
 
-/** Een taalcode uit een bestand: "en", "nl", "pt-BR". Iets anders geeft undefined. */
-export function leesTaal(x: unknown): string | undefined {
-  return typeof x === "string" && /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(x) ? x : undefined;
-}
-
 /**
- * Talen die een getal met een decimale komma schrijven. Ook de bron van het
- * vaste getal in een meegeleverde waarde: die staat hier met een komma.
+ * Schrijft deze taal een getal met een decimale komma? Dat staat in de lijst van talen
+ * (i18n/talen.ts). Het vaste getal in een meegeleverde waarde staat hier met een komma.
  */
 export function decimaleKomma(taal: string): boolean {
-  return /^(nl|de|fr)\b/.test(taal);
+  return kommaTaal(taal);
 }
 
 /**
@@ -503,21 +598,37 @@ function standaardRol(taal: string): Rol {
   return { rol: inTaal(ROLLEN[0], taal), architect: inTaal(NIET_VAN_TOEPASSING, taal), datumOnderlegger: inTaal(NIET_VAN_TOEPASSING, taal) };
 }
 
+/** 4.3: de standaardregels, met de klassen uit de EN. */
+export function standaardMaterialen(taal: string): Materiaalregel[] {
+  return MATERIALEN.map((m) => ({
+    type: inTaal(m.type, taal),
+    soort: m.soort,
+    opmerking: typeof m.opmerking === "string" ? m.opmerking : inTaal(m.opmerking, taal),
+  }));
+}
+
+export function standaardBevestiging(taal: string): Bevestigingsregel[] {
+  return BEVESTIGING.map((b) => ({ type: inTaal(b.type, taal), kwaliteit: b.kwaliteit }));
+}
+
+/** 4.8: de eisen die de Nederlandse bijlage geeft, in de notatie van de taal. */
+export function standaardVervormingen(taal: string): Vervormingsregel[] {
+  // `_rep` blijft tekst: de afdruk zet het als subscript.
+  return VERVORMINGEN.map((v) => ({
+    onderdeel: inTaal(v.onderdeel, taal),
+    ueind: inNotatie(v.ueind, taal),
+    ubij: inNotatie(v.ubij, taal),
+    uhor: inNotatie(v.uhor, taal),
+  }));
+}
+
 function standaardUitgangspunten(taal: string, opzetSoort: "eurocode" | "tw" = "eurocode"): Uitgangspunten {
   return {
     soortBouwwerk: inTaal(SOORTEN_BOUWWERK[0], taal),
     brand: { hoofddraagconstructie: "-", brandscheiding: "-", vluchtroute: "-", verwijzing: "" },
-    materialen: opzetSoort === "tw"
-      ? twStandaardMaterialen(taal)
-      : MATERIALEN.map((m) => ({
-          type: inTaal(m.type, taal),
-          soort: m.soort,
-          opmerking: typeof m.opmerking === "string" ? m.opmerking : inTaal(m.opmerking, taal),
-        })),
+    materialen: opzetSoort === "tw" ? twStandaardMaterialen(taal) : standaardMaterialen(taal),
     materialenNoot: inTaal(MATERIALEN_NOOT, taal),
-    bevestiging: opzetSoort === "tw"
-      ? twStandaardBevestiging(taal)
-      : BEVESTIGING.map((b) => ({ type: inTaal(b.type, taal), kwaliteit: b.kwaliteit })),
+    bevestiging: opzetSoort === "tw" ? twStandaardBevestiging(taal) : standaardBevestiging(taal),
     conservering: CONSERVERING.map((c) => ({ onderdeel: inTaal(c.onderdeel, taal), systeem: inTaal(c.systeem, taal) })),
     conserveringSlot: inTaal(CONSERVERING_SLOT, taal),
     bestaand: {
@@ -525,14 +636,13 @@ function standaardUitgangspunten(taal: string, opzetSoort: "eurocode" | "tw" = "
       // Een code: de afdruk zet hem in de taal van het rapport.
       berekeningBeschikbaar: "Ja", materiaalgegevensBeschikbaar: "Ja",
     },
-    // `_rep` blijft tekst: de afdruk zet het als subscript.
-    vervormingen: VERVORMINGEN.map((v) => ({
-      onderdeel: inTaal(v.onderdeel, taal),
-      ueind: inNotatie(v.ueind, taal),
-      ubij: inNotatie(v.ubij, taal),
-      uhor: inNotatie(v.uhor, taal),
-    })),
+    vervormingen: standaardVervormingen(taal),
   };
+}
+
+/** 5.2: de coëfficiënten waarmee een nieuw rapport begint. */
+export function standaardWindcoefficienten(taal: string): Windcoefficient[] {
+  return ["0,04", "0,40", "0,80", "1,10"].map((c) => ({ omschrijving: "", c: inNotatie(c, taal) }));
 }
 
 function standaardBelastingen(taal: string): Belastingen {
@@ -541,12 +651,7 @@ function standaardBelastingen(taal: string): Belastingen {
     wind: {
       gebouwhoogte: "",
       cscd: "1",
-      coefficienten: [
-        { omschrijving: "", c: n("0,04") },
-        { omschrijving: "", c: n("0,40") },
-        { omschrijving: "", c: n("0,80") },
-        { omschrijving: "", c: n("1,10") },
-      ],
+      coefficienten: standaardWindcoefficienten(taal),
     },
     klassen: [
       { categorie: "A-vloer", lichteScheidingswanden: n("0,80"), dakhelling: "", qlast: "", symbool: "q_k1" },
@@ -567,7 +672,6 @@ export function standaardRapport(
   return {
     versie: RAPPORT_VERSIE,
     taal,
-    opzetSoort,
     tekstTaal: {},
     titel: inTaal(TITELS[0], taal),
     kenmerk: "",
@@ -584,10 +688,13 @@ export function standaardRapport(
     beelden: {},
     toelichting: {},
     inHoofdstuk: {},
+    bladVoor: {},
+    bladRol: {},
     bijlagen: [],
     nieuwePagina: {},
     opmaak: { constructieprincipe: true, subkoppen: true, bladenInInhoud: true },
     bureau: leegBureau(),
+    opzetSoort,
     tw: normaliseerTw(undefined),
   };
 }
@@ -702,6 +809,35 @@ function normaliseerOpbouw(o: Los): Opbouw | null {
   return null;
 }
 
+function normaliseerBlok(x: unknown): LokaalBlok {
+  const o = object(x) ?? {};
+  return { waarden: tekstRecord(o.waarden), bron: tekst(o.bron, "") };
+}
+
+/** De lokale invoer uit een bestand: alleen landen uit de lijst, en elk veld gecontroleerd. */
+function normaliseerLokaal(x: unknown): Record<string, LokaleInvoer> | undefined {
+  const o = object(x);
+  if (!o) return undefined;
+  const uit: Record<string, LokaleInvoer> = {};
+  for (const [code, v] of Object.entries(o)) {
+    const l = object(v);
+    if (!l || !LANDEN.some((land) => land.code === code)) continue;
+    uit[code] = {
+      veiligheid: tekst(l.veiligheid, ""),
+      wind: { ...normaliseerBlok(l.wind), q: tekst(object(l.wind)?.q, "") },
+      sneeuw: { ...normaliseerBlok(l.sneeuw), s: tekst(object(l.sneeuw)?.s, "") },
+      aardbeving: normaliseerBlok(l.aardbeving),
+      factoren: lijst(l.factoren, [], (r): Factorregel => ({
+        groep: tekst(r.groep, ""), naam: tekst(r.naam, ""), gGinf: tekst(r.gGinf, ""), gGsup: tekst(r.gGsup, ""), gQ1: tekst(r.gQ1, ""), gQi: tekst(r.gQi, ""),
+      })),
+      psi: lijst(l.psi, [], (r): Psiregel => ({ naam: tekst(r.naam, ""), psi0: tekst(r.psi0, ""), psi1: tekst(r.psi1, ""), psi2: tekst(r.psi2, "") })),
+      combinaties: lijst(l.combinaties, [], (r): Combinatieregel => ({ naam: tekst(r.naam, ""), formule: tekst(r.formule, "") })),
+      klassen: lijst(l.klassen, [], (r): LokaleKlasse => ({ omschrijving: tekst(r.omschrijving, ""), qk: tekst(r.qk, ""), Qk: tekst(r.Qk, "") })),
+    };
+  }
+  return Object.keys(uit).length > 0 ? uit : undefined;
+}
+
 /**
  * Een bureauprofiel uit een bestand of de instellingen. Huisstijlvelden die
  * leeg zijn krijgen de standaard: een lege kleur of een leeg lettertype is
@@ -723,6 +859,8 @@ export function normaliseerBureau(x: unknown): BureauProfiel {
     logo: tekst(o.logo, ""),
     logoInKop: o.logoInKop !== false,
     voetafbeelding: tekst(o.voetafbeelding, ""),
+    ...(tekst(o.kopTekst, "").trim() ? { kopTekst: tekst(o.kopTekst, "") } : {}),
+    ...(tekst(o.voetTekst, "").trim() ? { voetTekst: tekst(o.voetTekst, "") } : {}),
     huisstijl: {
       hoofdkleur: stijl(h.hoofdkleur, s.huisstijl.hoofdkleur),
       accentkleur: stijl(h.accentkleur, s.huisstijl.accentkleur),
@@ -734,6 +872,66 @@ export function normaliseerBureau(x: unknown): BureauProfiel {
       naam: tekst(c.naam, ""), telefoon: tekst(c.telefoon, ""), email: tekst(c.email, ""),
     })),
   };
+}
+
+/** Een kleur die veilig in een stijlregel kan: geen url() en geen tweede declaratie. */
+const VEILIGE_KLEUR = /^(?:#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,30}|(?:rgb|hsl)a?\([\d\s.,%/]+\))$/;
+
+/**
+ * Een huisstijl uit een bestand dat van iemand anders kan komen. Wat niet veilig in een
+ * stijlregel kan, wordt de standaard. Geen object: undefined.
+ */
+export function leesHuisstijl(x: unknown): Huisstijl | undefined {
+  const o = object(x);
+  if (!o) return undefined;
+  const s = STANDAARD_HUISSTIJL;
+  const kleur = (v: unknown, standaard: string) => (typeof v === "string" && VEILIGE_KLEUR.test(v) ? v : standaard);
+  const letter = typeof o.lettertype === "string"
+    ? (LETTERTYPEN.some((l) => l.css === o.lettertype) ? o.lettertype : veiligLettertype(o.lettertype))
+    : "";
+  return {
+    hoofdkleur: kleur(o.hoofdkleur, s.hoofdkleur),
+    accentkleur: kleur(o.accentkleur, s.accentkleur),
+    tabeltekst: kleur(o.tabeltekst, s.tabeltekst),
+    invoerkleur: kleur(o.invoerkleur, s.invoerkleur),
+    lettertype: letter || s.lettertype,
+  };
+}
+
+/** Een herkomst uit een bestand; zonder leesbare naam geen herkomst. */
+export function leesHerkomst(x: unknown): TemplateHerkomst | undefined {
+  const o = object(x);
+  const naam = o && leesMeertalig(o.naam);
+  if (!o || !naam) return undefined;
+  const land = leesLand(o.land);
+  return land ? { naam, land } : { naam };
+}
+
+/** Een landcode uit een bestand of template; iets anders dan een code uit de lijst (normen/landen.ts) geeft undefined. */
+export function leesLand(x: unknown): string | undefined {
+  return LANDEN.find((l) => l.code === x)?.code;
+}
+
+/**
+ * De velden van een eigen template in een rapport. Alleen wat er is en klopt komt terug: een
+ * rapport zonder template krijgt er geen enkel veld bij, en een opzet die alleen uit onzin
+ * bestaat geeft het ingebouwde template. Een lege lijst is wel een keuze.
+ */
+function templateVelden(o: Los): Partial<Rapport> {
+  const uit: Partial<Rapport> = {};
+  if (Array.isArray(o.opzet)) {
+    const { opzet } = normaliseerOpzet(o.opzet);
+    if (opzet.length > 0 || o.opzet.length === 0) uit.opzet = opzet;
+  }
+  const varianten = leesVarianten(o.varianten);
+  if (Object.keys(varianten).length > 0) uit.varianten = varianten;
+  const weggehaald = leesWeggehaald(o.weggehaald);
+  if (weggehaald.length > 0) uit.weggehaald = weggehaald;
+  const template = leesHerkomst(o.template);
+  if (template) uit.template = template;
+  const huisstijl = leesHuisstijl(o.huisstijl);
+  if (huisstijl) uit.huisstijl = huisstijl;
+  return uit;
 }
 
 /**
@@ -755,12 +953,13 @@ export function normaliseerRapport(
   // Zonder geldig versienummer: een rapport van vóór versie 2.
   const versie = o && typeof o.versie === "number" && Number.isInteger(o.versie) && o.versie >= 1 ? o.versie : 1;
   const taal = !o ? nieuweTaal : leesTaal(o.taal) ?? (versie < 5 ? "nl" : nieuweTaal);
-  // 台灣版：先決定 opzetSoort，再產生對應預設材料與緊結件（版本 < 6 或無指定時維持 "eurocode"）。
-  const opzetSoort: "eurocode" | "tw" = !o
-    ? (nieuweTaal === "zh-TW" ? "tw" : "eurocode")
-    : o.opzetSoort === "tw" || o.opzetSoort === "eurocode"
+  // 台灣版：先決定 opzetSoort（上游 kent het veld niet），dan de standaard van die architectuur.
+  const opzetSoort: "eurocode" | "tw" =
+    o && (o.opzetSoort === "tw" || o.opzetSoort === "eurocode")
       ? o.opzetSoort
-      : (versie < 6 ? "eurocode" : (taal === "zh-TW" ? "tw" : "eurocode"));
+      : taal === "zh-TW"
+        ? "tw"
+        : "eurocode";
   const s = standaardRapport(vandaag, typeof teksten === "function" ? teksten(taal) : teksten, taal, opzetSoort);
   if (!o) return s;
 
@@ -781,13 +980,13 @@ export function normaliseerRapport(
   // rapport zonder eigen keuze houdt de kop Wijziging en tekst zonder subkoppen.
   const opmaak = object(o.opmaak) ?? {};
   const keuze = (x: unknown, standaard: boolean) => (typeof x === "boolean" ? x : versie < 3 ? false : standaard);
+  const lokaal = normaliseerLokaal(o.lokaal);
   const situatie = normaliseerSituatie(o.situatie);
 
   return {
     // Een nieuwer rapport houdt zijn hogere versie: zijn eigen bijwerkingen zijn al gedaan.
     versie: Math.max(versie, RAPPORT_VERSIE),
     taal,
-    opzetSoort,
     tekstTaal: Object.fromEntries(Object.entries(tekstRecord(o.tekstTaal)).filter(([, t]) => leesTaal(t) !== undefined)),
     titel: tekst(o.titel, s.titel),
     kenmerk: tekst(o.kenmerk, s.kenmerk),
@@ -865,6 +1064,10 @@ export function normaliseerRapport(
     beelden: beeldenRecord(o.beelden),
     toelichting: tekstRecord(o.toelichting),
     inHoofdstuk: waarheidRecord(o.inHoofdstuk),
+    bladVoor: tekstRecord(o.bladVoor),
+    ...(o.uitBladen === true ? { uitBladen: true } : {}),
+    bladRol: tekstRecord(o.bladRol),
+    ...(o.huisstijlBron === "openaec" ? { huisstijlBron: "openaec" as const } : {}),
     bijlagen: Array.isArray(o.bijlagen) ? o.bijlagen.filter((t): t is string => typeof t === "string") : s.bijlagen,
     nieuwePagina,
     opmaak: {
@@ -875,6 +1078,10 @@ export function normaliseerRapport(
     },
     ...(situatie ? { situatie } : {}),
     bureau: normaliseerBureau(o.bureau),
+    // Alleen als het er is: zonder blijft een oud rapport tot op het veld hetzelfde.
+    ...(lokaal ? { lokaal } : {}),
+    opzetSoort,
     tw: normaliseerTw(o.tw),
+    ...templateVelden(o),
   };
 }

@@ -10,45 +10,18 @@
  * Wat vite regelt en esbuild niet kent, staat hier met de hand: `?raw` en `?url`,
  * import.meta.glob, import.meta.env en __LIBRARY_DEV__.
  */
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { JSDOM } from "jsdom";
+import { talenPlugin } from "./talen.mjs";
+import { viteAchtervoegsels } from "./vite-achtervoegsels.mjs";
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const WORTEL = join(hier, "../..");
 const SRC = join(WORTEL, "packages/desktop/src");
-
-/** Wat vite met een achtervoegsel regelt: `?raw` is de tekst van het bestand, `?url` hier een lege tekst. */
-const viteAchtervoegsels = {
-  name: "vite-achtervoegsels",
-  setup(b) {
-    b.onResolve({ filter: /\?(raw|url)$/ }, (a) => {
-      const [pad, soort] = a.path.split("?");
-      return { path: resolve(a.resolveDir, pad), namespace: `vite-${soort}` };
-    });
-    b.onLoad({ filter: /.*/, namespace: "vite-raw" }, (a) => ({
-      contents: `export default ${JSON.stringify(leesOfLeeg(a.path))};`,
-      loader: "js",
-    }));
-    b.onLoad({ filter: /.*/, namespace: "vite-url" }, () => ({ contents: 'export default "";', loader: "js" }));
-    // import.meta.glob bestaat alleen in vite; de beelden van de modules staan niet op papier.
-    b.onLoad({ filter: /ModuleAfbeelding\.tsx$/ }, (a) => ({
-      contents: readFileSync(a.path, "utf8").replace(/import\.meta\.glob\([\s\S]*?\)\s*(as [^;]+)?;/, "({});"),
-      loader: "tsx",
-    }));
-  },
-};
-
-function leesOfLeeg(pad) {
-  try {
-    return readFileSync(pad, "utf8");
-  } catch {
-    return "";
-  }
-}
 
 const INGANG = `
   import { createElement } from "react";
@@ -56,13 +29,32 @@ const INGANG = `
   import { createRoot } from "react-dom/client";
   import i18next from "./i18n/config";
   import RapportAfdruk from "./components/rapport/afdruk/RapportAfdruk";
+  import RapportPanel from "./components/rapport/RapportPanel";
   import { useProjectStore } from "./store/projectStore";
   import { useBureauStore } from "./store/bureauProfiel";
+  import { useTemplateStore } from "./store/rapportTemplates";
   import { useModuleKiezer } from "./store/moduleKiezer";
   import { useEditorViewStore } from "./store/editorViewStore";
   import Editor from "./components/calc/Editor";
+  import { UitdraaiInhoud, useUitdraai } from "./components/calc/PrintDocument";
 
-  export { i18next, useProjectStore, useBureauStore, useModuleKiezer };
+  export { i18next, useProjectStore, useBureauStore, useTemplateStore, useModuleKiezer, flushSync };
+  export { bladHashNu, bladUitkomsten } from "./components/calc/controleHash";
+  export { openBron, bronnenInvullen, bronSoort } from "./components/calc/bronnen";
+
+  /** De losse uitdraai van de bladen (voorblad en bladen), zoals het afdrukvoorbeeld hem toont. */
+  function Uitdraai() {
+    return createElement(UitdraaiInhoud, { uitdraai: useUitdraai() });
+  }
+
+  export function tekenUitdraai() {
+    const plek = document.createElement("div");
+    const wortel = createRoot(plek);
+    flushSync(() => wortel.render(createElement(Uitdraai)));
+    const html = plek.innerHTML;
+    wortel.unmount();
+    return html;
+  }
 
   /** De echte tab Code: wat erin staat, en typen of weghalen aan het eind van een regel. */
   export function tekenEditor() {
@@ -93,11 +85,20 @@ const INGANG = `
     wortel.unmount();
     return html;
   }
+
+  /** Het rapportpaneel in het document, om in te klikken. Geeft de plek en wat hem weer weghaalt. */
+  export function tekenPaneel() {
+    const plek = document.createElement("div");
+    document.body.appendChild(plek);
+    const wortel = createRoot(plek);
+    flushSync(() => wortel.render(createElement(RapportPanel)));
+    return { plek, weg: () => { wortel.unmount(); plek.remove(); } };
+  }
 `;
 
 /**
  * De bundel, geladen in jsdom. Geeft `teken()` (de html van het rapport dat in de store
- * staat), de store en i18next.
+ * staat), `tekenUitdraai()` (de losse uitdraai van de bladen), de store en i18next.
  */
 export async function laadRapportAfdruk() {
   const map = mkdtempSync(join(tmpdir(), "rapport-html-"));
@@ -113,7 +114,7 @@ export async function laadRapportAfdruk() {
       conditions: ["browser", "import", "default"],
       jsx: "automatic",
       logLevel: "error",
-      plugins: [viteAchtervoegsels],
+      plugins: [viteAchtervoegsels, talenPlugin],
       loader: {
         ".css": "empty", ".png": "dataurl", ".svg": "text", ".webp": "dataurl", ".woff": "empty", ".woff2": "empty", ".ttf": "empty",
         ".wasm": "empty", ".geojson": "text",

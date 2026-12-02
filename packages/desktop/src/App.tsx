@@ -6,7 +6,7 @@ import Ribbon from "./components/ribbon/Ribbon";
 import DocumentBar from "./components/DocumentBar";
 import StatusBar from "./components/StatusBar";
 import Backstage from "./components/backstage/Backstage";
-import SettingsDialog, { applyTheme, applyTextSize } from "./components/settings/SettingsDialog";
+import SettingsDialog, { leesLetters, pasLettersToe, applyTheme, applyTextSize } from "./components/settings/SettingsDialog";
 import Modal from "./components/Modal";
 import HelpPanel from "./components/calc/HelpPanel";
 import Welkom, { welkomBijStart } from "./components/Welkom";
@@ -18,21 +18,29 @@ import { designerVoor } from "./components/calc/designerKeuze";
 import { invoerSchermVoor } from "./components/calc/invoer/invoerScherm";
 import ProjectGegevensPanel from "./components/calc/ProjectGegevensPanel";
 import RapportPanel from "./components/rapport/RapportPanel";
+import RapportPlek from "./components/calc/RapportPlek";
 import { klaargezetteKoppen, vellenNaarPdf, wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
+import { maakRapportDocument } from "./tauri/rapportDocument";
 import { schrijfRapportPdf } from "./tauri/rapportPdf";
 import AfdrukVoorbeeld from "./components/calc/AfdrukVoorbeeld";
 import ModuleKiezer from "./components/calc/ModuleKiezer";
 import BladBijwerken from "./components/calc/BladBijwerken";
 import TekenEditor from "./components/tekenen/TekenEditor";
 import { BladVersieKop, BladVersieMelding } from "./components/calc/BladVersieKop";
+import { BladNormMelding } from "./components/calc/BladNorm";
 import IfcViewerPanel from "./components/calc/IfcViewerPanel";
 import { PdfBladInfo, PdfBladWeergave } from "./components/calc/PdfBladWeergave";
 import { SpreadsheetBladInfo, SpreadsheetBladWeergave, SpreadsheetHouder } from "./components/calc/SpreadsheetBladWeergave";
 import { MarkdownBladInfo, MarkdownBron, MarkdownWeergave } from "./components/calc/MarkdownBladWeergave";
+import GekoppeldeBestanden from "./components/calc/GekoppeldeBestanden";
 import FeedbackDialog from "./components/FeedbackDialog";
 import AiPaneel from "./components/ai/AiPaneel";
+import { IN_WERKPLEK } from "./werkplek/werkplek";
 import { CanvasBladWeergave } from "./components/calc/CanvasBladWeergave";
 import VariantenPaneel from "./components/calc/varianten/VariantenPaneel";
+import ControlePaneel, { ControleLabel } from "./components/calc/ControlePaneel";
+import BronVenster from "./components/calc/BronVenster";
+import VergelijkVenster from "./components/calc/VergelijkVenster";
 import { isPdfBlad } from "./store/pdfBijlage";
 import { isSpreadsheetBlad } from "./store/spreadsheetBlad";
 import { isMarkdownBlad } from "./store/markdownBlad";
@@ -54,7 +62,7 @@ import { useMcpBrug } from "./mcp/useMcpBrug";
 import { useAiStore } from "./store/aiStore";
 import { useBestandActies } from "./hooks/useBestandActies";
 import { GeenProjectFout, leesProjectBestand } from "./store/projectBestand";
-import { startbestand } from "./tauri/fileOps";
+import { isDocsPad, openUitDocs, startbestand } from "./tauri/fileOps";
 import type { AngleMode } from "@ifc-calc/core";
 import { zetHoekmodus, useBladResultaat } from "./rekenen/doorrekening";
 import { werkToetsingenBij } from "./rekenen/femToetsing";
@@ -118,14 +126,19 @@ export default function App() {
   const [splitMode, setSplitMode] = useState<"cv" | "cu" | "vu">("vu");
   // Een canvas-blad opent op het canvas; zijn rekentekst is de tab ernaast.
   const [canvasCode, setCanvasCode] = useState(false);
+  // Een gewoon rekenblad (ook een module) kan ook op het canvas: de tab Canvas.
+  const [canvasGekozen, setCanvasGekozen] = useState(false);
   // De tab Varianten van een rekenblad (docs/varianten.md); een ander blad opent weer in zijn gewone weergave.
   const [variantenOpen, setVariantenOpen] = useState(false);
+  // De tab Controle van een blad (toetsregistratie, store/controle.ts); net als Varianten.
+  const [controleOpen, setControleOpen] = useState(false);
 
   useEffect(() => {
     getSetting<string>("theme", "light").then((saved) => {
       setTheme(saved);
       applyTheme(saved);
     });
+    void leesLetters().then(pasLettersToe);
     getSetting<string>("textSize", "standard").then(applyTextSize);
     getSetting<UnitsSettings>("units", UNITS_DEFAULTS).then((u) => {
       zetHoekmodus(u.angleMode as AngleMode);
@@ -139,16 +152,24 @@ export default function App() {
     // In de hoofdmodus (`--headless`) en bij een eenmalige CLI-opdracht
     // (`eval`／`render`) komt er geen venster: `startCli` voert de opdracht uit
     // en laat het proces met de juiste exitcode stoppen (docs/tw/OCSS接入實作計畫.md, P0-1).
-    // 台灣版沿用 `startCli` 判斷是否開視窗（涵蓋上游的 `toon_werkvenster`）；
-    // 有視窗時才依上游規則，只在第一次開啟 App 時顯示歡迎面板。
+    // 台灣版沿用 `startCli` 判斷是否開視窗；上游 regelt hetzelfde in Rust met
+    // `toon_werkvenster` (dat het venster toont en bij `--headless` niks doet).
+    // De twee worden samen gebruikt: eerst de CLI-opdracht, dan het venster.
     const zichtbaar: Promise<boolean> = "__TAURI_INTERNALS__" in window
       ? import("./mcp/cli")
         .then(({ startCli }) => startCli())
         .then(async (zonderVenster) => {
           if (zonderVenster) return false;
-          const { getCurrentWindow } = await import("@tauri-apps/api/window");
-          await getCurrentWindow().show();
-          return true;
+          // Het venster tonen (Rust doet dat, zodat het niet dubbel gebeurt).
+          try {
+            const { invoke } = await import("@tauri-apps/api/core");
+            return await invoke<boolean>("toon_werkvenster");
+          } catch {
+            // Oudere build zonder de opdracht: het venster zelf tonen.
+            const { getCurrentWindow } = await import("@tauri-apps/api/window");
+            await getCurrentWindow().show();
+            return true;
+          }
         })
       : Promise.resolve(true); // Browser fallback (npm run dev without Tauri)
     zichtbaar.then(async (tonen) => {
@@ -213,6 +234,16 @@ export default function App() {
       .then(() => wachtOpVellen())
       .then(async (vellen) => {
         if (afgebroken) return;
+        // Een bewerkbaar document (DOCX, ODT) leest de afdruk zelf uit; geen kopie van de vellen.
+        const { documentFormaat } = usePrintStore.getState();
+        if (documentFormaat) {
+          try {
+            await maakRapportDocument(documentFormaat);
+          } finally {
+            printKlaar();
+          }
+          return;
+        }
         const opruimen = zetDrukvellenKlaar(vellen);
         try {
           await wachtOpDrukbeelden();
@@ -289,9 +320,13 @@ export default function App() {
   const markdownBlad = actief !== null && isMarkdownBlad(actief);
   // Een canvas-blad heeft gewone rekentekst: de weergaven van een blad, met het canvas ervoor.
   const canvasBlad = actief !== null && isCanvasBlad(actief);
-  const toontCanvas = canvasBlad && !canvasCode;
-  useEffect(() => setCanvasCode(false), [activeId]);
-  useEffect(() => setVariantenOpen(false), [activeId]);
+  const toontCanvas = canvasBlad ? !canvasCode : canvasGekozen;
+  useEffect(() => {
+    setCanvasCode(false);
+    setCanvasGekozen(false);
+    setVariantenOpen(false);
+    setControleOpen(false);
+  }, [activeId]);
   // Idem een grafblad: alleen zijn vlak.
   const graafBlad = actief !== null && isGraafBlad(actief);
   // En een tekenblad: alleen zijn vel.
@@ -319,7 +354,7 @@ export default function App() {
     <WerkPaneel titel={invoerScherm && !invoerScherm.metBeeld ? t("paneel.invoer") : t("paneel.visueel")} papier>{designerPane}</WerkPaneel>
   );
   const uitwerkingPaneel = (
-    <WerkPaneel titel={t("paneel.uitwerking")} info={actief ? <UcInfo blad={actief.id} /> : null} papier>
+    <WerkPaneel titel={t("paneel.uitwerking")} info={actief ? <><RapportPlek blad={actief.id} /><UcInfo blad={actief.id} /></> : null} papier>
       <Preview />
     </WerkPaneel>
   );
@@ -334,11 +369,14 @@ export default function App() {
     sluitVoorbeeld();
     kiesSplitMode(m);
     setCanvasCode(true);
+    setCanvasGekozen(false);
     setVariantenOpen(false);
+    setControleOpen(false);
   };
   // Varianten bij elk blad met rekentekst: een rekenblad, een module of een canvas.
   const kanVarianten = actief !== null && !pdfBlad && !spreadsheetBlad && !markdownBlad && !graafBlad && !tekenBlad && !jupyterBlad && !marimoBlad;
   const toontVarianten = variantenOpen && kanVarianten && !printVoorbeeld;
+  const toontControle = controleOpen && kanVarianten && !printVoorbeeld && !toontVarianten;
   const aantalVarianten = actief?.varianten?.lijst.length ?? 0;
 
   // Het lint (tab Rekentaal) vraagt om de code: weg uit de IFC-weergave en het
@@ -350,48 +388,83 @@ export default function App() {
     sluitVoorbeeld();
     setSplitMode((m) => (m === "vu" ? "cv" : m));
     setCanvasCode(true);
+    setCanvasGekozen(false);
     setVariantenOpen(false);
+    setControleOpen(false);
   }, [codeVerzoek, sluitVoorbeeld]);
   const tabBalk = actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad) ? (
     <div className="split-tabs">
       <button className={`split-tab${printVoorbeeld ? "" : " active"}`} onClick={() => sluitVoorbeeld()}>{t(pdfBlad ? "pdf.tab" : jupyterBlad ? "jupyter.tab" : marimoBlad ? "marimo.tab" : tekenBlad ? "tekenblad.tab" : graafBlad ? "graaf.tab" : spreadsheetBlad ? "spreadsheet.tab" : "markdown.tab")}</button>
-      <button className={`split-tab${printVoorbeeld ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
+      <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
+      {/* Het hele rapport: alle bladen van het project, van boven naar beneden. */}
+      <button className={`split-tab${printVoorbeeld && printSelectie === null ? " active" : ""}`} onClick={() => toonVoorbeeld(null, "bladen")}>{t("algemeen.rapportvoorbeeld")}</button>
     </div>
   ) : actief && !toontProjectGegevens ? (
     <>
       <div className="split-tabs">
+        {/* Canvas: bij een canvas-blad de eerste tab, bij elk ander rekenblad ook te kiezen. */}
         {canvasBlad && (
           <button
-            className={`split-tab${!printVoorbeeld && !toontVarianten && toontCanvas ? " active" : ""}`}
+            className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && toontCanvas ? " active" : ""}`}
             onClick={() => {
               sluitVoorbeeld();
               setCanvasCode(false);
               setVariantenOpen(false);
+              setControleOpen(false);
             }}
           >
             {t("canvas.tab")}
           </button>
         )}
         {hasDesigner && (
-          <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontCanvas && mode === "cv" ? " active" : ""}`} onClick={() => kiesWeergave("cv")}>{t("weergave.codeVisueel")}</button>
+          <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && !toontCanvas && mode === "cv" ? " active" : ""}`} onClick={() => kiesWeergave("cv")}>{t("weergave.codeVisueel")}</button>
         )}
-        <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontCanvas && mode === "cu" ? " active" : ""}`} onClick={() => kiesWeergave("cu")}>{t("weergave.codeUitwerking")}</button>
+        <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && !toontCanvas && mode === "cu" ? " active" : ""}`} onClick={() => kiesWeergave("cu")}>{t("weergave.codeUitwerking")}</button>
         {hasDesigner && (
-          <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontCanvas && mode === "vu" ? " active" : ""}`} onClick={() => kiesWeergave("vu")}>{t("weergave.visueelUitwerking")}</button>
+          <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && !toontCanvas && mode === "vu" ? " active" : ""}`} onClick={() => kiesWeergave("vu")}>{t("weergave.visueelUitwerking")}</button>
+        )}
+        {!canvasBlad && (
+          <button
+            className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && toontCanvas ? " active" : ""}`}
+            title={t("canvas.rekenbladUitleg")}
+            onClick={() => {
+              sluitVoorbeeld();
+              setCanvasGekozen(true);
+              setVariantenOpen(false);
+              setControleOpen(false);
+            }}
+          >
+            {t("canvas.tab")}
+          </button>
         )}
         <button
           className={`split-tab${toontVarianten ? " active" : ""}`}
           onClick={() => {
             sluitVoorbeeld();
+            setControleOpen(false);
             setVariantenOpen(true);
           }}
         >
           {aantalVarianten ? t("varianten.tabAantal", { count: aantalVarianten }) : t("varianten.tab")}
         </button>
-        <button className={`split-tab${printVoorbeeld ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
+        <button
+          className={`split-tab${toontControle ? " active" : ""}`}
+          onClick={() => {
+            sluitVoorbeeld();
+            setVariantenOpen(false);
+            setControleOpen(true);
+          }}
+        >
+          {t("controle.tab")}
+        </button>
+        <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
+      {/* Het hele rapport: alle bladen van het project, van boven naar beneden. */}
+      <button className={`split-tab${printVoorbeeld && printSelectie === null ? " active" : ""}`} onClick={() => toonVoorbeeld(null, "bladen")}>{t("algemeen.rapportvoorbeeld")}</button>
+        <ControleLabel ex={actief} />
         <BladVersieKop ex={actief} />
       </div>
       <BladVersieMelding ex={actief} />
+      <BladNormMelding ex={actief} />
     </>
   ) : null;
 
@@ -408,6 +481,13 @@ export default function App() {
   // effect hieronder het startbestand niet opnieuw.
   const handleOpenRecent = useCallback(async (path: string) => {
     try {
+      // In de werkplek van de SuperCloud: een bestand uit Docs (pad docs:<id>).
+      if (isDocsPad(path)) {
+        const file = await openUitDocs(path);
+        laadProject(leesProjectBestand(file.raw, file.name));
+        markeerOpgeslagen(file.path);
+        return;
+      }
       // Only Tauri runtime can read by absolute path; browser fallback cannot.
       const win = window as unknown as { __TAURI_INTERNALS__?: unknown };
       if (!win.__TAURI_INTERNALS__) {
@@ -465,8 +545,9 @@ export default function App() {
               {rapportVoorbeeld ? (
                 <AfdrukVoorbeeld />
               ) : (
+                // Het invulpaneel links, het rapport zoals het op papier komt rechts: net als bij een rekenblad.
                 <div style={{ flex: 1, minHeight: 0 }}>
-                  <RapportPanel />
+                  <SplitPane left={<RapportPanel />} right={<div style={{ display: "flex", height: "100%" }}><AfdrukVoorbeeld ingebed="rapport" /></div>} />
                 </div>
               )}
             </>
@@ -486,6 +567,13 @@ export default function App() {
                 <Trans t={t} i18nKey="leeg.uitleg" components={{ b: <b /> }} />
               </p>
             </div>
+          ) : toontControle && actief ? (
+            <>
+              {tabBalk}
+              <div style={{ flex: 1, minHeight: 0 }}>
+                <ControlePaneel key={actief.id} ex={actief} />
+              </div>
+            </>
           ) : toontVarianten && actief ? (
             <>
               {tabBalk}
@@ -499,7 +587,7 @@ export default function App() {
               <div style={{ flex: 1, minHeight: 0 }}>
                 <SplitPane
                   left={<WerkPaneel titel={t("markdown.bron")} info={<MarkdownBladInfo ex={actief} />}><MarkdownBron key={actief.id} ex={actief} /></WerkPaneel>}
-                  right={<WerkPaneel titel={t("markdown.weergave")} papier><MarkdownWeergave ex={actief} /></WerkPaneel>}
+                  right={<WerkPaneel titel={t("markdown.weergave")} info={<RapportPlek blad={actief.id} />} papier><MarkdownWeergave ex={actief} /></WerkPaneel>}
                 />
               </div>
             </>
@@ -507,7 +595,7 @@ export default function App() {
             <>
               {tabBalk}
               <div style={{ flex: 1, minHeight: 0 }}>
-                <WerkPaneel titel={t("canvas.paneel")} info={<UcInfo blad={actief.id} />}>
+                <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><UcInfo blad={actief.id} /></>}>
                   <CanvasBladWeergave key={actief.id} ex={actief} />
                 </WerkPaneel>
               </div>
@@ -582,7 +670,9 @@ export default function App() {
       {welkomOpen && <Welkom onSluit={() => setWelkomOpen(false)} />}
       <StatusBar />
       <SpreadsheetHouder />
-      <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+      <GekoppeldeBestanden />
+      {/* De SuperCloud heeft een eigen feedbackknop; in de werkplek geen eigen dialoog. */}
+      {!IN_WERKPLEK && <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />}
       <JupyterHouder />
       <Backstage
         open={backstageOpen}
@@ -608,6 +698,8 @@ export default function App() {
       <ModuleKiezer />
       <BladBijwerken />
       <TekenEditor />
+      <BronVenster />
+      <VergelijkVenster />
     </>
   );
 }

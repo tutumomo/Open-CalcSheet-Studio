@@ -3,7 +3,8 @@
     "project": "專案",
     "projectgegevens": "專案資料",
     "rapport": "報告",
-    "afdrukvoorbeeld": "列印預覽"
+    "afdrukvoorbeeld": "列印預覽",
+    "rapportvoorbeeld": "報告預覽"
   },
   "weergave": {
     "codeVisueel": "程式碼＋圖示",
@@ -71,7 +72,10 @@
       "notebook": "筆記本或Python指令碼…",
       "marimo": "Marimo筆記本",
       "marimoBestand": "Marimo筆記本…",
-      "grafBestand": "節點圖檔案（.dyn）…"
+      "grafBestand": "節點圖檔案（.dyn）…",
+      "rtf": "RTF 檔案（連結）…",
+      "bereik": "活頁簿範圍（連結）…",
+      "sjabloon": "套用活頁簿範本…"
     },
     "inhoud": "目錄",
     "inhoudZonderPaginas": "開啟報告的列印預覽後，才會顯示頁碼。",
@@ -86,7 +90,8 @@
       "cat-tw-steel": "台灣規範 — 鋼結構",
       "cat-tw-civil": "台灣規範 — 土木大地",
       "cat-tw-load": "台灣規範 — 載重",
-      "rekentaal-samples": "範例"
+      "rekentaal-samples": "範例",
+      "cat-rapport": "報告"
     },
     "modules": {
       "ligger": "梁（木材或鋼材；Eurocode，非台灣規範）",
@@ -114,7 +119,16 @@
       "tw-gravity-retaining-wall": "重力式擋土牆（無筋混凝土／砌石；found112 / swc_tech）",
       "tw-backwater-profile": "明渠水面線標準步進法（swc_tech）",
       "tw-drop-structure": "垂直式跌水工與消能設施（hwdrain107）",
-      "tw-storm-sewer": "雨水下水道管渠水理與配置（sewer_std）"
+      "tw-storm-sewer": "雨水下水道管渠水理與配置（sewer_std）",
+      "meerpaalspoer": "三樁或四樁樁帽（鋼筋混凝土；Eurocode，非台灣規範）",
+      "rapport-h1": "H1 緒論（Eurocode，非台灣規範）",
+      "rapport-h2": "H2 專案說明（Eurocode，非台灣規範）",
+      "rapport-h3": "H3 結構概要（Eurocode，非台灣規範）",
+      "rapport-h4": "H4 設計依據（Eurocode，非台灣規範）",
+      "rapport-h5": "H5 載重（Eurocode，非台灣規範）",
+      "rapport-h6": "H6 結構計算（Eurocode，非台灣規範）",
+      "rapport-voorblad": "封面（Eurocode，非台灣規範）",
+      "vloer-op-palen": "樁支撐之工業廠房樓板（FEM；Eurocode，非台灣規範）"
     }
   },
   "kiezer": {
@@ -191,7 +205,28 @@
     "verwijder": "移除",
     "verwijderLabel": "移除{{nummer}}",
     "verwijderVraag": "要從本機資料庫移除{{nummer}}（{{editie}}）嗎？",
-    "nietBeschikbaar": "PDF已無法使用"
+    "nietBeschikbaar": "PDF已無法使用",
+    "onderwerp": "主題",
+    "norm": "規範",
+    "editieKop": "版次",
+    "uitgever": "出版機構",
+    "bron": "官方來源",
+    "teBevestigen": "待確認",
+    "compleet": "這些參考資料（{{land}}）已於 2026-11-05 於官方或明確可靠的來源查核。請務必確認現行版次。",
+    "verwijzing": "此處（{{land}}）應用程式僅有參考資料：部分內容無法在官方來源確認，標示為「待確認」者仍須查核。當地數值一律不會自動填入。",
+    "tweedeGeneratie": "第二世代，以 CEN 已實際公布者為準。國家附錄尚未列出：請自行查核（{{land}}）。",
+    "overgang": "第二世代之國家公布於 {{publicatie}}，第一世代之撤回於 {{intrekking}}。",
+    "onderwerpen": {
+      "belastingen": "載重",
+      "wind": "風力",
+      "sneeuw": "雪載重",
+      "aardbeving": "地震",
+      "beton": "混凝土",
+      "staal": "鋼結構",
+      "hout": "木材",
+      "metselwerk": "砌石",
+      "funderingen": "基礎"
+    }
   },
   "gegevens": {
     "introGeen": "這些值適用於您新增到此專案的每一張計算表，各計算表可直接使用，不必重複詢問。",
@@ -217,7 +252,9 @@
       "grondslagen": "設計基礎（NEN-EN 1990 + NB）",
       "wind": "風（NEN-EN 1991-1-4 + NB）",
       "twGrondslagen": "設計基礎（台灣）",
-      "twLocatie": "工址（台灣）"
+      "twLocatie": "工址（台灣）",
+      "land": "國家與規範",
+      "grondslagenAlgemeen": "設計基礎"
     },
     "velden": {
       "eenheden": {
@@ -261,6 +298,8 @@
       "CC": {
         "label": "後果等級",
         "hint": "決定K_FI（表B3，並依表NB.4 – A1.2(B)的註記）：CC1 → 0.90 · CC2 → 1.00 · CC3 → 1.10。每張計算表都會取得CC與K_FI。",
+        "hintEurocode": "決定 K_FI（EN 1990，表 B3）：CC1 → 0.9 · CC2 → 1.0 · CC3 → 1.1，除非國家附錄另有規定。每張計算表都會取得 CC 與 K_FI。",
+        "hintEigen": "Eurocode 的用語。僅依 Eurocode 撰寫的計算表會使用；當地規範的等級則填入報告的「設計依據」。",
         "opties": {
           "1": "CC1：後果輕微",
           "2": "CC2：後果中等",
@@ -278,6 +317,8 @@
       "DesignLife": {
         "label": "設計使用年限",
         "hint": "最小值依表NB.1 – 2.1。臨時結構屬等級3，除非使用期限至多5年（等級1），或其用途自等級2起。載重以至少15年的參考期間計算。",
+        "hintEurocode": "各用途之類別見 EN 1990 表 2.1；國家附錄可變更之。",
+        "hintEigen": "僅依 Eurocode 撰寫的計算表會使用此值。",
         "opties": {
           "5": "5年：等級1，臨時性，使用至多5年",
           "15": "15年：等級2，農業用、1或2層樓的工業用",
@@ -346,6 +387,18 @@
       "tw_SD1": {
         "label": "工址一秒週期設計水平譜加速度係數 S_D1",
         "hint": "耐震規範 2.5 節（S_D1 = F_v·S_1^D；臺北盆地依 2.7 節）。說明同 S_DS。"
+      },
+      "land": {
+        "label": "國家或地區",
+        "hint": "決定報告引用哪些規範，以及要求填寫哪些數值。在荷蘭境外，當地數值須由您自行填寫並附來源；不會自外部服務取得任何資料。"
+      },
+      "eurocode_generatie": {
+        "label": "Eurocode 世代",
+        "hint": "CEN 將於 2028-03-30 前撤回第一世代；本專案適用哪一世代依國家規定而定。計算表係依第一世代撰寫。",
+        "opties": {
+          "1": "第一世代（EN 1990:2002 及後續版本）",
+          "2": "第二世代（EN 1990:2023 及後續版本）"
+        }
       }
     },
     "eenheden": {
@@ -400,7 +453,7 @@
       "erpMislukt": "從ERPNext帶入失敗：{{fout}}。目前的位置維持不變。"
     },
     "euroModules": "歐規模組專用（Eurocode ＋ 荷蘭國家附錄）",
-    "euroModulesHint": "以下欄位只供上游的 Eurocode 計算表使用（ligger、balklaag、tweepaalspoer、doorsnede）。台灣模組（tw-*）不讀取這些欄位。",
+    "euroModulesHint": "以下欄位僅供上游四種 Eurocode 計算表使用（鋼／木材梁、木擱柵樓板、雙樁樁帽、斷面應力）。台灣模組（tw-*）不讀取這些欄位。",
     "geenGetal": "不是有效的數字；計算表暫以預設值 {{standaard}} 計算。",
     "twNaarBron": {
       "aardbeving": "耐震",
@@ -409,7 +462,37 @@
     "twZgOnbekend": "尚無已驗證值（0）：風力表會拒算，請查表 2.2 後在表內輸入",
     "twWindKiezer": "依縣市與行政區帶入 V10（內政部建築研究所公開資料之建議值，帶入後仍可修改，使用者須與耐風規範 2.4 節自行核對）：",
     "twStad": "縣市",
-    "twGebied": "行政區"
+    "twGebied": "行政區",
+    "jaren": "{{jaren}} 年",
+    "normen": {
+      "kop": "規範與國家附錄",
+      "uitleg": "記錄各規範適用之版次與國家附錄。其內容顯示於封面及每張引用該規範的計算表標題。應用程式本身不會填入任何版次。",
+      "onderwerp": "主題",
+      "norm": "規範",
+      "editie": "版次",
+      "nb": "國家附錄",
+      "normVoorbeeld": "例如 NEN-EN 1995-1-1",
+      "editieVoorbeeld": "例如 2005+C1:2006+A1:2008",
+      "nbVoorbeeld": "例如 NB:2013",
+      "verwijder": "移除",
+      "erbij": "新增規範",
+      "uitBladen_one": "自計算表取得（1 項規範）",
+      "uitBladen_other": "自計算表取得（{{count}} 項規範）",
+      "uitBladenGeen": "計算表引用之 Eurocode 均已在清單中",
+      "leeg": "尚未記載任何規範。列印時將載明版次與國家附錄未記載。",
+      "onderwerpen": {
+        "belastingen": "設計依據與載重",
+        "wind": "風力",
+        "sneeuw": "雪載重",
+        "aardbeving": "地震",
+        "beton": "混凝土",
+        "staal": "鋼結構",
+        "hout": "木材",
+        "metselwerk": "砌石",
+        "funderingen": "基礎",
+        "overig": "其他"
+      }
+    }
   },
   "windkaart": {
     "nietGevonden": "在荷蘭找不到該地址。",
@@ -515,6 +598,7 @@
     "allesSelecteren": "全選",
     "vel": "第{{nummer}}頁",
     "schaalOpPapier": "紙面{{procent}}%",
+    "vervangenGekoppeld": "連結的輸入欄位：{{aantal}} 個。取代後改由新活頁簿取得儲存格；若工作表或儲存格已不存在，會顯示訊息且該計算表不進行計算。",
     "melding": {
       "geenEditor": "試算表尚未載入完成。",
       "kiesCel": "請先選取儲存格。",
@@ -566,7 +650,8 @@
     "eenheidUitleg": "按一下可編輯，拖曳可移動。",
     "overDeVouw": "此處已放不進頁面：列印時此單元會從下一頁開始。",
     "verwijderen": "刪除單元",
-    "pagina": "第{{nummer}}頁"
+    "pagina": "第{{nummer}}頁",
+    "rekenbladUitleg": "畫布上的此計算表：標題之間的內容以區塊由上而下排列。移動或編輯區塊時，其位置會寫入計算文字；只要順序不變，結果即維持相同。"
   },
   "lastblok": {
     "omschrijving": "說明",
@@ -636,7 +721,8 @@
       "eenheid": "單位",
       "min": "最小",
       "max": "最大",
-      "stap": "步長"
+      "stap": "步長",
+      "schuif": "顯示或隱藏滑桿與上下限"
     },
     "soort": {
       "getal": "數字",
@@ -857,7 +943,8 @@
       "lijstLeeg": "清單是空的。",
       "maskerLengte": "清單有{{lijst}}個元素，遮罩有{{masker}}個。",
       "geenLijn": "此處必須是線或梁。",
-      "nietOvergenomen": "未從檔案帶入：{{bron}}。請以選單中的節點取代此節點。"
+      "nietOvergenomen": "未從檔案帶入：{{bron}}。請以選單中的節點取代此節點。",
+      "uitgeschakeld": "已關閉：此節點不進行計算。"
     },
     "voorbeeld": {
       "aantalVelden": "跨數",
@@ -876,6 +963,10 @@
     "aantalIngangen": "輸入",
     "importeren": "匯入檔案…",
     "importerenUitleg": "將節點圖檔案（.dyn）匯入為節點圖計算表：節點、連線與其位置。無法在此計算的部分會保留在圖上並附訊息。",
+    "draaien": "旋轉 3D",
+    "draaienUitleg": "開啟：在空白處拖曳可旋轉 3D 預覽。關閉：拖曳會框選節點；改以 Alt+拖曳旋轉。",
+    "uitkomstTonen": "顯示結果（H）",
+    "uitkomstVerbergen": "隱藏結果（H）",
     "import": {
       "filter": "節點圖檔案",
       "geenJson": "無法讀取此檔案：不是有效的JSON。",
@@ -884,6 +975,57 @@
       "teGroot": "此檔案過大，無法匯入。",
       "mislukt": "匯入失敗：{{fout}}",
       "verslag": "{{overgenomen}}個節點可計算。{{niet}}種節點未帶入，保留在圖上並附有訊息：{{namen}}。"
+    },
+    "menu": {
+      "keuze_one": "{{count}} 個節點",
+      "keuze_other": "{{count}} 個節點",
+      "hernoemen": "重新命名",
+      "uitkomstTonen": "顯示結果",
+      "uitkomstVerbergen": "隱藏結果",
+      "uitschakelen": "關閉",
+      "inschakelen": "開啟",
+      "dupliceren": "建立副本",
+      "uitleg": "關於此節點",
+      "verwijderen": "刪除",
+      "labelTonen": "在連線上顯示數值",
+      "labelVerbergen": "在連線上隱藏數值",
+      "ertussen": "插入節點",
+      "lijnWeg": "刪除連線",
+      "nodeToevoegen": "新增節點",
+      "plakken": "貼上",
+      "allesKiezen": "全選",
+      "passend": "顯示全部節點",
+      "groeperen": "群組",
+      "tekstHier": "文字置於此",
+      "opheffen": "取消群組",
+      "metInhoudWeg": "連同內容刪除",
+      "tekstBewerken": "編輯"
+    },
+    "groep": {
+      "nieuw": "群組",
+      "inklappen": "收合",
+      "uitklappen": "展開",
+      "leden_one": "{{count}} 個項目",
+      "leden_other": "{{count}} 個項目"
+    },
+    "tekstblok": {
+      "titel": "標題",
+      "tekst": "文字，例如假設",
+      "breedte": "拖曳以變更寬度"
+    },
+    "catalogus": {
+      "titel": "節點資料庫",
+      "wissel": "顯示或隱藏資料庫（Ctrl+F 可搜尋）",
+      "recent": "最近使用",
+      "alle": "所有節點",
+      "groep": {
+        "invoer": "輸入",
+        "reken": "計算",
+        "logica": "邏輯",
+        "lijst": "清單",
+        "tekst": "文字",
+        "geometrie": "幾何"
+      }
     }
   },
   "jupyter": {
@@ -1148,7 +1290,11 @@
     "openen": "開啟檔案",
     "opslaanAls": "檔案另存新檔",
     "geenBestand": "沒有可覆寫的已開啟檔案",
-    "geenProject": "此IFCX檔案不含本應用程式的專案。"
+    "geenProject": "此IFCX檔案不含本應用程式的專案。",
+    "geenDocs": "此 Docs 資料夾尚未有任何本應用程式的檔案。",
+    "kiesDocs": "要開啟哪一個檔案？請輸入其編號。",
+    "naamInDocs": "Docs 中的名稱",
+    "kopieInDocs": "期間有其他人變更了該檔案。您的內容已存於副本：{{naam}}"
   },
   "ifcxBewaren": {
     "titel": "儲存IFCX",
@@ -1168,5 +1314,217 @@
   },
   "toets": {
     "geenDesktop": "Open FEM Studio僅能在桌面版應用程式中使用"
+  },
+  "werkplek": {
+    "nietHier": "{{wat}}：在 SuperCloud 工作區中無法使用。該處除應用程式外並無網際網路。",
+    "linkNaarBuiten": "外部頁面連結在 SuperCloud 工作區中無法開啟。網址：\n\n{{url}}",
+    "kaartZonderNet": "點選地圖以放置圖釘，或輸入座標（52.37, 4.89）。在 SuperCloud 工作區中，除應用程式外並無網際網路：沒有地圖底圖、地址搜尋、地圖圖片與水深量測。",
+    "onlineBibliotheek": "線上資料庫",
+    "webpagina": "計算表中的網頁",
+    "script": "計算表中的指令碼"
+  },
+  "document": {
+    "opslaanTitel": "將計算書儲存為文件",
+    "nietMeeTitel": "無法納入全部內容",
+    "nietMeeVraag": "以下計算書內容未納入文件，將以文字說明取代：\n\n{{lijst}}\n\n仍要匯出嗎？",
+    "toch": "仍要匯出",
+    "afbreken": "取消",
+    "schrijvenMislukt": "無法將文件儲存至 {{pad}}：\n{{fout}}",
+    "filter": {
+      "docx": "Word 文件（.docx）",
+      "odt": "OpenDocument 文字（.odt）"
+    },
+    "nietMee": {
+      "pdf_one": "PDF 計算表 {{naam}}（{{count}} 頁）",
+      "pdf_other": "PDF 計算表 {{naam}}（{{count}} 頁）",
+      "iframe": "外部頁面 {{naam}}",
+      "js": "@js 區塊的輸出",
+      "ingebed": "內嵌內容（{{naam}}）",
+      "beeld_one": "{{count}} 張無法轉換的圖片",
+      "beeld_other": "{{count}} 張無法轉換的圖片"
+    }
+  },
+  "koppeling": {
+    "rtfUitleg": "將 RTF 檔案以計算表形式新增到專案。文字、粗體、斜體與清單均會保留。計算表維持連結：檔案儲存或取代時，計算表會自動更新。",
+    "rtfImporteren": "連結 RTF 檔案…",
+    "bereikUitleg": "將活頁簿（.xlsx）中的範圍以表格形式新增到報告，可依範圍名稱或依工作表與儲存格指定。計算表維持連結：活頁簿儲存時，表格會自動更新。",
+    "sjabloonUitleg": "將已儲存的活頁簿範本套用至本專案的活頁簿。可逐項查看活頁簿是否具備該部分，並選擇納入的內容。",
+    "filterRtf": "RTF 檔案",
+    "kiesRtf": "選擇 RTF 檔案",
+    "kiesWerkmap": "選擇活頁簿",
+    "kiesSjabloon": "選擇活頁簿範本",
+    "filterSjabloon": "活頁簿範本",
+    "geenRtfBestand": "「{{naam}}」不是 RTF 檔。",
+    "nietAlles": "檔案內容無法全部保留：{{lijst}}。",
+    "nietAllesKort": "未能全部保留",
+    "beeldOvergeslagen": "{{formaat}} 格式的圖片",
+    "lezenMislukt": "讀取檔案失敗：{{fout}}",
+    "schrijvenMislukt": "寫入範本失敗：{{fout}}",
+    "sjabloonLeeg": "此專案沒有可儲存於範本的連結活頁簿範圍。",
+    "geenSjabloon": "此檔案不是活頁簿範本，或沒有可用部分。",
+    "bereikTitel": "連結活頁簿範圍",
+    "sjabloonTitel": "套用活頁簿範本",
+    "werkmap": "活頁簿：{{naam}}",
+    "opNaam": "範圍名稱",
+    "opCellen": "工作表與儲存格",
+    "cellen": "儲存格，例如 B4:F20",
+    "bladnaam": "工作表名稱",
+    "geenNamen": "此活頁簿沒有範圍名稱；請選擇工作表與儲存格。",
+    "uitlegNaam": "範圍名稱會在每次變更時重新查詢：插入該範圍的列會自動出現在表格中。",
+    "uitlegCellen": "這些儲存格為固定值：其下插入的列不會加入。範圍名稱則會隨之擴充。",
+    "bereikLeeg": "此範圍為空。",
+    "bereikMaat_one": "{{blad}}!{{cellen}} · {{count}} 列",
+    "bereikMaat_other": "{{blad}}!{{cellen}} · {{count}} 列",
+    "invoegen": "插入",
+    "annuleren": "取消",
+    "sjabloonToevoegen_one": "新增 {{count}} 個部分",
+    "sjabloonToevoegen_other": "新增 {{count}} 個部分",
+    "sjabloonOntbreekt_one": "{{count}} 個部分不在此活頁簿中。",
+    "sjabloonOntbreekt_other": "{{count}} 個部分不在此活頁簿中。",
+    "onderdeel": "部分",
+    "verwijzing": "參照",
+    "inWerkmap": "在此活頁簿中",
+    "gevonden_one": "{{blad}}!{{cellen}}，{{count}} 列",
+    "gevonden_other": "{{blad}}!{{cellen}}，{{count}} 列",
+    "gelezenOp": "最後讀取於 {{datum}}",
+    "lees": "立即讀取",
+    "leesUitleg": "立即重新讀取來源。",
+    "sjabloonBewaren": "儲存範本…",
+    "sjabloonBewarenUitleg": "將本專案連結的活頁簿範圍連同其位置與參照儲存為下一個專案可用的範本。",
+    "voorstelKolom": "建議",
+    "voorstelProjecttype": "專案類型 {{woord}}",
+    "voorstelTrefwoord": "說明提及 {{woord}}",
+    "voorstelNiet": "不建議用於本專案",
+    "voorstelGeenRegel": "永遠（無規則）",
+    "voorstelProject": "構造物類型：{{soort}}。設有規則的部分，會在符合專案類型或專案說明時自動勾選；可自行勾選或取消。",
+    "voorstelGeenSoort": "未填寫",
+    "voorstelGeenOmschrijving": "專案說明為空，無法比對關鍵字。",
+    "voorstelTerug": "返回建議",
+    "regelProjecttype": "專案類型：{{lijst}}",
+    "regelTrefwoorden": "關鍵字：{{lijst}}",
+    "bewaarTitel": "儲存活頁簿範本",
+    "bewaarUitleg": "逐項指定套用範本時預設勾選的條件：依專案類型（報告中的構造物類型）或依專案說明提及的關鍵字。多個詞以逗號分隔。兩者皆留空時，該部分一律勾選。",
+    "kolomProjecttype": "依專案類型",
+    "kolomTrefwoorden": "若說明提及",
+    "voorbeeldProjecttype": "例如 住宅、辦公",
+    "voorbeeldTrefwoorden": "例如 地下室、鋼",
+    "bewaren": "儲存…",
+    "ontkoppel": "解除連結",
+    "ontkoppelUitleg": "解除與來源的連結。文字會保留，之後可如常編輯。",
+    "ontkoppelVraag": "要解除「{{naam}}」的連結嗎？該計算表將不再自動更新。",
+    "staat": {
+      "actueel": "已連結：{{bron}}",
+      "lezen": "已連結：{{bron}}（讀取中）",
+      "ontbreekt": "找不到來源：{{bron}}",
+      "fout": "無法更新：{{bron}}",
+      "geenToegang": "已連結：{{bron}}（已儲存副本）"
+    }
+  },
+  "controle": {
+    "tab": "覆核",
+    "titel": "此計算表之覆核（四眼原則）",
+    "uitleg": "由第二位工程師記錄覆核者、覆核時間、結果與備註。每次覆核會儲存計算文字、輸入與結果的 SHA-256 雜湊值。若計算表於放行後變更，放行即不再適用。",
+    "standGeen": "尚未覆核。",
+    "standVrijgegeven": "由 {{naam}} 於 {{datum}} 放行；計算表自此未變更（雜湊 {{hash}}）。",
+    "standVervallen": "由 {{naam}} 於 {{datum}} 放行，惟放行已不再適用：其後變更：{{delen}}。",
+    "standGecontroleerd": "由 {{naam}} 於 {{datum}} 覆核：{{uitkomst}}；未放行。",
+    "standGecontroleerdGewijzigd": "由 {{naam}} 於 {{datum}} 覆核：{{uitkomst}}；未放行，且其後變更：{{delen}}。",
+    "hashNu": "計算表目前的雜湊值：{{hash}}",
+    "rekentNiet": "計算表目前無法計算，故無法記錄。",
+    "nieuw": "記錄覆核",
+    "controleur": "覆核者",
+    "datum": "日期",
+    "uitkomst": "結果",
+    "opmerkingen": "備註",
+    "vrijgeven": "放行計算表（以雜湊鎖定目前狀態）",
+    "vastleggen": "記錄",
+    "vastgelegd": "已記錄覆核。",
+    "eerder": "歷次覆核",
+    "geenEerder": "此計算表尚無覆核紀錄。",
+    "vrijgave": "已放行",
+    "hash": "雜湊值",
+    "ja": "是",
+    "nee": "否",
+    "zelfde": "＝目前",
+    "zelfdeUitleg": "此次覆核涵蓋計算表目前狀態",
+    "exporteren": "匯出",
+    "exportUitleg": "本專案所有計算表的全部覆核紀錄，並載明各次放行是否仍適用。",
+    "exportCsv": "匯出為 CSV",
+    "exportJson": "匯出為 JSON",
+    "exportTitel": "匯出覆核紀錄",
+    "geexporteerd": "已匯出。",
+    "labelVrijgegeven": "已放行",
+    "labelVervallen": "放行已不再適用",
+    "labelGecontroleerd": "已覆核",
+    "labelUitleg": "此計算表之覆核：請見「覆核」分頁",
+    "deel": {
+      "rekentekst": "計算文字",
+      "invoer": "輸入",
+      "uitkomst": "結果"
+    },
+    "uitkomsten": {
+      "akkoord": "同意",
+      "opmerkingen": "同意（附備註）",
+      "afgekeurd": "退回"
+    }
+  },
+  "bron": {
+    "venster": "來源：{{naam}}",
+    "vorige": "上一頁",
+    "volgende": "下一頁",
+    "paginaVan": "第 {{pagina}} 頁，共 {{aantal}} 頁",
+    "laden": "載入中…",
+    "leesFout": "無法讀取 {{pad}}：{{fout}}",
+    "pdfFout": "無法顯示 PDF：{{fout}}",
+    "geenBlad": "此專案中沒有 {{doel}} 計算表。",
+    "geenPdf": "{{doel}} 不是 PDF。",
+    "alleenApp": "{{doel}} 是磁碟上的檔案，僅能於桌面版應用程式中開啟。"
+  },
+  "vergelijken": {
+    "titel": "與另一檔案比較",
+    "kies": "選擇檔案…",
+    "uitleg": "選擇專案檔（.ifccalculation、.ifcx）或計算表（.cpd）。僅供讀取與計算，不會開啟或變更。",
+    "met": "本專案（左）與 {{naam}}（右）之比較。",
+    "gegevens": "專案資料",
+    "gegevensGelijk": "專案資料相同。",
+    "gegevensVerschil_one": "{{count}} 項專案數值不同。",
+    "gegevensVerschil_other": "{{count}} 項專案數值不同。",
+    "bladen": "計算表",
+    "geenBladen": "兩個版本皆無計算表。",
+    "alleenVerschil": "僅顯示差異",
+    "heleTekst": "完整計算文字",
+    "oordeel": "結果",
+    "rekentekst": "計算文字",
+    "invoer": "輸入",
+    "uitkomsten": "結果",
+    "naam": "名稱",
+    "hier": "本專案",
+    "daar": "檔案",
+    "verschil": "差異",
+    "ontbreekt": "不存在",
+    "geenVerschil": "無差異。",
+    "tekstGelijk": "計算文字相同。",
+    "rekentNiet": "無法計算",
+    "voldoet": "合格",
+    "voldoetNiet": "不合格",
+    "soort": {
+      "gelijk": "相同",
+      "gewijzigd": "已變更",
+      "alleenHier": "僅本專案有",
+      "alleenDaar": "僅該檔案有"
+    }
+  },
+  "plek": {
+    "rapport": "報告",
+    "pagina": "第 {{van}} 頁",
+    "paginas": "第 {{van}}–{{tot}} 頁",
+    "uitleg": "此計算表在報告中的位置。點選可開啟報告至該處。",
+    "uitlegZonderPaginas": "此計算表在報告中的位置。開啟報告後才會顯示頁碼。點選可開啟報告至該處。",
+    "naarHoofdstuk": "前往報告中的 {{nummer}} {{titel}}",
+    "naarBijlage": "前往附錄 A 中的完整計算 {{nummer}} {{titel}}",
+    "rolUitleg": "此計算表在報告中的角色",
+    "rolHoofdstuk": "章節",
+    "rolParagraaf": "小節",
+    "rolBijlage": "附錄 A"
   }
 }
