@@ -107,10 +107,64 @@ export function zetEigenBeelden(wortel: ParentNode, beelden: Record<string, stri
  * De html voor op het scherm: opgeschoond, met de afbeeldingen uit het project.
  * `schoon` is de opschoning van de app.
  */
-export function markdownVoorScherm(tekst: string, beelden: Record<string, string> | undefined, schoon: (html: string) => string): string {
+export function markdownVoorScherm(
+  tekst: string,
+  beelden: Record<string, string> | undefined,
+  schoon: (html: string) => string,
+  rtfTekst?: RtfTekst,
+): string {
   const doc = lees(schoon(leesMarkdown(tekst).html));
   zetEigenBeelden(doc.body, beelden, doc);
+  zetRtfMeldingen(doc.body, rtfTekst, true);
   return schoon(doc.body.innerHTML);
+}
+
+// ── Uitvoer uit een RTF-bestand ───────────────────────────────────────────────
+
+/**
+ * De tekst van een melding uit de RTF-lezer (store/rtfLezer.ts) in de taal van de
+ * app: `soort` is de waarde van `data-rtf-melding`, `waarden` de andere
+ * data-attributen. Undefined: de tekst uit het bestand blijft staan.
+ */
+export type RtfTekst = (soort: string, waarden: Record<string, string>) => string | undefined;
+
+/**
+ * Zet de meldingen van de RTF-lezer in de taal van de app. Een paginascheiding
+ * krijgt alleen op het scherm een tekst; op papier is het een nieuw vel.
+ */
+function zetRtfMeldingen(wortel: ParentNode, rtfTekst: RtfTekst | undefined, opScherm: boolean): void {
+  for (const el of wortel.querySelectorAll<HTMLElement>("[data-rtf-melding]")) {
+    const soort = el.getAttribute("data-rtf-melding") ?? "";
+    if (soort === "pagina" && !opScherm) {
+      el.textContent = "";
+      continue;
+    }
+    const waarden: Record<string, string> = {};
+    for (const a of el.attributes) {
+      if (a.name.startsWith("data-") && a.name !== "data-rtf-melding") waarden[a.name.slice(5)] = a.value;
+    }
+    const tekst = rtfTekst?.(soort, waarden);
+    if (tekst) el.textContent = tekst;
+  }
+}
+
+/** Een klasse van paginering.ts: dit blok begint op een nieuw vel. Hier als tekst, zonder import. */
+const NIEUW_VEL = "print-nieuw-vel";
+
+/**
+ * Een blok uitgelijnde tekst op papier: één blok per regel, net als code. Elke
+ * regel draagt het aantal tekens van de langste regel (`--rtf-tekens`): daarmee
+ * kiest de opmaak een lettergrootte waarbij het hele blok in de breedte past.
+ */
+function vasteStukken(blok: Element): Element[] {
+  const stijl = blok.getAttribute("style") ?? "";
+  const regels = [...blok.children].filter((k) => k.classList.contains("rtf-regel"));
+  return regels.map((regel, i) => {
+    if (stijl) regel.setAttribute("style", stijl);
+    if (i === 0) regel.classList.add("rtf-eerste");
+    if (i === regels.length - 1) regel.classList.add("rtf-laatste");
+    return regel;
+  });
 }
 
 // ── Op papier ─────────────────────────────────────────────────────────────────
@@ -229,6 +283,19 @@ function stukkenVan(el: Element, doc: Document): Element[] {
   if (el.localName === "table") return metSlot(tabelStukken(el, doc));
   if (el.localName === "pre") return codeStukken(el, doc);
   if (el.localName === "p") return alineaStukken(el, doc);
+  if (el.classList.contains("rtf-vast")) return vasteStukken(el);
+  if (el.classList.contains("rtf-pagina")) {
+    el.classList.add(NIEUW_VEL);
+    return [el];
+  }
+  if (el.classList.contains("rtf-midden") || el.classList.contains("rtf-rechts")) {
+    // Een wikkel om een alinea: de uitlijning gaat naar de stukken zelf.
+    const klasse = el.classList.contains("rtf-midden") ? "rtf-midden" : "rtf-rechts";
+    return [...el.children].flatMap((k) => stukkenVan(k, doc)).map((k) => {
+      k.classList.add(klasse);
+      return k;
+    });
+  }
   if (el.localName === "blockquote") {
     // Een wikkel die de verdeling over de vellen afpelt (WIKKELS in paginering.ts).
     const citaat = doc.createElement("div");
@@ -256,9 +323,11 @@ export function markdownVoorPapier(
   md: { tekst: string; beelden?: Record<string, string> },
   blad: { id: string; naam: string },
   schoon: (html: string) => string,
+  rtfTekst?: RtfTekst,
 ): string {
   const doc = lees(schoon(leesMarkdown(md.tekst).html));
   zetEigenBeelden(doc.body, md.beelden, doc);
+  zetRtfMeldingen(doc.body, rtfTekst, false);
 
   if (eersteKopIsNaam(doc, blad.naam)) doc.body.firstElementChild?.remove();
   for (const kop of doc.body.querySelectorAll("[data-md-kop]")) {

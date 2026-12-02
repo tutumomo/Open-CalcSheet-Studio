@@ -2,7 +2,7 @@
   "title": "Siųsti atsiliepimą",
   "email": "El. paštas (neprivaloma, atsakymui)",
   "emailPlaceholder": "jusu@pastas.lt",
-  "emailInvalid": "Tai nėra galiojantis el. pašto adresas.",
+  "emailInvalid": "Tai nėra tinkamas el. pašto adresas.",
   "fullName": "Vardas (neprivaloma)",
   "fullNamePlaceholder": "Jūsų vardas",
   "category": "Tipas",

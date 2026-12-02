@@ -54,6 +54,10 @@ export interface Alinea {
   inspringen?: number;
   /** Begint op een nieuwe pagina. */
   nieuwePagina?: boolean;
+  /** Een lijn onder de alinea: een scheidingslijn (`<hr>`) is een lege alinea met lijn. */
+  lijn?: boolean;
+  /** Een eigen lettergrootte in punten, zoals op papier: uitgelijnde tekst die in de breedte moet passen. */
+  grootte?: number;
 }
 
 export interface Cel {

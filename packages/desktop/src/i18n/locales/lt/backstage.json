@@ -15,9 +15,9 @@
     "appName": "OpenAEC Desktop",
     "version": "Versija",
     "tagline": "Kurk laisvai. Kurk kartu.",
-    "description": "Atvirojo kodo darbalaukio programa statybų sektoriui, sukurta su Tauri, React ir TypeScript. OpenAEC Foundation dalis: nemokami įrankiai architektūrai, inžinerijai ir statybai.",
+    "description": "Atvirojo kodo darbalaukio programa statybų sektoriui, sukurta su Tauri, React ir TypeScript. OpenAEC Foundation dalis: laisvieji įrankiai architektūrai, inžinerijai ir statybai.",
     "companyName": "OpenAEC Foundation",
-    "companyDescription": "Užstatyta aplinka priklauso visiems. OpenAEC Foundation kuria ir prižiūri nemokamą atvirojo kodo programinę įrangą architektūrai, inžinerijai ir statybai, kad žinios ir įrankiai būtų dalijami, o ne užrakinami. Mūsų pagrindinės vertybės: Atvirumas pagal nutylėjimą · Kuriame kartu · Valdyk savo įrankius · Išleisk.",
+    "companyDescription": "Užstatyta aplinka priklauso visiems. OpenAEC Foundation kuria ir prižiūri laisvąją atvirojo kodo programinę įrangą architektūrai, inžinerijai ir statybai, kad žinios ir įrankiai būtų dalijami, o ne užrakinami. Mūsų pagrindinės vertybės: Atvirumas kaip numatytoji nuostata · Kuriame kartu · Valdyk savo įrankius · Išleisk.",
     "website": "open-aec.com",
     "github": "GitHub",
     "license": "Licencija",
@@ -27,9 +27,9 @@
   "openPanel": {
     "browse": "Naršyti…",
     "browseDesc": "Atidaryti .cpd arba .ifc-calculation failą iš disko",
-    "title": "Naujausi failai",
-    "noRecent": "Naujausių failų nėra",
-    "clearAll": "Išvalyti viską",
+    "title": "Paskutiniai failai",
+    "noRecent": "Paskutinių failų nėra",
+    "clearAll": "Išvalyti sąrašą",
     "justNow": "Ką tik",
     "remove": "Pašalinti"
   },
@@ -41,7 +41,7 @@
     "fromTemplateDesc": "Įkelti paruoštą šabloną kaip pradinį tašką"
   },
   "extensions": "Plėtiniai",
-  "extInstalled": "Įdiegti",
+  "extInstalled": "Įdiegta",
   "extBrowse": "Naršyti katalogą",
   "extSearchPlaceholder": "Ieškoti plėtinių...",
   "extInstallFile": "Įdiegti iš failo",
@@ -50,7 +50,7 @@
   "exportPanel": {
     "title": "Eksportuoti",
     "asPdf": "Eksportuoti kaip PDF",
-    "asPdfDesc": "Išsaugoti dabartinį dokumentą kaip PDF failą",
+    "asPdfDesc": "Ataskaita su visais lapais kaip PDF failas, kaip ir juostelės mygtuku „Ataskaita“",
     "asImage": "Eksportuoti kaip paveikslėlį",
     "asImageDesc": "Išsaugoti kaip PNG arba JPEG paveikslėlio failus",
     "asHtml": "Eksportuoti kaip HTML",

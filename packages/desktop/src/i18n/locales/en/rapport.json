@@ -696,6 +696,15 @@
     "ingebedNietOpgenomen": "Embedded content ({{soort}}): not included in this document.",
     "beeldNietOpgenomen": "[Image not included]"
   },
+  "rtfUitvoer": {
+    "beeld": "Drawing ({{formaat}}, {{grootte}} kB) could not be displayed.",
+    "object": "Embedded object could not be displayed.",
+    "objectMet": "Embedded object ({{klasse}}) could not be displayed.",
+    "kopvoet": "Headers and footers from the file were not included.",
+    "voetnoten": "Footnotes from the file were not included.",
+    "kolommen": "The text was set in {{aantal}} columns; here it is in one column.",
+    "pagina": "Page break"
+  },
   "koppeling": {
     "lezen": "Reading the source…",
     "ontbreekt": "Source not found ({{bestand}}). This is the saved copy, last read on {{datum}}.",

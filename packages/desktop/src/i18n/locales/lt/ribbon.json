@@ -32,7 +32,7 @@
       "AVERAGE": "Vidurkis",
       "MIN": "Mažiausia reikšmė",
       "MAX": "Didžiausia reikšmė",
-      "COUNT": "Skaičiuoti skaičius",
+      "COUNT": "Skaičių kiekis",
       "IF": "Jei … tai … kitaip",
       "ROUND": "Apvalinti",
       "ABS": "Absoliučioji reikšmė"
@@ -43,10 +43,10 @@
     "rechtsUitleg": "Kairįjį pažymėjimo stulpelį nukopijuoti į likusią dalį su santykinėmis nuorodomis. Ctrl+R",
     "rijInvoegen": "Įterpti eilutę",
     "rijInvoegenUitleg": "Virš pažymėjimo įterpti tiek eilučių, kiek pažymėta.",
-    "rijVerwijderen": "Šalinti eilutę",
+    "rijVerwijderen": "Ištrinti eilutę",
     "kolomInvoegen": "Įterpti stulpelį",
     "kolomInvoegenUitleg": "Pažymėjimo kairėje įterpti tiek stulpelių, kiek pažymėta.",
-    "kolomVerwijderen": "Šalinti stulpelį",
+    "kolomVerwijderen": "Ištrinti stulpelį",
     "kolomPassend": "Pritaikyti stulpelį",
     "rijPassend": "Pritaikyti eilutę",
     "oplopend": "Didėjančiai",
@@ -55,7 +55,7 @@
     "vastzetten": "Užfiksuoti",
     "vastzettenUitleg": "Slenkant išlaikyti eilutes arba stulpelius matomus.",
     "papierrand": "Puslapio kraštai",
-    "papierrandUitleg": "Tinklelyje rodyti, kur baigiasi spausdinamas A4 puslapis dešinėje ir apačioje, kaip šio lapo spausdinio peržiūroje.",
+    "papierrandUitleg": "Tinklelyje rodyti, kur baigiasi spausdinamas A4 puslapis dešinėje ir apačioje, kaip šio lapo spaudinio peržiūroje.",
     "vast": {
       "rij": "Viršutinė eilutė",
       "kolom": "Pirmasis stulpelis",
@@ -90,12 +90,12 @@
     },
     "uitleg": {
       "kies": "Spustelėkite pastabą, kad ją pasirinktumėte ir perkeltumėte; vilkimas puslapyje perkelia vaizdą",
-      "pen": "Piešti laisvai",
-      "markeer": "Paryškinti tekstą arba detalę",
+      "pen": "Pieškite laisvai",
+      "markeer": "Paryškinkite tekstą arba detalę",
       "tekst": "Spustelėkite puslapyje ir įrašykite pastabą",
-      "pijl": "Nuvilkite rodyklę prie to, ką turite omenyje",
-      "kader": "Nuvilkti rėmelį",
-      "wolk": "Nuvilkti pakeitimų debesėlį"
+      "pijl": "Nubrėžkite rodyklę į tai, ką turite omenyje",
+      "kader": "Nubrėžkite rėmelį",
+      "wolk": "Nubrėžkite pakeitimų debesėlį"
     },
     "kleur": "Spalva",
     "dikte": "Linijos storis",

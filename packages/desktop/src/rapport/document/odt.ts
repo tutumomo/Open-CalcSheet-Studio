@@ -62,9 +62,11 @@ class Stijlen {
       a.nieuwePagina ? 'fo:break-before="page"' : "",
       a.uitlijning ? `fo:text-align="${a.uitlijning === "midden" ? "center" : "end"}"` : "",
       a.inspringen ? `fo:margin-left="${(a.inspringen * 6).toFixed(1)}mm"` : "",
+      a.lijn ? 'fo:border-bottom="0.75pt solid #000000" fo:padding-bottom="0.5mm"' : "",
     ].filter(Boolean);
-    if (delen.length === 0) return basis;
-    const sleutel = `${basis}|${delen.join(" ")}`;
+    const tekst = a.grootte ? `fo:font-size="${a.grootte}pt"` : "";
+    if (delen.length === 0 && !tekst) return basis;
+    const sleutel = `${basis}|${delen.join(" ")}|${tekst}`;
     let naam = this.alinea.get(sleutel);
     if (!naam) this.alinea.set(sleutel, (naam = `P${this.alinea.size + 1}`));
     return naam;
@@ -73,8 +75,9 @@ class Stijlen {
   xml(): string {
     const tekst = [...this.tekst].map(([eig, naam]) => `<style:style style:name="${naam}" style:family="text"><style:text-properties ${eig}/></style:style>`);
     const alinea = [...this.alinea].map(([sleutel, naam]) => {
-      const [basis, eig] = sleutel.split("|");
-      return `<style:style style:name="${naam}" style:family="paragraph" style:parent-style-name="${basis}"><style:paragraph-properties ${eig}/></style:style>`;
+      const [basis, eig, tekst] = sleutel.split("|");
+      const tp = tekst ? `<style:text-properties ${tekst}/>` : "";
+      return `<style:style style:name="${naam}" style:family="paragraph" style:parent-style-name="${basis}"><style:paragraph-properties ${eig}/>${tp}</style:style>`;
     });
     return [...tekst, ...alinea].join("");
   }

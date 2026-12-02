@@ -696,6 +696,15 @@
     "ingebedNietOpgenomen": "內嵌內容（{{soort}}）：未納入本文件。",
     "beeldNietOpgenomen": "[未納入圖片]"
   },
+  "rtfUitvoer": {
+    "beeld": "圖面（{{formaat}}，{{grootte}} kB）無法顯示。",
+    "object": "內嵌物件無法顯示。",
+    "objectMet": "內嵌物件（{{klasse}}）無法顯示。",
+    "kopvoet": "檔案中的頁首與頁尾未納入。",
+    "voetnoten": "檔案中的註腳未納入。",
+    "kolommen": "原文為 {{aantal}} 欄排版；此處以單欄呈現。",
+    "pagina": "分頁符號"
+  },
   "koppeling": {
     "lezen": "讀取來源…",
     "ontbreekt": "找不到來源（{{bestand}}）。此為已儲存的副本，最後讀取於 {{datum}}。",

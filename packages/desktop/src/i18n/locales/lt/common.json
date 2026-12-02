@@ -40,11 +40,11 @@
     "fout": "klaida",
     "nietBeschikbaar": "tik darbalaukio programoje",
     "gepauzeerd": "pristabdyta",
-    "alleenLezen": "tik skaityti",
+    "alleenLezen": "tik skaitymas",
     "tooltip": "MCP ir REST API adresu {{adres}} — nustatoma skiltyje Nustatymai › API ir DI asistentas",
     "tooltipBrowser": "MCP ir REST API serveris veikia tik darbalaukio programoje."
   },
-  "version": "Open CalcSheet Studio v2026.47.3",
+  "version": "Open CalcSheet Studio v2026.49.1",
   "section": "Poskyris {{number}}",
   "contentPlaceholder": "Turinys čia",
   "sendFeedback": "Siųsti atsiliepimą",
@@ -84,7 +84,7 @@
     "status": {
       "gereed": "kalibruota",
       "controleren": "reikia patikrinti",
-      "raming": "kiekių sąmata",
+      "raming": "kiekių įvertinimas",
       "concept": "reikia parengti"
     },
     "statusUitleg": {

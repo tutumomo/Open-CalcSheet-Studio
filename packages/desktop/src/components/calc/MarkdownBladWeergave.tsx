@@ -9,7 +9,8 @@ import { usePapier } from "./afdrukTaal";
 import type { Maten } from "./paginering";
 import { IframeBeelden } from "./iframeBlok";
 import { exporteerMarkdown, kiesMarkdown } from "./markdownBlad";
-import { markdownVoorPapier, markdownVoorScherm } from "./markdownRegels";
+import type { TFunction } from "i18next";
+import { markdownVoorPapier, markdownVoorScherm, type RtfTekst } from "./markdownRegels";
 import { vulMarkdownIn } from "../../rekenen/tekstInvulling";
 import { useInvulwaarden } from "./useTekstInvulling";
 import { schoonUitwerking } from "./uitwerkingOpschonen";
@@ -30,6 +31,21 @@ import "./MarkdownBladWeergave.css";
  */
 
 const BASE_FONT_PX = 13;
+
+/** De meldingen in een blad uit een RTF-bestand (store/rtfLezer.ts), in de taal van de app. */
+function rtfTekstVan(t: TFunction): RtfTekst {
+  return (soort, w) => {
+    switch (soort) {
+      case "beeld": return t("rtfUitvoer.beeld", { formaat: w.formaat ?? "?", grootte: w.kb ?? "?" });
+      case "object": return w.klasse ? t("rtfUitvoer.objectMet", { klasse: w.klasse }) : t("rtfUitvoer.object");
+      case "kopvoet": return t("rtfUitvoer.kopvoet");
+      case "voetnoten": return t("rtfUitvoer.voetnoten");
+      case "kolommen": return t("rtfUitvoer.kolommen", { aantal: w.aantal ?? "2" });
+      case "pagina": return t("rtfUitvoer.pagina");
+      default: return undefined;
+    }
+  };
+}
 const INVOEGSELS = [markdown(), EditorView.lineWrapping];
 
 /** Werkruimte: de bron. Ongedaan maken loopt via de projectstore, net als bij een rekenblad (Editor.tsx). */
@@ -69,12 +85,16 @@ export function MarkdownWeergave({ ex }: { ex: Exemplaar }) {
   const { t } = useTranslation("rekentaal");
   const tRef = useRef(t);
   tRef.current = t;
+  const { t: tRapport } = useTranslation("rapport");
   const bron = useDeferredValue(ex.md?.tekst ?? "");
   // `{#2.R_paal}`: de waarde uit een ander blad, zoals die in dat blad staat.
   const waarden = useInvulwaarden(bron, true);
   const tekst = useMemo(() => vulMarkdownIn(bron, waarden), [bron, waarden]);
   const beelden = ex.md?.beelden;
-  const inhoud = useMemo(() => ({ __html: markdownVoorScherm(tekst, beelden, schoonUitwerking) }), [tekst, beelden]);
+  const inhoud = useMemo(
+    () => ({ __html: markdownVoorScherm(tekst, beelden, schoonUitwerking, rtfTekstVan(tRapport)) }),
+    [tekst, beelden, tRapport],
+  );
   const wortel = useRef<HTMLDivElement>(null);
   const extern = useRef<IframeBeelden | null>(null);
   useEffect(() => {
@@ -167,9 +187,9 @@ export function MarkdownPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
   const html = useMemo(
     () =>
       ex.md
-        ? markdownVoorPapier({ ...ex.md, tekst: vulMarkdownIn(ex.md.tekst, waarden) }, { id: ex.id, naam: ex.naam }, schoonUitwerking)
+        ? markdownVoorPapier({ ...ex.md, tekst: vulMarkdownIn(ex.md.tekst, waarden) }, { id: ex.id, naam: ex.naam }, schoonUitwerking, rtfTekstVan(t))
         : "",
-    [ex.md, ex.id, ex.naam, waarden],
+    [ex.md, ex.id, ex.naam, waarden, t],
   );
   useLayoutEffect(() => {
     for (const img of wortel.current?.querySelectorAll("img") ?? []) {

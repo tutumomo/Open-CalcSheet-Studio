@@ -156,9 +156,44 @@ kopie". De kopie gaat zo nooit stil door voor actueel.
 **RTF** (`store/rtfLezer.ts`): alinea's, regeleinden, tabs, vet, cursief, onderstreept,
 superscript en subscript (als html-tags in de Markdown), lijsten uit `\pntext` en
 `\listtext` (of `\ls` zonder teken) met hun niveau, koppen uit `\outlinelevel` of een stijl
-"heading 1", eenvoudige tabellen, `\uN` en `\'hh` in de codepagina van het bestand, en
-afbeeldingen in PNG of JPEG (als data-URL in `beelden`). Andere afbeeldingen worden gemeld.
-Lettertypen, kleuren, kop- en voetteksten, voetnoten en onbekende `\*`-groepen vallen weg.
+"heading 1", eenvoudige tabellen, `\uN` en `\'hh` in de codepagina van het bestand.
+
+Rekenuitvoer zet kolommen onder elkaar met een vast lettertype, tabs en spaties. Een
+alinea is *uitgelijnde tekst* als al zijn tekst in een vast lettertype staat (`\fmodern`,
+`\fprq1` of een bekende naam, zoals Courier of Consolas), als hij tabstops en een tab
+heeft, twee tabs op één regel, of drie spaties tussen tekst. Zo'n alinea wordt een blok
+`rtf-vast` met een `rtf-regel` per regel: de spaties blijven staan, en een tab wordt spaties
+tot de tabstop (`\tx`, met `\tqr`, `\tqc`, `\tqdec` en opvulling `\tldot`, `\tlhyph`,
+`\tlul`). Een teken telt als 0,6 em van de lettergrootte (`\fs`); na de laatste tabstop
+gaat een tab naar een veelvoud van `\deftab`, en zonder `\deftab` van 8 tekens.
+Opeenvolgende alinea's vormen één blok, met lege alinea's ertussen als lege regels. Lopende
+tekst in een vast lettertype met regels langer dan 160 tekens blijft gewone tekst. Een
+RTF-tabel (`\trowd`) blijft een tabel.
+
+Breedte op papier: elke regel van het blok is een eigen blok voor de verdeling over de
+vellen, en draagt het aantal tekens van de langste regel (`--rtf-tekens`). De letter is
+`100cqi / (tekens × 0,6)`, tussen 6 en 9 pt: een kolomtabel past zo altijd in de breedte
+van A4, tot ongeveer 130 tekens. Een nog langere regel loopt door op de volgende regel.
+Op het scherm schuift een te breed blok opzij. De export naar DOCX en ODT neemt de
+lettergrootte van papier over (`grootte` in het tussenmodel).
+
+Verder: `\qc` en `\qr` worden een blok `rtf-midden` of `rtf-rechts`; `\brdrt`, `\brdrb` en
+`\box` een lijn (`hr.rtf-lijn`), één onder een reeks alinea's met dezelfde rand; `\page` en
+`\pagebb` een paginascheiding (`rtf-pagina`, op papier een nieuw vel, in DOCX en ODT een
+pagina-einde).
+
+Afbeeldingen (`store/rtfTekening.ts`): PNG en JPEG zoals ze zijn, WMF en EMF als SVG, een DIB
+(`\dibitmap`) en een apparaatbitmap van 1, 24 of 32 bits (`\wbitmap`) als BMP, ook met
+`\bin`. De breedte komt uit `\picwgoal` en `\picscalex`. WMF en EMF tekent de bibliotheek
+`wmf-emf-renderer` (MIT, zonder afhankelijkheden): lijnen, veelhoeken, rechthoeken, ellipsen,
+tekst, pennen, penselen en het venster. Bij een ingesloten object (`\object`) telt de
+afbeelding of tekst in `\result`.
+
+Wat niet over te nemen is, staat in het blad als `rtf-melding` met een `data-rtf-melding`
+die de app in zijn taal zet (`rtfUitvoer` in rapport.json): een tekening die niet om te
+zetten is (met formaat en grootte), een object zonder `\result`, en bovenaan kop- en
+voetteksten, voetnoten en kolommen in een sectie (`\cols`). Ze staan ook in de meldingen van
+de lezing. Lettertypen, kleuren, stijlen en onbekende `\*`-groepen vallen stil weg.
 
 **Werkmapbereik** (`store/werkmapBereik.ts`): de rekenkern van het spreadsheet-blad leest
 de werkmap. Een bereiknaam wordt bij elke lezing opnieuw opgezocht, zodat ingevoegde rijen
@@ -312,6 +347,7 @@ en de controle erbij. De opmaak gebruikt alleen de tokens van het ontwerp (`--oa
 node scripts/check-invoerpaneel.mjs   # het invoerscherm: de velden, typen, rustig rekenen, het scherm in jsdom
 node scripts/check-markdown.mjs       # opslaan en heropenen, html, opschoning, op papier
 node scripts/check-gekoppelde-bestanden.mjs  # RTF-lezer, werkmapbereik, paden, bijwerken, melding, sjabloon
+node scripts/check-rtf-uitvoer.mjs    # RTF-rekenuitvoer: uitlijning, lijnen, pagina-einde, tekeningen, export
 node scripts/check-paginering.mjs     # de verdeling en de nummers bij de ankers
 node scripts/check-rapport-pdf.mjs    # een echte PDF van een gemengd project, alle soorten
 ```

@@ -696,6 +696,15 @@
     "ingebedNietOpgenomen": "Ingebed onderdeel ({{soort}}): niet opgenomen in dit document.",
     "beeldNietOpgenomen": "[Afbeelding niet opgenomen]"
   },
+  "rtfUitvoer": {
+    "beeld": "Tekening ({{formaat}}, {{grootte}} kB) kon niet worden weergegeven.",
+    "object": "Ingesloten object kon niet worden weergegeven.",
+    "objectMet": "Ingesloten object ({{klasse}}) kon niet worden weergegeven.",
+    "kopvoet": "Kop- en voetteksten uit het bestand zijn niet overgenomen.",
+    "voetnoten": "Voetnoten uit het bestand zijn niet overgenomen.",
+    "kolommen": "De tekst stond in {{aantal}} kolommen; hier staat hij in één kolom.",
+    "pagina": "Pagina-einde"
+  },
   "koppeling": {
     "lezen": "De bron wordt gelezen…",
     "ontbreekt": "Bron niet gevonden ({{bestand}}). Dit is de bewaarde kopie, laatst gelezen op {{datum}}.",

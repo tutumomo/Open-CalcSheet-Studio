@@ -1,7 +1,7 @@
 {
   "name": "@openaec/calcsheet-studio",
   "private": true,
-  "version": "2026.48.1",
+  "version": "2026.49.1",
   "license": "LGPL-3.0-only",
   "type": "module",
   "scripts": {
@@ -49,6 +49,7 @@
     "react-resizable-panels": "^4.11.1",
     "three": "^0.186.1",
     "web-ifc": "0.0.78",
+    "wmf-emf-renderer": "0.2.1",
     "zustand": "^5"
   },
   "devDependencies": {

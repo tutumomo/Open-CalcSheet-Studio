@@ -73,6 +73,7 @@ interface Eigen {
   stijl?: Alinea["stijl"];
   uitlijning?: Uitlijning;
   inspringen?: number;
+  grootte?: number;
 }
 
 /** Een afbeelding die nog wordt omgezet; `null` als het mislukte. */
@@ -234,7 +235,18 @@ class Lezer {
       this.runs.push({ soort: "regeleinde" });
       return;
     }
-    if (el.tagName === "HR") return;
+    // Een scheidingslijn: een lege alinea met een lijn eronder.
+    if (el.tagName === "HR") {
+      this.sluitAlinea();
+      this.voeg({ soort: "alinea", runs: [], lijn: true });
+      return;
+    }
+    // Een paginascheiding uit een RTF-bestand: het volgende blok begint op een nieuwe pagina.
+    if (el.matches(".rtf-pagina")) {
+      this.sluitAlinea();
+      this.nieuwePagina = true;
+      return;
+    }
     if (el.tagName === "TABLE") return this.tabel(el as HTMLTableElement);
 
     const kop = kopNiveau(el);
@@ -287,6 +299,17 @@ class Lezer {
     const u = s.textAlign;
     eigen.uitlijning = u === "center" ? "midden" : u === "right" || u === "end" ? "rechts" : undefined;
     if (el.tagName === "PRE") eigen.stijl = "code";
+    if (el.classList.contains("rtf-regel")) {
+      // Uitgelijnde tekst: code, in de lettergrootte van papier, zodat de regel in de breedte past.
+      eigen.stijl = "code";
+      const pt = (parseFloat(s.fontSize) || 0) * 0.75;
+      if (pt > 0) eigen.grootte = Math.round(pt * 2) / 2;
+      if (!(el.textContent ?? "").trim()) {
+        // Een lege regel houdt zijn plek: de regels eronder blijven op hun hoogte.
+        this.voeg({ soort: "alinea", runs: [{ soort: "tekst", tekst: " ", mono: true }], ...eigen });
+        return;
+      }
+    }
     this.eigen = eigen;
 
     if (el.tagName === "LI") {

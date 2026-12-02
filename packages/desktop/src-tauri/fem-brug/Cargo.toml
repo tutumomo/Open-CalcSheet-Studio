@@ -1,6 +1,6 @@
 [package]
 name = "ocss-fem-brug"
-version = "2026.48.1"
+version = "2026.49.1"
 description = "Open CalcSheet Studio: de server van Open FEM Studio headless starten en via stdio aanspreken"
 authors = ["OpenAEC Contributors"]
 edition = "2021"

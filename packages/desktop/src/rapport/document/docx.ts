@@ -33,12 +33,14 @@ function formule(r: Extract<Run, { soort: "formule" }>): string {
   }
 }
 
-function tekstRun(r: TekstRun): string {
+function tekstRun(r: TekstRun, grootte?: number): string {
   const pr = [
     r.mono ? '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>' : "",
     r.vet ? "<w:b/>" : "",
     r.cursief ? "<w:i/>" : "",
     r.kleur ? `<w:color w:val="${r.kleur}"/>` : "",
+    // De volgorde in rPr ligt vast: sz na color en vóór u.
+    grootte ? `<w:sz w:val="${Math.round(grootte * 2)}"/><w:szCs w:val="${Math.round(grootte * 2)}"/>` : "",
     r.onderstreept ? '<w:u w:val="single"/>' : "",
     r.positie ? `<w:vertAlign w:val="${r.positie === "sub" ? "subscript" : "superscript"}"/>` : "",
   ].join("");
@@ -59,10 +61,10 @@ function beeldRun(d: RapportDocument, index: number): string {
     `</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
 }
 
-function runs(d: RapportDocument, lijst: Run[]): string {
+function runs(d: RapportDocument, lijst: Run[], grootte?: number): string {
   return lijst.map((r) => {
     switch (r.soort) {
-      case "tekst": return tekstRun(r);
+      case "tekst": return tekstRun(r, grootte);
       case "formule": return formule(r);
       case "beeld": return beeldRun(d, r.beeld);
       case "regeleinde": return "<w:r><w:br/></w:r>";
@@ -77,10 +79,11 @@ function alinea(d: RapportDocument, a: Alinea): string {
   const pr = [
     stijl ? `<w:pStyle w:val="${stijl}"/>` : "",
     a.nieuwePagina ? "<w:pageBreakBefore/>" : "",
+    a.lijn ? '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="auto"/></w:pBdr>' : "",
     a.inspringen ? `<w:ind w:left="${Math.round(a.inspringen * 6 * TWIP_MM)}"/>` : "",
     a.uitlijning ? `<w:jc w:val="${a.uitlijning === "midden" ? "center" : "right"}"/>` : "",
   ].join("");
-  return `<w:p>${pr ? `<w:pPr>${pr}</w:pPr>` : ""}${runs(d, a.runs)}</w:p>`;
+  return `<w:p>${pr ? `<w:pPr>${pr}</w:pPr>` : ""}${runs(d, a.runs, a.grootte)}</w:p>`;
 }
 
 function tabel(d: RapportDocument, t: Tabel): string {

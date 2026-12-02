@@ -59,6 +59,7 @@ export const VERSIEVELDEN = [
   },
   { pad: "packages/desktop/src/i18n/locales/nl/common.json", patroon: OVER_REGEL },
   { pad: "packages/desktop/src/i18n/locales/en/common.json", patroon: OVER_REGEL },
+  { pad: "packages/desktop/src/i18n/locales/lt/common.json", patroon: OVER_REGEL },
 ];
 
 /**

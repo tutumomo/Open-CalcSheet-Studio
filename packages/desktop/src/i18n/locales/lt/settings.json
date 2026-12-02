@@ -1,6 +1,6 @@
 {
   "title": "Nustatymai",
-  "resetToDefaults": "Atkurti numatytuosius",
+  "resetToDefaults": "Atkurti numatytąsias reikšmes",
   "resetConfirm": "Ar tikrai norite atkurti visų nustatymų numatytąsias reikšmes? Biuro profilis ir ERPNext ryšys išsaugomi.",
   "tabs": {
     "general": "Bendra",
@@ -30,7 +30,7 @@
     "stelsels": {
       "blad": "Kaip parašyta lape"
     },
-    "stelselHint": "Naujas projektas pradedamas su šia vienetų sistema. Kiekvienas projektas išlaiko savo pasirinkimą skiltyje Projekto duomenys."
+    "stelselHint": "Naujas projektas pradedamas su šia vienetų sistema. Kiekvienas projektas išlaiko savo pasirinkimą skiltyje „Projekto duomenys“."
   },
   "general": {
     "application": "Programa",
@@ -73,8 +73,8 @@
     "nSpaces": "Tarpų: {{count}}"
   },
   "files": {
-    "autoSave": "Automatinis įrašymas",
-    "autoSaveOption": "Automatinis įrašymas",
+    "autoSave": "Automatinis išsaugojimas",
+    "autoSaveOption": "Automatinis išsaugojimas",
     "off": "Išjungta",
     "afterDelay": "Po delsos",
     "onFocusChange": "Pasikeitus fokusui",
@@ -91,11 +91,11 @@
     "placeholder": "Čia bus rodomas papildinių valdymas."
   },
   "bureau": {
-    "intro": "Šie duomenys ir firminis stilius rodomi visur, kas spausdinama: ataskaitoje, atskiruose lapuose ir brėžinių spaudoje. Ataskaita naudoja šį profilį, kol jį išsaugote ataskaitoje komanda Atnaujinti iš biuro profilio; po to pakeitimai čia tos ataskaitos nebeveikia.",
+    "intro": "Šie duomenys ir firminis stilius rodomi visame, kas spausdinama: ataskaitoje, atskiruose lapuose ir brėžinių pagrindinių įrašų lentelėje. Ataskaita naudoja šį profilį, kol jį išsaugote ataskaitoje komanda „Atnaujinti iš biuro profilio“; po to čia atlikti pakeitimai tos ataskaitos nebekeičia.",
     "alleenSessie": "Ne darbalaukio programoje profilis neišsaugomas: jis galioja, kol programa bus įkelta iš naujo.",
     "gegevens": "Biuro duomenys",
     "naam": "Pavadinimas",
-    "naamHint": "Rodomas tituliniame lape kaip konsultanto pavadinimas ir poraštėje, kai nėra poraštės paveikslėlio.",
+    "naamHint": "Rodomas tituliniame lape kaip konsultantas ir poraštėje, kai nėra poraštės paveikslėlio.",
     "adres": "Adresas",
     "postcodePlaats": "Pašto kodas ir miestas",
     "postcode": "Pašto kodas",
@@ -106,7 +106,7 @@
     "logo": "Logotipas",
     "logoHint": "PNG, JPG arba SVG, ne daugiau kaip 500 kB.",
     "logoInKop": "Logotipas kiekvieno puslapio antraštėje",
-    "logoInKopHint": "Taip pat brėžinių spaudoje. Ataskaitos tituliniame lape logotipas rodomas visada.",
+    "logoInKopHint": "Taip pat brėžinių pagrindinių įrašų lentelėje. Ataskaitos tituliniame lape logotipas rodomas visada.",
     "voetafbeelding": "Poraštės paveikslėlis",
     "voetHint": "Per visą puslapio plotį kiekvieno puslapio apačioje (210 × 20 mm), ne daugiau kaip 500 kB. Be poraštės paveikslėlio rodoma plona linija su biuro pavadinimu.",
     "kiezen": "Pasirinkti…",
@@ -138,14 +138,14 @@
     "constructeurVerwijderen": "Pašalinti konstruktorių",
     "geenConstructeurs": "Konstruktorių dar nėra. Ataskaitoje iš šio sąrašo pasirenkate atsakingąjį ir vykdantįjį konstruktorių.",
     "bestandLezenMislukt": "nepavyko perskaityti",
-    "kopTekst": "Antraštė",
+    "kopTekst": "Puslapio antraštė",
     "voetTekst": "Poraštė",
     "kopVoetVoorbeeldKop": "{project}||{blad}",
     "kopVoetVoorbeeldVoet": "{bureau}|puslapis {pagina} iš {paginas}|{datum}",
-    "kopVoetHint": "Kiekvieno lapų spaudinio puslapio antraštė ir poraštė. Kairė, vidurys ir dešinė atskiriami |. Įrašoma {bureau}, {project}, {blad}, {pagina}, {paginas} ir {datum}. Tuščia: kaip programa visada daro."
+    "kopVoetHint": "Kiekvieno atskirai spausdinamų lapų puslapio antraštė ir poraštė. Kairė, vidurys ir dešinė atskiriami ženklu |. Įrašoma {bureau}, {project}, {blad}, {pagina}, {paginas} ir {datum}. Palikus tuščią – tokios, kokias programa sukuria įprastai."
   },
   "mcp": {
-    "intro": "DI asistentas (pavyzdžiui, Claude Code per MCP) arba kita programa (per REST API) gali dirbti su šia programa: viskas, ką galite atlikti programoje, nuo projekto atidarymo ir išsaugojimo iki lapų pridėjimo, įvesties nustatymo, skaičiavimo ir eksportavimo. Serveris klausosi tik šiame kompiuteryje (127.0.0.1) ir reikalauja prieigos rakto. Šios kortelės pakeitimai įsigalioja iškart.",
+    "intro": "DI asistentas (pavyzdžiui, Claude Code per MCP) arba kita programa (per REST API) gali dirbti su šia programa ir atlikti viską, ką joje galite atlikti jūs: nuo projekto atidarymo ir išsaugojimo iki lapų pridėjimo, įvesties nustatymo, skaičiavimo ir eksportavimo. Serveris klausosi tik šiame kompiuteryje (127.0.0.1) ir reikalauja prieigos rakto. Šios kortelės pakeitimai įsigalioja iškart.",
     "alleenDesktop": "Serveris (MCP ir REST) veikia tik darbalaukio programoje; naršyklėje serverio nėra.",
     "server": "Serveris",
     "aan": "Serveris įjungtas (MCP ir REST API)",
@@ -172,7 +172,7 @@
     "nieuwToken": "Naujas prieigos raktas",
     "nieuwTokenBevestig": "Tikrai? Spustelėkite dar kartą",
     "nieuwTokenUitleg": "Naujas prieigos raktas nutraukia visus esamus ryšius; po to iš naujo nustatykite klientą.",
-    "alleenLezen": "Tik skaityti",
+    "alleenLezen": "Tik skaitymas",
     "alleenLezenUitleg": "Leidžiama skaityti ir skaičiuoti; projektas, nustatymai ir failai nekeičiami.",
     "pauzeren": "Pristabdyti",
     "pauzerenUitleg": "Laikinai: į kiekvieną užklausą vietoj atsakymo grąžinamas pranešimas. Galioja, kol uždarysite programą.",
@@ -180,7 +180,7 @@
     "verbindenUitleg": "Įklijuokite vieną iš šių į savo DI klientą. Kad asistentas ją pasiektų, programa turi veikti.",
     "claudeCode": "Claude Code (komandų eilutė)",
     "json": "Konfigūracija (JSON)",
-    "geheim": "Šiose eilutėse yra prieigos raktas: jų nebendrinkite.",
+    "geheim": "Šiose eilutėse yra prieigos raktas: niekam jų neperduokite.",
     "rest": "REST API",
     "restUitleg": "Tos pačios funkcijos kaip JSON per HTTP, su tuo pačiu prieigos raktu antraštėje. Visi maršrutai aprašyti OpenAPI dokumente; tik jį galima skaityti be prieigos rakto.",
     "restBasis": "Bazinis adresas",
@@ -189,7 +189,7 @@
     "curlUitleg": "Nuskaito atidarytą projektą. Windows PowerShell aplinkoje: curl.exe vietoj curl."
   },
   "erpnext": {
-    "intro": "Perimti projekto vietą iš ERPNext. Programa randa projektą ERPNext sistemoje pagal jo pavadinimą: tai projekto numeris projekto duomenyse. Užklausa siunčiama tiesiai iš šio kompiuterio žemiau nurodytu adresu.",
+    "intro": "Perimkite projekto vietą iš ERPNext. Programa randa projektą ERPNext sistemoje pagal jo pavadinimą: tai projekto numeris projekto duomenyse. Užklausa siunčiama tiesiai iš šio kompiuterio toliau nurodytu adresu.",
     "alleenDesktop": "Ryšys su ERPNext veikia tik darbalaukio programoje; naršyklėje programa ERPNext pasiekti negali.",
     "verbinding": "Ryšys",
     "adres": "Adresas",
@@ -200,17 +200,17 @@
     "wissen": "Išvalyti",
     "geheimBewaard": "Šiam adresui išsaugotas slaptasis raktas.",
     "geheimGeen": "Šiam adresui slaptasis raktas dar neišsaugotas.",
-    "geheimNieuw": "Naujas slaptasis raktas išsaugomas, kai spustelite Išsaugoti.",
-    "geheimWist": "Slaptasis raktas išvalomas, kai spustelite Išsaugoti.",
-    "geheimUitleg": "Slaptasis raktas laikomas operacinės sistemos raktinėje, šio adreso pagrindiniam kompiuteriui; ne nustatymuose, ir čia jo perskaityti negalima. Kitas adresas jo negauna.",
+    "geheimNieuw": "Naujas slaptasis raktas išsaugomas spustelėjus „Išsaugoti“.",
+    "geheimWist": "Slaptasis raktas išvalomas spustelėjus „Išsaugoti“.",
+    "geheimUitleg": "Slaptasis raktas laikomas operacinės sistemos raktinėje ir susietas su šio adreso serveriu; jo nėra nustatymuose ir čia jo perskaityti negalima. Kitas adresas jo negauna.",
     "geheimMislukt": "Nepavyko išsaugoti arba išvalyti API slaptojo rakto raktinėje: {{fout}}",
-    "adresOnjuist": "Adresas turi prasidėti https:// (arba http://localhost bandymams). Slaptasis raktas neišsaugotas.",
-    "geheimAdresOnjuist": "Adresas neleidžiamas: slaptasis raktas neišsaugotas.",
+    "adresOnjuist": "Adresas turi prasidėti https:// (arba http://localhost bandymams). Slaptasis raktas neišsaugomas.",
+    "geheimAdresOnjuist": "Adresas neleidžiamas: slaptasis raktas neišsaugomas.",
     "geheimEerstAdres": "Slaptasis raktas priklauso adresui: pirmiausia įveskite adresą.",
     "bewarenMislukt": "Nepavyko išsaugoti ERPNext nustatymų: {{fout}}",
     "locatie": "Vieta",
     "veld": "Lauko pavadinimas",
-    "veldUitleg": "ERPNext projekto (Project) laukas, kuriame laikomas adresas arba koordinatės (pvz., 52.09, 5.12). Pagal nutylėjimą jo nėra: jį sukuria ERPNext administratorius, pavyzdžiui, kaip custom_location."
+    "veldUitleg": "ERPNext projekto (Project) laukas, kuriame laikomas adresas arba koordinatės (pvz., 52.09, 5.12). Numatytuoju atveju jo nėra: jį sukuria ERPNext administratorius, pavyzdžiui, kaip custom_location."
   },
   "about": {
     "appName": "Open CalcSheet Studio",
@@ -218,11 +218,11 @@
     "framework": "Karkasas",
     "license": "Licencija",
     "description": "Konstrukcijų skaičiavimo lapai su tiesiogine išvestimi, parametriniais vaizdais ir konstrukcijų ataskaita. OpenAEC šeimos dalis.",
-    "femStudio": "FEM Studio (normų patikrinimai)",
+    "femStudio": "FEM Studio (patikrinimai pagal standartus)",
     "femStudioBezig": "paleidžiama…",
     "femLicentie": "FEM Studio licencija",
     "femLicentieTekst": "GNU AGPL-3.0; atskira programa šalia CalcSheet.",
-    "femBron": "Šios versijos šaltinio kodas",
+    "femBron": "Šios versijos pirminis kodas",
     "femBijlagen": "Licencija ir trečiųjų šalių pranešimai",
     "femStudioNiet": {
       "geenDesktop": "tik darbalaukio programoje",

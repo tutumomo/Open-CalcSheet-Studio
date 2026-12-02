@@ -241,7 +241,12 @@ export async function voegRtfToe(): Promise<void> {
 /** De meldingen van een lezing als leesbare tekst. */
 export function meldingenTekst(meldingen: readonly string[]): string {
   const t = i18next.getFixedT(null, "werkruimte");
-  return meldingen.map((m) => (m.startsWith("beeld:") ? t("koppeling.beeldOvergeslagen", { formaat: m.slice(6).toUpperCase() }) : m)).join("; ");
+  const vast: Record<string, string> = {
+    object: "koppeling.objectOvergeslagen", kopvoet: "koppeling.kopvoet", voetnoten: "koppeling.voetnoten", kolommen: "koppeling.kolommen",
+  };
+  return meldingen
+    .map((m) => (m.startsWith("beeld:") ? t("koppeling.beeldOvergeslagen", { formaat: m.slice(6).toUpperCase() }) : vast[m] ? t(vast[m]) : m))
+    .join("; ");
 }
 
 // ── Werkmapbereik kiezen ──────────────────────────────────────────────────────

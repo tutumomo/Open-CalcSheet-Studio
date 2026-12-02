@@ -23,14 +23,14 @@
     "hoogte": "Skerspjūvio aukštis",
     "zijde": "Perdangos juostos padėtis",
     "links": "Kairėje",
-    "midden": "Centre",
+    "midden": "Per vidurį",
     "rechts": "Dešinėje"
   },
   "algemeen": {
     "project": "Projektas",
     "projectgegevens": "Projekto duomenys",
     "rapport": "Ataskaita",
-    "afdrukvoorbeeld": "Spausdinio peržiūra",
+    "afdrukvoorbeeld": "Spaudinio peržiūra",
     "rapportvoorbeeld": "Ataskaitos peržiūra"
   },
   "weergave": {
@@ -40,16 +40,16 @@
   },
   "leeg": {
     "titel": "Dar neatidarytas nė vienas lapas",
-    "uitleg": "Pridėkite modulį mygtuku <b>Modulis</b> juostoje (skirtukas Pradžia). Kiekvienas pridėtas lapas turi savo įvestį – tą patį modulį galite naudoti kelis kartus, ir lapai vienas kito neveiks."
+    "uitleg": "Pridėkite modulį mygtuku <b>Modulis</b> juostoje (skirtukas „Pagrindinis“). Kiekvienas pridėtas lapas turi savo įvestį – tą patį modulį galite naudoti kelis kartus, ir lapai vienas kito neveiks."
   },
   "bestand": {
     "naamloos": "Be pavadinimo",
-    "nietOpgeslagen": "Neįrašyti pakeitimai",
-    "wijzigingenWeggooien": "Neįrašyti pakeitimai bus atmesti. Tęsti?",
+    "nietOpgeslagen": "Neišsaugoti pakeitimai",
+    "wijzigingenWeggooien": "Neišsaugoti pakeitimai bus atmesti. Tęsti?",
     "openenMislukt": "Nepavyko atidaryti failo: {{fout}}",
-    "opslaanMislukt": "Nepavyko įrašyti failo: {{fout}}",
+    "opslaanMislukt": "Nepavyko išsaugoti failo: {{fout}}",
     "recentAlleenDesktop": "Paskutinius failus galima atidaryti tik darbalaukio programoje.",
-    "eerstBladOpenen": "Pirmiausia atidarykite lapą, kurį norite įrašyti kaip PDF."
+    "eerstBladOpenen": "Pirmiausia atidarykite lapą, kurį norite išsaugoti kaip PDF."
   },
   "recent": {
     "minuten": "prieš {{aantal}} min.",
@@ -62,7 +62,7 @@
     "projectgegevensUitleg": "Projekto duomenys – galioja visiems šio projekto lapams",
     "rapportUitleg": "Ataskaita – šio projekto konstrukcijų ataskaita, su lapais kaip priedu",
     "geenBladen": "Lapų dar nėra. Pridėkite lapą mygtuku <b>Pridėti lapą</b> žemiau arba iš juostos.",
-    "moduleToevoegenUitleg": "Pridėti į šį projektą modulį arba nuorodų lapą",
+    "moduleToevoegenUitleg": "Pridėti į šį projektą modulį arba žinyno lapą",
     "dubbelklik": "Dukart spustelėkite, kad pervardytumėte",
     "ref": "Šio lapo reikšmės kitame lape: #{{ref}}.pavadinimas, pavyzdžiui, #{{ref}}.M_Ed",
     "omhoog": "Perkelti aukštyn",
@@ -73,8 +73,8 @@
     "verwijderenVraag": "Pašalinti „{{naam}}“ iš projekto?",
     "bladen": "Lapai",
     "nietGetoetst": "Nepatikrinta",
-    "ucVoldoet": "Lemiamas išnaudojimo rodiklis {{uc}} – tenkina",
-    "ucVoldoetNiet": "Lemiamas išnaudojimo rodiklis {{uc}} – netenkina",
+    "ucVoldoet": "Lemiamas UC {{uc}} – tenkina",
+    "ucVoldoetNiet": "Lemiamas UC {{uc}} – netenkina",
     "gegevensToevoegen": "Pridėti projekto duomenis",
     "rapportToevoegen": "Pridėti ataskaitą",
     "uitProjectHalen": "Pašalinti {{naam}} iš projekto medžio (turinys išsaugomas)",
@@ -105,7 +105,7 @@
       "sjabloon": "Taikyti darbaknygės šabloną…"
     },
     "inhoud": "Turinys",
-    "inhoudZonderPaginas": "Puslapių numeriai atsiras, kai atidarysite ataskaitos spausdinio peržiūrą.",
+    "inhoudZonderPaginas": "Puslapių numeriai atsiras, kai atidarysite ataskaitos spaudinio peržiūrą.",
     "breedteAanpassen": "Drag to resize the sidebar (double-click resets, arrow keys nudge)"
   },
   "catalogus": {
@@ -113,20 +113,29 @@
       "cat-algemeen": "Bendra",
       "cat-hout": "Mediena",
       "cat-beton": "Betonas",
+      "rekentaal-samples": "Pavyzdžiai",
+      "cat-rapport": "Ataskaita",
       "cat-tw-rc": "Taiwan codes — Concrete",
       "cat-tw-steel": "Taiwan codes — Steel",
       "cat-tw-civil": "Taiwan codes — Civil & Geotech",
-      "cat-tw-load": "Taiwan codes — Loads",
-      "rekentaal-samples": "Pavyzdžiai",
-      "cat-rapport": "Ataskaita"
+      "cat-tw-load": "Taiwan codes — Loads"
     },
     "modules": {
       "ligger": "Sija (medinė arba plieninė)",
       "balklaag": "Medinė sijinė perdanga",
-      "voorgespannen-heipaal": "Iš anksto įtemptas surenkamas gelžbetoninis polis",
+      "voorgespannen-heipaal": "Iš anksto įtemptas surenkamasis gelžbetoninis polis",
       "tweepaalspoer": "Dviejų polių rostverkas (gelžbetoninis)",
       "doorsnede-spanningen": "Įtempiai skerspjūvyje",
       "rekentaal-demo": "Open CalcSheet Studio demonstracija",
+      "meerpaalspoer": "Rostverkas ant trijų ar keturių polių (gelžbetoninis)",
+      "rapport-h1": "H1 Įvadas",
+      "rapport-h2": "H2 Projekto duomenys",
+      "rapport-h3": "H3 Konstrukcija",
+      "rapport-h4": "H4 Projektavimo prielaidos",
+      "rapport-h5": "H5 Apkrovos",
+      "rapport-h6": "H6 Skaičiavimai",
+      "rapport-voorblad": "Titulinis lapas",
+      "vloer-op-palen": "Pramoninės grindys ant polių (BEM)",
       "tw-rc-beam": "RC rectangular beam (rc112)",
       "tw-rc-column": "RC rectangular column (rc112)",
       "tw-isolated-footing": "RC isolated spread footing (found112 / rc112)",
@@ -146,16 +155,7 @@
       "tw-gravity-retaining-wall": "Gravity retaining wall, plain concrete or masonry (found112 / swc_tech)",
       "tw-backwater-profile": "Open-channel backwater profile, standard step method (swc_tech)",
       "tw-drop-structure": "Vertical drop structure and energy dissipation (hwdrain107)",
-      "tw-storm-sewer": "Storm sewer hydraulics and layout (sewer_std)",
-      "meerpaalspoer": "Rostverkas ant trijų ar keturių polių (gelžbetoninis)",
-      "rapport-h1": "H1 Įvadas",
-      "rapport-h2": "H2 Projekto duomenys",
-      "rapport-h3": "H3 Konstrukcija",
-      "rapport-h4": "H4 Projektavimo prielaidos",
-      "rapport-h5": "H5 Apkrovos",
-      "rapport-h6": "H6 Skaičiavimai",
-      "rapport-voorblad": "Titulinis puslapis",
-      "vloer-op-palen": "Pramoninės grindys ant polių (FEM)"
+      "tw-storm-sewer": "Storm sewer hydraulics and layout (sewer_std)"
     }
   },
   "kiezer": {
@@ -165,20 +165,20 @@
     "tabs": {
       "modules": "Moduliai",
       "bibliotheek": "Biblioteka",
-      "normbestanden": "Normų failai",
+      "normbestanden": "Standartų failai",
       "online": "Internetinė biblioteka"
     },
     "zoekLabel": {
       "modules": "Ieškoti modulio",
       "bibliotheek": "Ieškoti bibliotekoje",
-      "normbestanden": "Ieškoti vietinio normos failo",
+      "normbestanden": "Ieškoti vietinio standarto failo",
       "online": "Ieškoti internetinėje bibliotekoje"
     },
     "zoekPlaceholder": {
       "modules": "Ieškoti modulio…",
       "bibliotheek": "Ieškoti bibliotekoje…",
-      "normbestanden": "Ieškoti vietinio normos failo…",
-      "online": "Ieškoti modulių, normų…"
+      "normbestanden": "Ieškoti vietinio standarto failo…",
+      "online": "Ieškoti modulių, standartų…"
     },
     "nietsGevonden": "Pagal „{{zoek}}“ nieko nerasta.",
     "nietBeschikbaar": "{{naam}} – dar neprieinama",
@@ -215,19 +215,19 @@
     }
   },
   "normen": {
-    "terug": "← Normų failai",
+    "terug": "← Standartų failai",
     "lezerUitleg": "Atidarykite vietinį PDF naujame skirtuke. Jei naršyklė negali rodyti PDF, failą galite atsisiųsti.",
     "pdfOpenen": "Atidaryti PDF ↗",
     "pdfDownloaden": "Atsisiųsti PDF",
-    "uitleg": "Susiekite savo normų PDF failus su numeriu ir leidimu. Failai lieka šios programos vietinėje saugykloje ir į projekto failą neįtraukiami.",
-    "normnummer": "Normos numeris",
+    "uitleg": "Susiekite savo standartų PDF failus su numeriu ir leidimu. Failai lieka šios programos vietinėje saugykloje ir į projekto failą neįtraukiami.",
+    "normnummer": "Standarto numeris",
     "normnummerVoorbeeld": "Pvz., NEN-EN 1990",
     "editie": "Leidimas",
     "editieVoorbeeld": "Metai ir priedas",
     "pdfBestand": "PDF failas",
     "toevoegen": "Pridėti",
-    "geenGevonden": "Normos failas nerastas.",
-    "nogGeen": "Vietinių normų failų dar nesusieta.",
+    "geenGevonden": "Standarto failas nerastas.",
+    "nogGeen": "Vietinių standartų failų dar nesusieta.",
     "openPdf": "Atidaryti PDF",
     "verwijder": "Pašalinti",
     "verwijderLabel": "Pašalinti {{nummer}}",
@@ -257,13 +257,15 @@
   },
   "gegevens": {
     "introGeen": "Šios reikšmės galioja kiekvienam į šį projektą pridėtam lapui. Kiekvienas lapas gali jas naudoti, jų nebeklausdamas.",
-    "intro_one": "Šios reikšmės galioja visiems {{count}} šio projekto lapui. Kiekvienas lapas gali jas naudoti, jų nebeklausdamas.",
+    "intro_one": "Šios reikšmės galioja {{count}} šio projekto lapui. Kiekvienas lapas gali jas naudoti, jų nebeklausdamas.",
+    "intro_few": "Šios reikšmės galioja visiems {{count}} šio projekto lapams. Kiekvienas lapas gali jas naudoti, jų nebeklausdamas.",
+    "intro_many": "Šios reikšmės galioja {{count}} šio projekto lapo. Kiekvienas lapas gali jas naudoti, jų nebeklausdamas.",
     "intro_other": "Šios reikšmės galioja visiems {{count}} šio projekto lapų. Kiekvienas lapas gali jas naudoti, jų nebeklausdamas.",
     "bestand": "Failas",
     "projectnaam": "Projekto pavadinimas (failas)",
     "projectnaamPlaceholder": "Naujas projektas",
-    "projectnaamHint": "Projekto failo pavadinimas ir PDF spausdinio antraštė.",
-    "vervallen": "Šios parinkties nebėra; lapai skaičiuoja su po ja nurodyta reikšme. Pasirinkite reikšmę iš sąrašo, kad ji liktų visam laikui.",
+    "projectnaamHint": "Projekto failo pavadinimas ir PDF spaudinio antraštė.",
+    "vervallen": "Šios parinkties nebėra; lapai skaičiuoja su po ja nurodyta reikšme. Pasirinkite parinktį iš sąrašo, kad tai būtų užfiksuota.",
     "afgeleid": "Išvesta:",
     "kaart": "Žemėlapis – ieškokite adreso arba spustelėkite vietą; vėjo zona tada užpildoma automatiškai",
     "voet": "Lape šiuos pavadinimus galite naudoti tiesiogiai, pavyzdžiui, <code>{{voorbeeld1}}</code> arba <code>{{voorbeeld2}}</code>. Lapas, kuris pats priskiria pavadinimą, pakeičia projekto reikšmę tik tame lape.",
@@ -271,36 +273,36 @@
     "onbekendeKeuze": "{{waarde}} – nežinoma parinktis",
     "eigenKop": "Savi projekto duomenys",
     "eigenUitleg": "Pridėkite tai, kas galioja visam projektui: reikšmę, įvesties lauką, formulę arba tekstą. Čia sukurtas kintamasis galioja kiekviename lape.",
-    "eigenLeeg": "Spustelėkite tuščią vietą, kad ką nors pridėtumėte, pavyzdžiui, ψ_0 = 0.7 arba h_floor = ?{3} m",
+    "eigenLeeg": "Spustelėkite tuščią vietą, kad ką nors pridėtumėte, pavyzdžiui, ψ_0 = 0,7 arba h_floor = ?{3} m",
     "groepen": {
       "eenheden": "Vienetai",
       "rekenwijze": "Skaičiavimo būdas",
       "project": "Projektas",
-      "grondslagen": "Projektavimo prielaidos (NEN-EN 1990 + NB)",
+      "grondslagen": "Projektavimo pagrindai (NEN-EN 1990 + NB)",
       "wind": "Vėjas (NEN-EN 1991-1-4 + NB)",
-      "twGrondslagen": "Basis of design (Taiwan)",
-      "twLocatie": "Site (Taiwan)",
       "land": "Šalis ir standartai",
-      "grondslagenAlgemeen": "Projektavimo pagrindai"
+      "grondslagenAlgemeen": "Projektavimo pagrindai",
+      "twGrondslagen": "Basis of design (Taiwan)",
+      "twLocatie": "Site (Taiwan)"
     },
     "velden": {
       "eenheden": {
         "label": "Vienetų sistema",
-        "hint": "Kiekviena reikšmė rodoma jos dydžio vienetais, taip pat pridėtuose moduliuose ir popieriuje. Keičiasi tik rodymas: rezultatai ir išnaudojimo rodikliai lieka tie patys.",
+        "hint": "Kiekviena reikšmė rodoma jos dydžio vienetais, taip pat pridėtuose moduliuose ir popieriuje. Keičiasi tik rodymas: rezultatai ir išnaudojimo koeficientai lieka tie patys.",
         "opties": {
           "blad": "Kaip parašyta lape",
           "si-mm": "SI (mm)",
           "si-m": "SI (m)",
           "us": "JAV vienetai",
-          "tw-mks": "Taiwan MKS",
-          "eigen": "Savi"
+          "eigen": "Savi",
+          "tw-mks": "Taiwan MKS"
         }
       },
       "rekenwijze": {
         "label": "Skaičiavimo būdas ten, kur etaloninė programa skiriasi",
-        "hint": "Etaloninis skaičiavimas yra šiuo metu mūsų naudojama skaičiavimo programa, todėl jis yra numatytasis; kiekvieną rezultatą galima patikrinti pagal etaloninius lapus. Normos režimas pažymėtose vietose laikosi paties Eurokodo – šios šakos negalima patikrinti pagal etaloną, ji skirta laikui, kai ši programa bus visiškai savarankiška. Pasirinktas atsakymas visada rodomas spausdinyje.",
+        "hint": "Etaloninis skaičiavimas yra šiuo metu mūsų naudojama skaičiavimo programa, todėl jis yra numatytasis; kiekvieną rezultatą galima patikrinti pagal etaloninius lapus. Standarto režimas pažymėtose vietose laikosi paties Eurokodo – šios šakos negalima patikrinti pagal etaloną, ji skirta laikui, kai ši programa bus visiškai savarankiška. Pasirinktas atsakymas visada rodomas spaudinyje.",
         "opties": {
-          "0": "Laikytis normos",
+          "0": "Laikytis standarto",
           "1": "Laikytis etaloninio skaičiavimo (dabartinė praktika)"
         }
       },
@@ -343,7 +345,7 @@
       },
       "DesignLife": {
         "label": "Projektinis eksploatavimo laikas",
-        "hint": "Mažiausios reikšmės pagal NB.1 – 2.1 lentelę. Laikinas statinys priskiriamas 3 klasei, nebent jis naudojamas ne ilgiau kaip 5 metus (1 klasė) arba jo paskirtis atitinka 2 klasę. Apkrovos skaičiuojamos su ne trumpesniu kaip 15 metų baziniu laikotarpiu.",
+        "hint": "Mažiausios reikšmės pagal NB.1 – 2.1 lentelę. Laikinas statinys priskiriamas 3 klasei, nebent jis naudojamas ne ilgiau kaip 5 metus (1 klasė) arba jo paskirtis atitinka 2 klasę. Apkrovos skaičiuojamos su ne trumpesniu kaip 15 metų atskaitiniu laikotarpiu.",
         "opties": {
           "5": "5 metai – 1 klasė: laikini, naudojami ne ilgiau kaip 5 metus",
           "15": "15 metų – 2 klasė: žemės ūkio, pramoniniai su 1 ar 2 aukštais",
@@ -359,7 +361,7 @@
       },
       "windgebied": {
         "label": "Vėjo zona",
-        "hint": "Zonavimas pagal NB 4.2(1) 2 pastabą, v_b0 iš NB.1 lentelės: provincijų ribos, o Šiaurės Olandijoje – horizontali linija ties 52½° šiaurės platumos; I zona yra Šiaurės Olandija į šiaurę nuo jos (įskaitant Den Helderį, Alkmarą, Horną, Hemskerką, Purmerendą). 5 km atstumu nuo ribos v_b0 kinta palaipsniui (NB.1 pav.); zona, kurioje yra vieta, tada yra saugi. Lapas su vėjo apkrova iš to apskaičiuoja q_p, naudodamas lapo bazinį aukštį.",
+        "hint": "Zonavimas pagal NB 4.2(1) 2 pastabą, v_b0 iš NB.1 lentelės: provincijų ribos, o Šiaurės Olandijoje – horizontali linija ties 52½° šiaurės platumos; I zona yra Šiaurės Olandija į šiaurę nuo jos (įskaitant Den Helderį, Alkmarą, Horną, Hemskerką, Purmerendą). 5 km atstumu nuo ribos v_b0 kinta palaipsniui (NB.1 pav.); zonos, kurioje yra vieta, reikšmė tada yra atsargos pusėje. Lapas su vėjo apkrova iš to apskaičiuoja q_p, naudodamas lape nurodytą atskaitinį aukštį.",
         "opties": {
           "1": "I – Vadų salos, Vadų jūra, Eiselio ežeras, Markerio ežeras ir šiaurinė Šiaurės Olandija (v_b0 = 29,5 m/s)",
           "2": "II – likusi Šiaurės Olandija, žemyninės Groningeno ir Fryzijos dalys, Flevolandas, Pietų Olandija, Zelandija (27,0)",
@@ -373,6 +375,18 @@
           "1": "0 – jūra arba pakrantės zona (z₀ = 0,005 · z_min = 1)",
           "2": "II – neužstatyta vietovė (z₀ = 0,2 · z_min = 4)",
           "3": "III – užstatyta vietovė (z₀ = 0,5 · z_min = 7)"
+        }
+      },
+      "land": {
+        "label": "Šalis arba regionas",
+        "hint": "Nustato, kuriuos standartus nurodo ataskaita ir kokių reikšmių ji prašo. Už Nyderlandų ribų vietos reikšmes įvedate patys, su šaltiniu; iš išorinių paslaugų niekas neatsisiunčiama."
+      },
+      "eurocode_generatie": {
+        "label": "Eurokodų karta",
+        "hint": "CEN pirmąją kartą atšaukia ne vėliau kaip 2028-03-30; kuri karta taikoma šiam projektui, nustato nacionalinės taisyklės. Skaičiavimo lapai pagrįsti pirmąja karta.",
+        "opties": {
+          "1": "Pirmoji karta (EN 1990:2002 ir vėlesni)",
+          "2": "Antroji karta (EN 1990:2023 ir vėlesni)"
         }
       },
       "tw_klasse": {
@@ -414,20 +428,9 @@
       "tw_SD1": {
         "label": "Site 1-second design spectral acceleration S_D1",
         "hint": "Seismic code 2.5 (S_D1 = F_v·S_1^D; Taipei basin from 2.7). Same remarks as S_DS."
-      },
-      "land": {
-        "label": "Šalis arba regionas",
-        "hint": "Nustato, kuriuos standartus nurodo ataskaita ir kokių reikšmių ji prašo. Už Nyderlandų ribų vietos reikšmes įvedate patys, su šaltiniu; iš išorinių paslaugų niekas neatsisiunčiama."
-      },
-      "eurocode_generatie": {
-        "label": "Eurokodų karta",
-        "hint": "CEN pirmąją kartą atšaukia ne vėliau kaip 2028-03-30; kuri karta taikoma šiam projektui, nustato nacionalinės taisyklės. Skaičiavimo lapai pagrįsti pirmąja karta.",
-        "opties": {
-          "1": "Pirmoji karta (EN 1990:2002 ir vėlesni)",
-          "2": "Antroji karta (EN 1990:2023 ir vėlesni)"
-        }
       }
     },
+    "jaren": "{{jaren}} m.",
     "eenheden": {
       "eigenEenheden": "Savi vienetai",
       "eigenEenhedenHint": "Prieinami kiekviename šio projekto lape, pavyzdžiui, kipf = 1000 lbf. Lapas gali apibrėžti savus vienetus su .pavadinimas = išraiška.",
@@ -445,7 +448,7 @@
         "kracht": "Jėga",
         "moment": "Momentas",
         "lijnlast": "Linijinė apkrova",
-        "vlakbelasting": "Paviršinė apkrova",
+        "vlakbelasting": "Plotinė apkrova",
         "spanning": "Įtempis ir tamprumo modulis",
         "volumegewicht": "Tūrinis svoris",
         "massa": "Masė"
@@ -454,7 +457,7 @@
       "uitdrukkingVoorbeeld": "1000 lbf"
     },
     "situatie": {
-      "titel": "Statybvietės padėtis",
+      "titel": "Vieta žemėlapyje",
       "hint": "Ieškokite adreso bet kurioje pasaulio vietoje arba spustelėkite žemėlapį, kad padėtumėte žymeklį. Žymeklį galite vilkti. Paieškai, žemėlapiams ir atstumo iki vandens matavimui naudojamos OpenStreetMap paslaugos (Nominatim, žemėlapio plytelės, Overpass); tam adresas arba taškas siunčiamas šioms paslaugoms.",
       "adres": "Adresas arba vietovė",
       "adresVoorbeeld": "Adresas, vietovė arba koordinatės",
@@ -479,18 +482,6 @@
       "erpNietGevonden": "Nepavyko rasti vietos iš ERPNext. Dabartinė vieta lieka.",
       "erpMislukt": "Perimti iš ERPNext nepavyko: {{fout}}. Dabartinė vieta lieka."
     },
-    "euroModules": "Eurocode modules only (Eurocodes + Dutch national annexes)",
-    "euroModulesHint": "The fields below are only read by the four upstream Eurocode sheets (steel/timber beam, timber joist floor, two-pile cap, cross-section stresses). The Taiwan modules (tw-*) do not use them.",
-    "geenGetal": "Not a valid number; sheets calculate with the default {{standaard}} for now.",
-    "twNaarBron": {
-      "aardbeving": "seismic",
-      "wind": "wind"
-    },
-    "twZgOnbekend": "no verified value (0): the wind-load sheet refuses to calculate; enter it in the sheet from table 2.2",
-    "twWindKiezer": "Fill V10 from county and district (suggested values from the open data of the Architecture and Building Research Institute; you can still edit it, and you check it against wind code 2.4 yourself):",
-    "twStad": "County / city",
-    "twGebied": "District",
-    "jaren": "{{jaren}} m.",
     "normen": {
       "kop": "Standartai ir nacionaliniai priedai",
       "uitleg": "Užfiksuokite, kuris kiekvieno standarto leidimas ir kuris nacionalinis priedas galioja šiam projektui. Jie rodomi tituliniame lape ir kiekvieno lapo, kuriame minimas standartas, antraštėje. Programa pati jokio leidimo neįrašo.",
@@ -498,12 +489,14 @@
       "norm": "Standartas",
       "editie": "Leidimas",
       "nb": "Nacionalinis priedas",
-      "normVoorbeeld": "pvz., LST EN 1995-1-1",
+      "normVoorbeeld": "pvz., NEN-EN 1995-1-1",
       "editieVoorbeeld": "pvz., 2005+C1:2006+A1:2008",
-      "nbVoorbeeld": "pvz., NA:2013",
+      "nbVoorbeeld": "pvz., NB:2013",
       "verwijder": "Pašalinti",
       "erbij": "Pridėti standartą",
       "uitBladen_one": "Iš lapų ({{count}} standartas)",
+      "uitBladen_few": "Iš lapų ({{count}} standartai)",
+      "uitBladen_many": "Iš lapų ({{count}} standarto)",
       "uitBladen_other": "Iš lapų ({{count}} standartų)",
       "uitBladenGeen": "Kiekvienas lapuose minimas Eurokodas jau yra sąraše",
       "leeg": "Standartų dar neužfiksuota. Spaudinyje tada nurodoma, kad leidimai ir nacionaliniai priedai neužfiksuoti.",
@@ -518,22 +511,29 @@
         "metselwerk": "Mūras",
         "funderingen": "Pamatai",
         "overig": "Kita"
-      },
-      "uitBladen_few": "Iš lapų ({{count}} standartai)",
-      "uitBladen_many": "Iš lapų ({{count}} standarto)"
+      }
     },
-    "intro_few": "Šios reikšmės galioja visiems {{count}} šio projekto lapams. Kiekvienas lapas gali jas naudoti, jų nebeklausdamas.",
-    "intro_many": "Šios reikšmės galioja visiems {{count}} šio projekto lapo. Kiekvienas lapas gali jas naudoti, jų nebeklausdamas."
+    "euroModules": "Eurocode modules only (Eurocodes + Dutch national annexes)",
+    "euroModulesHint": "The fields below are only read by the four upstream Eurocode sheets (steel/timber beam, timber joist floor, two-pile cap, cross-section stresses). The Taiwan modules (tw-*) do not use them.",
+    "geenGetal": "Not a valid number; sheets calculate with the default {{standaard}} for now.",
+    "twNaarBron": {
+      "aardbeving": "seismic",
+      "wind": "wind"
+    },
+    "twZgOnbekend": "no verified value (0): the wind-load sheet refuses to calculate; enter it in the sheet from table 2.2",
+    "twWindKiezer": "Fill V10 from county and district (suggested values from the open data of the Architecture and Building Research Institute; you can still edit it, and you check it against wind code 2.4 yourself):",
+    "twStad": "County / city",
+    "twGebied": "District"
   },
   "windkaart": {
     "nietGevonden": "Adresas Nyderlanduose nerastas.",
     "geocodeFout": "Geokodavimo klaida: {{fout}}",
-    "puntOpKaart": "taškas žemėlapyje, {{lat}}° Š {{lng}}° R",
+    "puntOpKaart": "taškas žemėlapyje, {{lat}}° š. pl. {{lng}}° r. ilg.",
     "placeholder": "Adresas arba vietovė Nyderlanduose – pvz., „Rokin 100, Amsterdam“",
     "bezig": "Ieškoma…",
     "zoek": "Ieškoti",
     "windgebied": "Vėjo zona {{gebied}}",
-    "overgang": "{{afstand}} km nuo ribos su {{gebied}} zona: NB.2 pav. pereinamojoje zonoje leidžiama v<sub>b,0</sub> = {{vb0}} m/s. Lapai skaičiuoja su zonos reikšme, saugiąja puse.",
+    "overgang": "{{afstand}} km nuo ribos su {{gebied}} zona: NB.2 pav. pereinamojoje zonoje leidžiama v<sub>b,0</sub> = {{vb0}} m/s. Lapai skaičiuoja su zonos reikšme – atsargos pusėje.",
     "buitenGebieden": "Vieta rasta, bet ji yra už apibrėžtų daugiakampių ribų – pasirinkite rankiniu būdu projekto duomenyse.",
     "gebiedTooltip": "{{naam}} – {{gebied}} zona",
     "geenGebied": "Zona nenustatyta",
@@ -545,7 +545,7 @@
     "legenda": {
       "1": "I – šiaurinė pakrantė ir ežerai",
       "2": "II – likusi pakrantė",
-      "3": "III – žemyno gilumoje"
+      "3": "III – šalies vidinė dalis"
     },
     "bron": "Zonavimas pagal NEN-EN 1991-1-4 nacionalinio priedo NB.1 pav.: provincijų ribos, o Šiaurės Olandijoje – horizontali linija ties 52½° šiaurės platumos. Spustelėkite žemėlapį, kad pasirinktumėte vietą."
   },
@@ -563,7 +563,7 @@
     "status": {
       "voldoet": "tenkina",
       "voldoet_niet": "netenkina",
-      "geen_oordeel": "be įvertinimo",
+      "geen_oordeel": "be išvados",
       "niet_doorgerekend": "neapskaičiuota"
     }
   },
@@ -573,40 +573,40 @@
     "invoer": "Įvestis",
     "uitwerking": "Išvestis",
     "regels_one": "{{count}} eilutė",
-    "regels_other": "{{count}} eilučių",
     "regels_few": "{{count}} eilutės",
-    "regels_many": "{{count}} eilutės"
+    "regels_many": "{{count}} eilutės",
+    "regels_other": "{{count}} eilučių"
   },
   "pdf": {
     "toevoegenUitleg": "Pridėkite PDF failą į projektą kaip lapą; jis užima vietą ataskaitos skyriuje Skaičiavimai. BEM modeliui: eksportuokite ataskaitą kaip PDF programoje Open FEM Studio ir pridėkite ją.",
     "kiesTitel": "Pridėti PDF – BEM modeliui: ataskaitos PDF iš Open FEM Studio",
     "filter": "PDF failai",
     "geenPdf": "„{{naam}}“ nėra PDF failas.",
-    "groot": "„{{naam}}“ dydis yra {{grootte}}. PDF saugomas projekto faile, kuris tampa bent tokio pat dydžio ir lėčiau atidaromas bei įrašomas. Vis tiek pridėti?",
+    "groot": "„{{naam}}“ dydis yra {{grootte}}. PDF saugomas projekto faile, kuris tampa bent tokio pat dydžio ir lėčiau atidaromas bei išsaugomas. Vis tiek pridėti?",
     "lezenMislukt": "Nepavyko perskaityti PDF: {{fout}}",
     "tab": "PDF",
     "paneel": "PDF",
     "rij": "PDF priedas – {{bestand}}",
     "paginas_one": "{{count}} puslapis",
+    "paginas_few": "{{count}} puslapiai",
+    "paginas_many": "{{count}} puslapio",
     "paginas_other": "{{count}} puslapių",
     "pagina": "{{nummer}} puslapis",
     "laden": "Įkeliamas PDF…",
     "paginaLaden": "Įkeliamas {{nummer}} puslapis…",
-    "paginaMislukt": "Nepavyko nupiešti {{nummer}} puslapio.",
+    "paginaMislukt": "Nepavyko atvaizduoti {{nummer}} puslapio.",
     "fout": "Nepavyko perskaityti PDF failo: {{fout}}",
     "ontbreekt": "Šis PDF lapas neturi failo. Pasirinkite jį mygtuku Pakeisti…",
     "vervangen": "Pakeisti…",
     "vervangenUitleg": "Pasirinkite kitą PDF failą šiam lapui, pavyzdžiui, naują BEM ataskaitos eksportą. Pavadinimas, padėtis ir pastabos ataskaitoje lieka tokie patys.",
-    "nietOpTijd": "PDF lapai nebuvo laiku nupiešti; spausdinimas atšauktas.",
-    "opslaanTitel": "Įrašyti ataskaitą kaip PDF",
+    "nietOpTijd": "PDF lapai nebuvo laiku atvaizduoti; spausdinimas nutrauktas.",
+    "opslaanTitel": "Išsaugoti ataskaitą kaip PDF",
     "schrijven": "Kuriamas PDF…",
-    "geschreven": "PDF įrašytas: {{bestand}}",
-    "schrijvenMislukt": "PDF nebuvo įrašytas į {{pad}}. Ar tas failas atidarytas kitoje programoje?\n\nDabar atsidarys spausdinimo dialogas; jame galite pasirinkti kitą vietą.\n\nTechninis pranešimas: {{fout}}",
+    "geschreven": "PDF išsaugotas: {{bestand}}",
+    "schrijvenMislukt": "PDF nebuvo išsaugotas į {{pad}}. Ar tas failas atidarytas kitoje programoje?\n\nDabar atsidarys spausdinimo dialogo langas; jame galite pasirinkti kitą vietą.\n\nTechninis pranešimas: {{fout}}",
     "vervangenAantekeningen": "Šiame lape yra pastabų. Jos priklauso šiam PDF ir bus pašalintos jį pakeitus. Vis tiek pakeisti?",
     "allesWissenVraag": "Išvalyti visas šio lapo pastabas?",
-    "tekstVeld": "Pastaba",
-    "paginas_few": "{{count}} puslapiai",
-    "paginas_many": "{{count}} puslapio"
+    "tekstVeld": "Pastaba"
   },
   "spreadsheet": {
     "toevoegenUitleg": "Pridėkite į projektą tuščią skaičiuoklę kaip lapą – armatūros specifikacijai ar kiekių žiniaraščiui. Ji užima vietą ataskaitos skyriuje Skaičiavimai.",
@@ -615,7 +615,7 @@
     "kiesTitel": "Pasirinkite XLSX failą",
     "filter": "XLSX darbaknygės",
     "geenWerkmap": "„{{naam}}“ nėra XLSX failas.",
-    "groot": "„{{naam}}“ dydis yra {{grootte}}. Darbaknygė saugoma projekto faile, kuris tampa bent tokio pat dydžio ir lėčiau atidaromas bei įrašomas. Vis tiek pridėti?",
+    "groot": "„{{naam}}“ dydis yra {{grootte}}. Darbaknygė saugoma projekto faile, kuris tampa bent tokio pat dydžio ir lėčiau atidaromas bei išsaugomas. Vis tiek pridėti?",
     "lezenMislukt": "Nepavyko perskaityti darbaknygės: {{fout}}",
     "schrijvenMislukt": "Nepavyko įrašyti darbaknygės: {{fout}}",
     "tab": "Skaičiuoklė",
@@ -652,14 +652,14 @@
   },
   "markdown": {
     "toevoegen": "Pridėti Markdown",
-    "toevoegenUitleg": "Pridėkite į projektą tuščią Markdown tekstą kaip lapą – pastabai ar paaiškinimui. Ataskaitoje jis užima vietą skyriuje Skaičiavimai, ataskaitos maketu.",
+    "toevoegenUitleg": "Pridėkite į projektą tuščią Markdown tekstą kaip lapą – pastabai ar paaiškinimui. Ataskaitoje jis rodomas savo vietoje skyriuje „Skaičiavimai“, ataskaitos formatu.",
     "importeren": "Importuoti Markdown…",
     "importerenUitleg": "Pridėkite esamą .md failą į projektą kaip lapą. Tekstas ir šalia esantys paveikslėliai įtraukiami į projekto failą.",
     "nieuweNaam": "Markdown",
     "kiesTitel": "Pasirinkite Markdown failą",
     "filter": "Markdown failai",
     "geenTekst": "„{{naam}}“ nėra tekstinis failas.",
-    "groot": "„{{naam}}“ dydis yra {{grootte}}. Tekstas įtraukiamas į projekto failą, kuris tampa bent tokio dydžio ir lėčiau atidaromas bei įrašomas. Vis tiek pridėti?",
+    "groot": "„{{naam}}“ dydis yra {{grootte}}. Tekstas įtraukiamas į projekto failą, kuris tampa bent tokio pat dydžio ir lėčiau atidaromas bei išsaugomas. Vis tiek pridėti?",
     "lezenMislukt": "Nepavyko importuoti Markdown: {{fout}}",
     "schrijvenMislukt": "Nepavyko eksportuoti Markdown: {{fout}}",
     "tab": "Markdown",
@@ -677,6 +677,7 @@
     "toevoegenUitleg": "Pridėkite į projektą tuščią drobę kaip lapą: formulės kaip atskiri vienetai, laisvai išdėstyti puslapyje. Skaičiuojama iš viršaus į apačią, o tame pačiame aukštyje – iš kairės į dešinę.",
     "nieuweNaam": "Drobė",
     "tab": "Drobė",
+    "rekenbladUitleg": "Šis lapas drobėje: dalys tarp antraščių kaip blokai vienas po kito. Perkėlus ar pakeitus bloką, jų vietos įrašomos į skaičiavimo tekstą; rezultatai nesikeičia, kol nesikeičia tvarka.",
     "paneel": "Drobė",
     "rij": "Drobės lapas: formulės, laisvai išdėstytos puslapyje",
     "uitleg": "Spustelėkite tuščią vietą, kad padėtumėte formulę.",
@@ -685,8 +686,7 @@
     "eenheidUitleg": "Spustelėkite, kad redaguotumėte, vilkite, kad perkeltumėte.",
     "overDeVouw": "Čia nebetelpa puslapyje: popieriuje šis vienetas prasideda kitame puslapyje.",
     "verwijderen": "Ištrinti vienetą",
-    "pagina": "{{nummer}} puslapis",
-    "rekenbladUitleg": "Šis lapas drobėje: dalys tarp antraščių kaip blokai vienas po kito. Perkėlus ar pakeitus bloką, jų vietos įrašomos į skaičiavimo tekstą; rezultatai nesikeičia, kol nesikeičia tvarka."
+    "pagina": "{{nummer}} puslapis"
   },
   "lastblok": {
     "omschrijving": "Aprašymas",
@@ -700,7 +700,7 @@
     "naam": "Pavadinimas",
     "naamVoorbeeld": "Pavadinimas, pvz., Sija L1 ties 2 ašimi",
     "symbool": "Simbolis",
-    "symboolUitleg": "Likusi lapo dalis tęsia su šiuo simboliu: q_1 – visa apkrova, q_1,G – nuolatinė, q_1,Q – kintamoji dalis",
+    "symboolUitleg": "Likusi lapo dalis toliau skaičiuoja su šiuo simboliu: q_1 – visa apkrova, q_1,G – nuolatinė, q_1,Q – kintamoji dalis",
     "soort": "Apkrovos tipas",
     "lijn": "Linijinė apkrova (kN/m)",
     "punt": "Sutelktoji apkrova (kN)",
@@ -721,20 +721,22 @@
     "alsTekstUitleg": "Tęsti skaičiavimo kalba tam, ko ši forma negali atlikti",
     "verwijder": "Pašalinti",
     "klaar": "Atlikta",
-    "geenBronnen": "Ataskaitos 5 skyriuje dar nėra apkrovų. Pridėkite jas ten skiltyje Nuolatinės apkrovos arba įveskite savą reikšmę.",
+    "geenBronnen": "Ataskaitos 5 skyriuje dar nėra apkrovų. Pridėkite jas ten skiltyje „Nuolatinės apkrovos“ arba įveskite savą reikšmę.",
     "eigenVoorbeeld": "25 kN/m^3*0.2 m",
     "maatLijnVoorbeeld": "3.6 m",
     "maatPuntVoorbeeld": "12 m^2"
   },
   "graaf": {
-    "toevoegenUitleg": "Pridėkite į projektą skaičiavimą kaip mazgų ir jungčių grafą su 3D peržiūra fone. Jis užima vietą ataskaitos skyriuje Skaičiavimai.",
+    "toevoegenUitleg": "Pridėkite į projektą skaičiavimą kaip mazgų ir jungčių grafą su 3D peržiūra fone. Ataskaitoje jis rodomas savo vietoje skyriuje „Skaičiavimai“.",
     "nieuweNaam": "Grafo lapas",
     "tab": "Grafo lapas",
     "paneel": "Grafo lapas",
     "rij": "Grafo lapas – perskaičiuojamas savaime",
     "info": "Mazgų: {{nodes}} · jungčių: {{verbindingen}}",
     "hint": "Dukart spustelėti: pridėti mazgą · Dešinysis spustelėjimas: meniu · Vilkti tuščioje vietoje: pažymėti (Shift: pridėti) · Ctrl+spustelėti: pridėti mazgą · Alt+vilkti: sukti 3D · Vilkti dešiniuoju ar viduriniu mygtuku: slinkti · Ratukas: mastelis · Ctrl+C/V/D: kopijuoti, įklijuoti, dubliuoti · Ctrl+G: grupuoti · T: tekstas · Delete: pašalinti",
-    "leeg": "Dukart spustelėkite drobę, kad pridėtumėte mazgą, ir vilkite nuo išvesties prie įvesties, kad sujungtumėte.",
+    "draaien": "Sukti 3D",
+    "draaienUitleg": "Įjungta: vilkimas tuščioje vietoje suka 3D peržiūrą. Išjungta: vilkimas brėžia rėmelį mazgams pažymėti; tada sukama su Alt+vilkimu.",
+    "leeg": "Dukart spustelėkite darbo lauką, kad pridėtumėte mazgą, ir vilkite nuo išvesties prie įvesties, kad sujungtumėte.",
     "voorbeeldLaden": "Įkelti pavyzdinį grafą",
     "nodeToevoegen": "Pridėti mazgą",
     "passend": "Rodyti visus mazgus",
@@ -742,15 +744,19 @@
     "passend3dUitleg": "Grąžinti 3D peržiūrą į pradinį vaizdo tašką, kad matytųsi visa geometrija.",
     "zoeken": "Ieškoti mazgo…",
     "geenTreffers": "Mazgas nerastas.",
-    "hernoemen": "Dukart spustelėkite, kad pervardytumėte",
+    "hernoemen": "Dukart spustelėkite, kad pervadintumėte",
     "verwijderen": "Ištrinti mazgą",
     "veldLeeg": "reikšmė",
     "geheelAan": "Gauna visą sąrašą kaip vektorių. Spustelėkite, kad skaičiuotų kiekvienam elementui atskirai.",
     "geheelUit": "Skaičiuoja kiekvienam sąrašo elementui atskirai. Spustelėkite, kad gautų visą sąrašą kaip vektorių.",
     "onbekend": "Šis mazgas yra iš naujesnės versijos; jis išsaugomas, bet čia neskaičiuoja.",
     "lijst_one": "sąrašas · {{count}} elementas",
+    "lijst_few": "sąrašas · {{count}} elementai",
+    "lijst_many": "sąrašas · {{count}} elemento",
     "lijst_other": "sąrašas · {{count}} elementų",
     "meer_one": "… ir dar {{count}}",
+    "meer_few": "… ir dar {{count}}",
+    "meer_many": "… ir dar {{count}}",
     "meer_other": "… ir dar {{count}}",
     "getal": {
       "eenheid": "vienetas",
@@ -759,6 +765,63 @@
       "stap": "žingsnis",
       "schuif": "Rodyti arba slėpti slankiklį ir ribas"
     },
+    "menu": {
+      "keuze_one": "{{count}} mazgas",
+      "keuze_few": "{{count}} mazgai",
+      "keuze_many": "{{count}} mazgo",
+      "keuze_other": "{{count}} mazgų",
+      "hernoemen": "Pervadinti",
+      "uitkomstTonen": "Rodyti rezultatą",
+      "uitkomstVerbergen": "Slėpti rezultatą",
+      "uitschakelen": "Išjungti",
+      "inschakelen": "Įjungti",
+      "dupliceren": "Dubliuoti",
+      "uitleg": "Apie šį mazgą",
+      "verwijderen": "Ištrinti",
+      "labelTonen": "Rodyti reikšmę ant linijos",
+      "labelVerbergen": "Slėpti reikšmę ant linijos",
+      "ertussen": "Įterpti mazgą",
+      "lijnWeg": "Ištrinti jungtį",
+      "nodeToevoegen": "Pridėti mazgą",
+      "plakken": "Įklijuoti",
+      "allesKiezen": "Pažymėti viską",
+      "passend": "Sutalpinti vaizde",
+      "groeperen": "Grupuoti",
+      "tekstHier": "Tekstas čia",
+      "opheffen": "Išgrupuoti",
+      "metInhoudWeg": "Ištrinti su turiniu",
+      "tekstBewerken": "Redaguoti"
+    },
+    "groep": {
+      "nieuw": "Grupė",
+      "inklappen": "Suskleisti",
+      "uitklappen": "Išskleisti",
+      "leden_one": "{{count}} dalis",
+      "leden_few": "{{count}} dalys",
+      "leden_many": "{{count}} dalies",
+      "leden_other": "{{count}} dalių"
+    },
+    "tekstblok": {
+      "titel": "Pavadinimas",
+      "tekst": "Tekstas, pavyzdžiui, prielaida",
+      "breedte": "Vilkite, kad pakeistumėte plotį"
+    },
+    "catalogus": {
+      "titel": "Mazgų katalogas",
+      "wissel": "Rodyti arba slėpti katalogą (Ctrl+F ieško)",
+      "recent": "Paskutiniai",
+      "alle": "Visi mazgai",
+      "groep": {
+        "invoer": "Įvestis",
+        "reken": "Skaičiavimas",
+        "logica": "Logika",
+        "lijst": "Sąrašai",
+        "tekst": "Tekstas",
+        "geometrie": "Geometrija"
+      }
+    },
+    "uitkomstTonen": "Rodyti rezultatą (H)",
+    "uitkomstVerbergen": "Slėpti rezultatą (H)",
     "soort": {
       "getal": "Skaičius",
       "tekst": "Tekstas",
@@ -784,8 +847,8 @@
       "sorteren": "Rikiuoti",
       "plat": "Išlyginti",
       "opschonen": "Išvalyti",
-      "nemen": "Paimti elementus",
-      "overslaan": "Praleisti elementus",
+      "nemen": "Paimti pirmuosius",
+      "overslaan": "Praleisti pirmuosius",
       "lijstenSamen": "Sujungti sąrašus",
       "lijstBevat": "Sąraše yra",
       "isLeeg": "Sąrašas tuščias",
@@ -799,7 +862,7 @@
       "delen": "Dalyti",
       "rest": "Liekana",
       "macht": "Laipsnis",
-      "absoluut": "Modulis",
+      "absoluut": "Absoliučioji reikšmė",
       "wortel": "Kvadratinė šaknis",
       "afronden": "Apvalinti",
       "omlaag": "Apvalinti žemyn",
@@ -812,10 +875,10 @@
       "pi": "Pi",
       "gelijk": "Lygu",
       "ongelijk": "Nelygu",
-      "kleiner": "Mažiau už",
-      "groter": "Daugiau už",
-      "kleinerGelijk": "Mažiau arba lygu",
-      "groterGelijk": "Daugiau arba lygu",
+      "kleiner": "Mažesnis už",
+      "groter": "Didesnis už",
+      "kleinerGelijk": "Mažesnis arba lygus",
+      "groterGelijk": "Didesnis arba lygus",
       "en": "Ir",
       "of": "Arba",
       "niet": "Ne",
@@ -826,7 +889,7 @@
       "hoofdletters": "Didžiosiomis raidėmis",
       "kleineLetters": "Mažosiomis raidėmis",
       "tekstBevat": "Tekste yra",
-      "begintMet": "Prasideda",
+      "begintMet": "Tekstas prasideda",
       "vervangen": "Pakeisti tekstą",
       "splitsen": "Skaidyti tekstą",
       "naarTekst": "Į tekstą",
@@ -876,7 +939,7 @@
       "vermenigvuldigen": "a · b, su vienetais",
       "delen": "a / b, su vienetais",
       "rest": "Kas lieka a padalijus iš b",
-      "macht": "a laipsniu b",
+      "macht": "a pakelta laipsniu b",
       "absoluut": "Reikšmė be ženklo",
       "wortel": "Kvadratinė šaknis",
       "afronden": "Iki artimiausio sveikojo skaičiaus",
@@ -887,16 +950,16 @@
       "sinus": "Skaičius be vieneto laikomas laipsniais",
       "cosinus": "Skaičius be vieneto laikomas laipsniais",
       "tangens": "Skaičius be vieneto laikomas laipsniais",
-      "pi": "3.14159…",
+      "pi": "3,14159…",
       "gelijk": "Ar a lygu b?",
       "ongelijk": "Ar a skiriasi nuo b?",
-      "kleiner": "Ar a mažiau už b?",
-      "groter": "Ar a daugiau už b?",
-      "kleinerGelijk": "Ar a ne daugiau kaip b?",
-      "groterGelijk": "Ar a ne mažiau kaip b?",
+      "kleiner": "Ar a mažesnis už b?",
+      "groter": "Ar a didesnis už b?",
+      "kleinerGelijk": "Ar a ne didesnis už b?",
+      "groterGelijk": "Ar a ne mažesnis už b?",
       "en": "Ar a ir b abu teisingi?",
       "of": "Ar a arba b teisingas?",
-      "niet": "Priešinga teisingai arba klaidingai reikšmė",
+      "niet": "Reikšmės „teisinga“ arba „klaidinga“ priešingybė",
       "als": "Pagal sąlygą pasirenka vieną iš dviejų reikšmių",
       "tekstenSamen": "Du tekstai vienas po kito",
       "tekstenMetScheider": "Du tekstai su kažkuo tarp jų",
@@ -945,17 +1008,18 @@
       "voorwaarde": "sąlyga",
       "dan": "tada",
       "anders": "kitaip",
-      "zoek": "ieškoti",
+      "zoek": "ieškoma",
       "door": "kuo",
       "scheider": "skirtukas",
       "masker": "kaukė",
-      "in": "į",
-      "buiten": "iš"
+      "in": "atitinka",
+      "buiten": "neatitinka"
     },
     "fout": {
       "cirkel": "Šis mazgas yra ciklo dalis: jo rezultatas priklauso nuo jo paties.",
       "ingangOntbreekt": "Trūksta įvesties {{naam}}.",
       "ingangZonderWaarde": "Įvestis {{naam}} neturi reikšmės: ankstesnis mazgas neskaičiuoja.",
+      "uitgeschakeld": "Išjungtas: šis mazgas neskaičiuoja.",
       "uitgangZonderWaarde": "Išvestis {{naam}} neturi reikšmės.",
       "veld": "{{naam}}: {{tekst}}",
       "reken": "{{tekst}}",
@@ -978,8 +1042,7 @@
       "lijstLeeg": "Sąrašas tuščias.",
       "maskerLengte": "Sąraše yra {{lijst}} elementų, o kaukėje – {{masker}}.",
       "geenLijn": "Tai turi būti linija arba sija.",
-      "nietOvergenomen": "Neperimta iš failo: {{bron}}. Pakeiskite šį mazgą mazgu iš meniu.",
-      "uitgeschakeld": "Išjungtas: šis mazgas neskaičiuoja."
+      "nietOvergenomen": "Neperimta iš failo: {{bron}}. Pakeiskite šį mazgą mazgu iš meniu."
     },
     "voorbeeld": {
       "aantalVelden": "Tarpatramių skaičius",
@@ -1001,78 +1064,15 @@
     "import": {
       "filter": "Grafo failas",
       "geenJson": "Šio failo negalima perskaityti: tai netinkamas JSON.",
-      "oudeIndeling": "Šis failas yra senuoju XML formatu. Pirmiausia įrašykite jį naujesne programos, iš kurios jis kilęs, versija.",
+      "oudeIndeling": "Šis failas yra senojo XML formato. Pirmiausia išsaugokite jį naujesne programos, iš kurios jis kilęs, versija.",
       "geenGraaf": "Šiame faile nėra grafo.",
-      "teGroot": "Šis failas per didelis importuoti.",
+      "teGroot": "Šis failas per didelis, kad jį būtų galima importuoti.",
       "mislukt": "Importuoti nepavyko: {{fout}}",
       "verslag": "Skaičiuojančių mazgų: {{overgenomen}}. Neperimtų mazgų tipų: {{niet}}; jie yra grafe su pranešimu: {{namen}}."
-    },
-    "draaien": "Sukti 3D",
-    "draaienUitleg": "Įjungta: vilkimas tuščioje vietoje suka 3D peržiūrą. Išjungta: vilkimas brėžia rėmelį mazgams pažymėti; tada sukama su Alt+vilkimu.",
-    "menu": {
-      "keuze_one": "{{count}} mazgas",
-      "keuze_other": "{{count}} mazgų",
-      "hernoemen": "Pervadinti",
-      "uitkomstTonen": "Rodyti rezultatą",
-      "uitkomstVerbergen": "Slėpti rezultatą",
-      "uitschakelen": "Išjungti",
-      "inschakelen": "Įjungti",
-      "dupliceren": "Dubliuoti",
-      "uitleg": "Apie šį mazgą",
-      "verwijderen": "Ištrinti",
-      "labelTonen": "Rodyti reikšmę ant linijos",
-      "labelVerbergen": "Slėpti reikšmę ant linijos",
-      "ertussen": "Įterpti mazgą",
-      "lijnWeg": "Ištrinti jungtį",
-      "nodeToevoegen": "Pridėti mazgą",
-      "plakken": "Įklijuoti",
-      "allesKiezen": "Pažymėti viską",
-      "passend": "Talpinti į vaizdą",
-      "groeperen": "Grupuoti",
-      "tekstHier": "Tekstas čia",
-      "opheffen": "Išgrupuoti",
-      "metInhoudWeg": "Ištrinti su turiniu",
-      "tekstBewerken": "Redaguoti",
-      "keuze_few": "{{count}} mazgai",
-      "keuze_many": "{{count}} mazgo"
-    },
-    "groep": {
-      "nieuw": "Grupė",
-      "inklappen": "Suskleisti",
-      "uitklappen": "Išskleisti",
-      "leden_one": "{{count}} dalis",
-      "leden_other": "{{count}} dalių",
-      "leden_few": "{{count}} dalys",
-      "leden_many": "{{count}} dalies"
-    },
-    "tekstblok": {
-      "titel": "Pavadinimas",
-      "tekst": "Tekstas, pavyzdžiui, prielaida",
-      "breedte": "Vilkite, kad pakeistumėte plotį"
-    },
-    "catalogus": {
-      "titel": "Mazgų katalogas",
-      "wissel": "Rodyti arba slėpti katalogą (Ctrl+F ieško)",
-      "recent": "Naujausi",
-      "alle": "Visi mazgai",
-      "groep": {
-        "invoer": "Įvestis",
-        "reken": "Skaičiavimas",
-        "logica": "Logika",
-        "lijst": "Sąrašai",
-        "tekst": "Tekstas",
-        "geometrie": "Geometrija"
-      }
-    },
-    "uitkomstTonen": "Rodyti rezultatą (H)",
-    "uitkomstVerbergen": "Slėpti rezultatą (H)",
-    "lijst_few": "sąrašas · {{count}} elementai",
-    "lijst_many": "sąrašas · {{count}} elemento",
-    "meer_few": "… ir dar {{count}}",
-    "meer_many": "… ir dar {{count}}"
+    }
   },
   "jupyter": {
-    "toevoegenUitleg": "Pridėkite į projektą atskirą darbo aplanką su užrašų knygelėmis, Python scenarijais ir duomenų failais kaip lapą. Python veikia izoliuotai programos viduje; nieko diegti nereikia. Popieriuje gaunate užrašų knygeles su jų įrašyta išvestimi.",
+    "toevoegenUitleg": "Pridėkite į projektą atskirą darbo aplanką su užrašų knygelėmis, Python scenarijais ir duomenų failais kaip lapą. Python veikia izoliuotai programos viduje; nieko diegti nereikia. Popieriuje gaunate užrašų knygeles su jų išsaugota išvestimi.",
     "importerenUitleg": "Pridėkite esamas užrašų knygeles (.ipynb), Python scenarijus (.py) arba supakuotą darbo aplanką (.zip) kaip naują Jupyter lapą. Failai įtraukiami į projekto failą. Niekas nevykdoma, kol patys nepaleisite.",
     "nieuweNaam": "Jupyter",
     "kiesTitel": "Pasirinkite failus",
@@ -1088,9 +1088,9 @@
     "stil": "Python aplinka nereaguoja. Projektas išlaiko paskutinę gautą būseną.",
     "opnieuwLaden": "Įkelti iš naujo",
     "alleenDesktop": "Python aplinka veikia tik darbalaukio programoje.",
-    "geenOmgeving": "Nepavyko paleisti Python aplinkos: {{fout}}. Šio lapo failai ir išvestis lieka įrašyti ir vis tiek patenka į popierių.",
+    "geenOmgeving": "Nepavyko paleisti Python aplinkos: {{fout}}. Šio lapo failai ir išvestis lieka išsaugoti ir, kaip įprasta, spausdinami.",
     "metCode": "Kodas popieriuje",
-    "metCodeUitleg": "Ar langelių kodas patenka į popierių, ar tik tekstas ir išvestis?",
+    "metCodeUitleg": "Ar langelių kodas taip pat spausdinamas, ar tik tekstas ir išvestis?",
     "automatisch": "Vykdyti automatiškai",
     "automatischUitleg": "Iš naujo vykdo visus langelius, kai tik pakeičiate kodą. Atidarius projektą niekas nevykdoma: vykdymas prasideda nuo pirmojo jūsų pakeitimo.",
     "inlezen": "Pridėti failų…",
@@ -1099,7 +1099,7 @@
     "exporterenUitleg": "Įrašyti šį darbo aplanką į atskirą ZIP failą.",
     "start": {
       "kop": "Užrašų knygelė",
-      "uitleg": "Langelį vykdykite klavišais Shift+Enter. Numpy, scipy, pandas ir matplotlib paruošti. Šio darbo aplanko failus galima tiesiog atidaryti ir importuoti Python kalba.",
+      "uitleg": "Langelį vykdykite klavišais Shift+Enter. Numpy, scipy, pandas ir matplotlib paruošti. Šio darbo aplanko failus galima tiesiog atidaryti ir importuoti iš Python.",
       "titel": "Pavyzdys"
     },
     "kiezer": {
@@ -1108,19 +1108,19 @@
   },
   "welkom": {
     "titel": "Sveiki atvykę į Open CalcSheet Studio",
-    "intro": "Konstrukcijų skaičiavimai kaip skaitomi lapai: jūs rašote skaičiavimą, programa jį išsamiai apskaičiuoja, nubraižo ir sudaro konstrukcijų ataskaitą.",
+    "intro": "Konstrukcijų skaičiavimai kaip aiškiai skaitomi skaičiavimo lapai: jūs rašote skaičiavimą, programa jį apskaičiuoja, nubraižo ir sudaro konstrukcijų skaičiavimo ataskaitą.",
     "stap": {
       "project": {
         "titel": "Projekto duomenys",
-        "uitleg": "Pasekmių klasė, vėjo zona ir projekto informacija: užpildykite vieną kartą, juos naudoja kiekvienas lapas."
+        "uitleg": "Pasekmių klasė, vėjo zona ir projekto duomenys: užpildykite vieną kartą, juos naudoja kiekvienas lapas."
       },
       "bladen": {
         "titel": "Lapai",
-        "uitleg": "Pridėkite modulį arba tuščią lapą. Kodas, parametrinis vaizdas ir išsamus skaičiavimas rodomi greta."
+        "uitleg": "Pridėkite modulį arba tuščią lapą. Kodas, parametrinis vaizdas ir išvestis rodomi greta."
       },
       "rapport": {
         "titel": "Ataskaita",
-        "uitleg": "Skyriai, lapai ir priedai kartu vienoje konstrukcijų ataskaitoje – spausdinta arba PDF formatu."
+        "uitleg": "Skyriai, lapai ir priedai kartu vienoje konstrukcijų skaičiavimo ataskaitoje – išspausdintoje arba PDF formatu."
       }
     },
     "syntaxKop": "Skaičiavimo kalba trumpai",
@@ -1135,13 +1135,13 @@
       "tekening": "Brėžinys (SVG), taip pat parametrinis",
       "kopVoorbeeld": "# 1. Įvestis"
     },
-    "syntaxNoot": "Kiekvienas elementas yra juostos skirtuke Skaičiavimo kalba; skiltyje Pagalba paaiškinti visi.",
+    "syntaxNoot": "Visa tai taip pat rasite kaip mygtukus juostos skirtuke „Skaičiavimo kalba“; Pagalboje viskas išsamiai paaiškinta.",
     "voorbeeld": "Atidaryti pavyzdinį lapą",
-    "voorbeeldUitleg": "Išsamiai apskaičiuotas lapas, parodantis visą kalbą su paaiškinimais.",
+    "voorbeeldUitleg": "Parengtas lapas, parodantis visą skaičiavimo kalbą, su paaiškinimais.",
     "module": "Pridėti modulį",
     "moduleUitleg": "Paruoštas patikrinimas, pavyzdžiui, medinė sijinė perdanga.",
     "leegBlad": "Tuščias lapas",
-    "leegBladUitleg": "Rašykite savo skaičiavimą nuo pradžių.",
+    "leegBladUitleg": "Parašykite savo skaičiavimą nuo nulio.",
     "beginnen": "Pradėti"
   },
   "tekenblad": {
@@ -1153,6 +1153,8 @@
     "view": "Vaizdas",
     "viewNaam": "Vaizdas {{n}}",
     "aantalViews_one": "{{count}} vaizdas",
+    "aantalViews_few": "{{count}} vaizdai",
+    "aantalViews_many": "{{count}} vaizdo",
     "aantalViews_other": "{{count}} vaizdų",
     "bereik": "{{b}} × {{h}} mm tikruoju dydžiu",
     "ligging": {
@@ -1176,12 +1178,10 @@
     "breedte": "Plotis (mm)",
     "hoogte": "Aukštis (mm)",
     "plekUitleg": "Vieta ir dydis popieriuje. Tai nekeičia to, kas yra vaizde.",
-    "uitleg": "Spustelėkite vaizdą, kad jį pažymėtumėte, vilkite, kad perkeltumėte, ir dukart spustelėkite, kad jame braižytumėte.",
-    "aantalViews_few": "{{count}} vaizdai",
-    "aantalViews_many": "{{count}} vaizdo"
+    "uitleg": "Spustelėkite vaizdą, kad jį pažymėtumėte, vilkite, kad perkeltumėte, ir dukart spustelėkite, kad jame braižytumėte."
   },
   "marimo": {
-    "toevoegenUitleg": "Pridėkite į projektą reaktyvią Python užrašų knygelę kaip lapą: pakeiskite reikšmę, ir viskas, kas nuo jos priklauso, atsinaujina. Užrašų knygelė saugoma projekte, o jos paskutinė išvestis patenka į popierių.",
+    "toevoegenUitleg": "Pridėkite į projektą reaktyvią Python užrašų knygelę kaip lapą: pakeiskite reikšmę, ir viskas, kas nuo jos priklauso, atsinaujina. Užrašų knygelė saugoma projekte, o paskutinė jos išvestis spausdinama kartu.",
     "importerenUitleg": "Pridėkite esamą Marimo užrašų knygelę (.py) kaip naują lapą.",
     "nieuweNaam": "Marimo",
     "filter": "Marimo užrašų knygelė",
@@ -1207,11 +1207,11 @@
     "leegBladTitel": "Naujas lapas"
   },
   "belastingsgevallen": {
-    "titel": "Apkrovų atvejai",
-    "nieuw": "Naujas apkrovų atvejis",
+    "titel": "Apkrovos atvejai",
+    "nieuw": "Naujas apkrovos atvejis",
     "nieuwKnop": "+ naujas",
     "verwijderTitel": "Pašalinti {{naam}}",
-    "verwijderVraag": "Pašalinti apkrovų atvejį „{{naam}}“?"
+    "verwijderVraag": "Pašalinti apkrovos atvejį „{{naam}}“?"
   },
   "pdfVoorbeeld": {
     "titel": "PDF peržiūra – {{naam}}",
@@ -1220,17 +1220,17 @@
     "bezigUitleg": "Ataskaitų variklis: pirmą kartą tai gali užtrukti kelias sekundes.",
     "mislukt": "PDF generavimas nepavyko",
     "sluiten": "Uždaryti",
-    "opslaan": "Įrašoma…",
-    "opslaanAls": "Įrašyti kaip…"
+    "opslaan": "Išsaugoma…",
+    "opslaanAls": "Išsaugoti kaip…"
   },
   "pdfRapport": {
     "alleenApp": "PDF ataskaitos generavimas veikia tik darbalaukio programoje, ne naršyklės peržiūroje.",
-    "opslaanTitel": "Įrašyti PDF ataskaitą",
+    "opslaanTitel": "Išsaugoti PDF ataskaitą",
     "filter": "PDF dokumentas"
   },
   "bestandDialoog": {
     "openen": "Atidaryti failą",
-    "opslaanAls": "Įrašyti failą kaip",
+    "opslaanAls": "Išsaugoti failą kaip",
     "geenBestand": "Nėra atidaryto failo, kurį būtų galima perrašyti",
     "geenProject": "Šiame IFCX faile nėra šios programos projekto.",
     "geenDocs": "Šiame Docs aplanke dar nėra šios programos failų.",
@@ -1239,20 +1239,20 @@
     "kopieInDocs": "Kažkas kitas tuo metu pakeitė failą. Jūsų darbas yra kopijoje: {{naam}}"
   },
   "ifcxBewaren": {
-    "titel": "Įrašyti IFCX",
+    "titel": "Išsaugoti IFCX",
     "alleBestanden": "Visi failai"
   },
   "normbestanden": {
     "opslagNietBeschikbaar": "Vietinė saugykla neprieinama",
-    "lezenMislukt": "Nepavyko perskaityti normos failo",
-    "opslaanMislukt": "Nepavyko įrašyti į vietinę saugyklą",
-    "opslaanAfgebroken": "Įrašymas į vietinę saugyklą nutrauktas",
+    "lezenMislukt": "Nepavyko perskaityti standarto failo",
+    "opslaanMislukt": "Nepavyko išsaugoti vietinėje saugykloje",
+    "opslaanAfgebroken": "Išsaugojimas vietinėje saugykloje nutrauktas",
     "geenPdf": "Pasirinkite tinkamą PDF failą",
     "teGroot": "PDF failas didesnis nei 100 MB"
   },
   "fouten": {
     "bestandLezen": "Nepavyko perskaityti failo",
-    "geenVellen": "Spausdinio peržiūra nesukūrė nė vieno puslapio."
+    "geenVellen": "Spaudinio peržiūra nesukūrė nė vieno puslapio."
   },
   "toets": {
     "geenDesktop": "Open FEM Studio veikia tik darbalaukio programoje"
@@ -1266,15 +1266,15 @@
     "gekozen": "Pasirinkta laukų: {{aantal}} iš {{totaal}}",
     "geenVelden": "Šis lapas neturi įvesties laukų, kuriuos būtų galima keisti.",
     "verder": "Toliau",
-    "opslaan": "Įrašyti",
+    "opslaan": "Išsaugoti",
     "annuleren": "Atšaukti",
     "sluiten": "Uždaryti",
     "blad": "Lapas",
     "invoer": "Įvestis",
     "uitkomst": "Rezultatas",
-    "maatgevendeUc": "Lemiamas išnaudojimo rodiklis",
+    "maatgevendeUc": "Lemiamas UC",
     "oordeel": {
-      "kop": "Įvertinimas",
+      "kop": "Išvada",
       "voldoet": "tenkina",
       "voldoetNiet": "netenkina",
       "nietGetoetst": "nepatikrinta",
@@ -1283,7 +1283,7 @@
     "fout": "klaida",
     "dubbelzinnig": "Dviprasmiška: tūkstančių skirtukas ar dešimtainis kablelis? Įveskite 5000 arba 5,0.",
     "menu": {
-      "bekijk": "Peržiūrėti išsamų skaičiavimą",
+      "bekijk": "Peržiūrėti išvestį",
       "overnemen": "Perkelti į lapą",
       "alsBlad": "Pridėti kaip naują lapą",
       "kopie": "Kopijuoti",
@@ -1294,13 +1294,13 @@
     "uitkomstWeg": "Pašalinti šį rezultatą",
     "nieuw": "+ Variantas",
     "kopie": "Kopijuoti",
-    "plakken": "Įklijuoti iš skaičiuoklės",
+    "plakken": "Įklijuoti iš darbaknygės",
     "plakkenMislukt": "Nepavyko perskaityti iškarpinės. Spustelėkite langelį ir paspauskite Ctrl+V.",
     "reeks": "Seka…",
     "optimaliseren": "Optimizuoti…",
     "invoerveld": "+ Įvesties laukas",
     "uitkomstKnop": "+ Rezultatas",
-    "opPapier": "Spausdinyje ir ataskaitoje",
+    "opPapier": "Spaudinyje ir ataskaitoje",
     "stand": {
       "klaar": "Viskas apskaičiuota",
       "bezig": "Apskaičiuota {{klaar}} iš {{totaal}}"
@@ -1312,6 +1312,8 @@
     "zoekUitkomst": "Ieškoti rezultato…",
     "reeksTitel": "Seka",
     "reeksMaak_one": "Sukurti {{count}} variantą",
+    "reeksMaak_few": "Sukurti {{count}} variantus",
+    "reeksMaak_many": "Sukurti {{count}} varianto",
     "reeksMaak_other": "Sukurti {{count}} variantų",
     "reeksAfgekapt": "Vienu metu ne daugiau kaip {{max}} variantų.",
     "reeksVervangt": "Variantai dar tušti: seka juos pakeis.",
@@ -1321,29 +1323,19 @@
     "tot": "Iki",
     "stap": "Žingsnis",
     "optimaliseerTitel": "Optimizuoti",
-    "optimaliseerUitleg": "Kiekvienam variantui randama mažiausia vieno lauko reikšmė, su kuria lapas tenkina. Kiekviena rasta reikšmė visiškai apskaičiuojama; jei nė viena intervalo reikšmė netenkina, variantas lieka nepakeistas.",
+    "optimaliseerUitleg": "Kiekvienam variantui randama mažiausia vieno lauko reikšmė, su kuria lapas tenkina patikrinimus. Kiekviena rasta reikšmė apskaičiuota iki galo; jei nė viena intervalo reikšmė jų netenkina, variantas lieka toks, koks yra.",
     "zoekVeldKop": "Ieškoti",
-    "grens": "Lemiamas išnaudojimo rodiklis ne daugiau kaip",
+    "grens": "Lemiamas UC ne didesnis kaip",
     "voor": "Kam",
     "alleVarianten": "Visiems variantams",
     "zoeken": "Ieškoti",
     "zoekt": "Ieškoma {{variant}}…",
     "kandidaten_one": "{{count}} bandoma reikšmė kiekvienam variantui",
+    "kandidaten_few": "{{count}} bandomos reikšmės kiekvienam variantui",
+    "kandidaten_many": "{{count}} bandomos reikšmės kiekvienam variantui",
     "kandidaten_other": "{{count}} bandomų reikšmių kiekvienam variantui",
     "geenWaarde": "{{variant}}: nė viena reikšmė nuo {{van}} iki {{tot}} netenkina.",
-    "terug": "← Atgal į lentelę",
-    "reeksMaak_few": "Sukurti {{count}} variantus",
-    "reeksMaak_many": "Sukurti {{count}} varianto",
-    "kandidaten_few": "{{count}} bandomos reikšmės kiekvienam variantui",
-    "kandidaten_many": "{{count}} bandomos reikšmės kiekvienam variantui"
-  },
-  "werkplek": {
-    "nietHier": "{{wat}}: SuperCloud darbo vietoje neįmanoma. Ten nėra interneto už programos ribų.",
-    "linkNaarBuiten": "Nuoroda į išorinį puslapį SuperCloud darbo vietoje neatsidaro. Adresas:\n\n{{url}}",
-    "kaartZonderNet": "Spustelėkite žemėlapį, kad padėtumėte žymeklį, arba įveskite koordinates (52.37, 4.89). SuperCloud darbo vietoje nėra interneto už programos ribų: nėra žemėlapio fono, adreso paieškos, žemėlapio vaizdų ir atstumo iki vandens matavimo.",
-    "onlineBibliotheek": "Internetinė biblioteka",
-    "webpagina": "Tinklalapis lape",
-    "script": "Scenarijus lape"
+    "terug": "← Atgal į lentelę"
   },
   "document": {
     "opslaanTitel": "Išsaugoti ataskaitą kaip dokumentą",
@@ -1357,23 +1349,23 @@
     "afbreken": "Atšaukti",
     "nietMee": {
       "pdf_one": "PDF lapas {{naam}} ({{count}} puslapis)",
+      "pdf_few": "PDF lapas {{naam}} ({{count}} puslapiai)",
+      "pdf_many": "PDF lapas {{naam}} ({{count}} puslapio)",
       "pdf_other": "PDF lapas {{naam}} ({{count}} puslapių)",
       "iframe": "Išorinis puslapis {{naam}}",
       "js": "@js bloko išvestis",
       "ingebed": "Įterptas turinys ({{naam}})",
-      "beeld_one": "{{count}} paveikslas, kurio nepavyko konvertuoti",
-      "beeld_other": "{{count}} paveikslų, kurių nepavyko konvertuoti",
-      "pdf_few": "PDF lapas {{naam}} ({{count}} puslapiai)",
-      "pdf_many": "PDF lapas {{naam}} ({{count}} puslapio)",
-      "beeld_few": "{{count}} paveikslai, kurių nepavyko konvertuoti",
-      "beeld_many": "{{count}} paveikslo, kurių nepavyko konvertuoti"
+      "beeld_one": "{{count}} paveikslėlis, kurio nepavyko konvertuoti",
+      "beeld_few": "{{count}} paveikslėliai, kurių nepavyko konvertuoti",
+      "beeld_many": "{{count}} paveikslėlio, kurio nepavyko konvertuoti",
+      "beeld_other": "{{count}} paveikslėlių, kurių nepavyko konvertuoti"
     },
     "schrijvenMislukt": "Dokumento nepavyko išsaugoti į {{pad}}:\n{{fout}}"
   },
   "koppeling": {
     "rtfUitleg": "Pridėkite RTF failą kaip projekto lapą. Tekstas, paryškinimas, kursyvas ir sąrašai išlaikomi. Lapas lieka susietas: išsaugojus ar pakeitus failą, lapas atsinaujina pats.",
     "rtfImporteren": "Susieti RTF failą…",
-    "bereikUitleg": "Pridėkite darbaknygės (.xlsx) sritį kaip ataskaitos lentelę, pagal srities pavadinimą arba pagal lapą ir langelius. Lapas lieka susietas: išsaugojus darbaknygę, lentelė atsinaujina pati.",
+    "bereikUitleg": "Pridėkite darbaknygės (.xlsx) sritį kaip ataskaitos lentelę, pagal srities pavadinimą arba pagal darbalapį ir langelius. Lapas lieka susietas: išsaugojus darbaknygę, lentelė atsinaujina pati.",
     "sjabloonUitleg": "Pritaikykite išsaugotą darbaknygės šabloną šio projekto darbaknygei. Kiekvienai daliai matote, ar darbaknygėje ji yra, ir pasirenkate, kas įtraukiama.",
     "filterRtf": "RTF failai",
     "kiesRtf": "Pasirinkite RTF failą",
@@ -1383,7 +1375,11 @@
     "geenRtfBestand": "„{{naam}}“ nėra RTF failas.",
     "nietAlles": "Ne viską iš failo pavyko išlaikyti: {{lijst}}.",
     "nietAllesKort": "ne viskas išlaikyta",
-    "beeldOvergeslagen": "{{formaat}} formato paveikslas",
+    "beeldOvergeslagen": "{{formaat}} formato paveikslėlis",
+    "objectOvergeslagen": "įterptas objektas",
+    "kopvoet": "antraštės ir poraštės",
+    "voetnoten": "išnašos",
+    "kolommen": "stulpeliai",
     "lezenMislukt": "Failo perskaityti nepavyko: {{fout}}",
     "schrijvenMislukt": "Šablono įrašyti nepavyko: {{fout}}",
     "sjabloonLeeg": "Šiame projekte nėra susietų darbaknygės sričių, kurias būtų galima išsaugoti šablone.",
@@ -1392,25 +1388,33 @@
     "sjabloonTitel": "Taikyti darbaknygės šabloną",
     "werkmap": "Darbaknygė: {{naam}}",
     "opNaam": "Srities pavadinimas",
-    "opCellen": "Lapas ir langeliai",
+    "opCellen": "Darbalapis ir langeliai",
     "cellen": "Langeliai, pavyzdžiui, B4:F20",
     "bladnaam": "Lapo pavadinimas",
-    "geenNamen": "Šioje darbaknygėje nėra sričių pavadinimų; pasirinkite lapą ir langelius.",
+    "geenNamen": "Šioje darbaknygėje nėra sričių pavadinimų; pasirinkite darbalapį ir langelius.",
     "uitlegNaam": "Srities pavadinimas ieškomas iš naujo po kiekvieno pakeitimo: į sritį įterptos eilutės lentelėje atsiranda pačios.",
-    "uitlegCellen": "Šie langeliai fiksuoti: žemiau įterptos eilutės nepridedamos. Srities pavadinimas plečiasi kartu.",
+    "uitlegCellen": "Šie langeliai fiksuoti: žemiau įterptos eilutės nepridedamos. O pavadinta sritis plečiasi kartu.",
     "bereikLeeg": "Ši sritis tuščia.",
     "bereikMaat_one": "{{blad}}!{{cellen}} · {{count}} eilutė",
+    "bereikMaat_few": "{{blad}}!{{cellen}} · {{count}} eilutės",
+    "bereikMaat_many": "{{blad}}!{{cellen}} · {{count}} eilutės",
     "bereikMaat_other": "{{blad}}!{{cellen}} · {{count}} eilučių",
     "invoegen": "Įterpti",
     "annuleren": "Atšaukti",
     "sjabloonToevoegen_one": "Pridėti {{count}} dalį",
+    "sjabloonToevoegen_few": "Pridėti {{count}} dalis",
+    "sjabloonToevoegen_many": "Pridėti {{count}} dalies",
     "sjabloonToevoegen_other": "Pridėti {{count}} dalių",
     "sjabloonOntbreekt_one": "{{count}} dalies šioje darbaknygėje nėra.",
+    "sjabloonOntbreekt_few": "{{count}} dalių šioje darbaknygėje nėra.",
+    "sjabloonOntbreekt_many": "{{count}} dalies šioje darbaknygėje nėra.",
     "sjabloonOntbreekt_other": "{{count}} dalių šioje darbaknygėje nėra.",
     "onderdeel": "Dalis",
     "verwijzing": "Nuoroda",
     "inWerkmap": "Šioje darbaknygėje",
     "gevonden_one": "{{blad}}!{{cellen}}, {{count}} eilutė",
+    "gevonden_few": "{{blad}}!{{cellen}}, {{count}} eilutės",
+    "gevonden_many": "{{blad}}!{{cellen}}, {{count}} eilutės",
     "gevonden_other": "{{blad}}!{{cellen}}, {{count}} eilučių",
     "gelezenOp": "Paskutinį kartą perskaityta {{datum}}",
     "staat": {
@@ -1436,28 +1440,28 @@
     "regelProjecttype": "projekto tipas: {{lijst}}",
     "regelTrefwoorden": "raktažodžiai: {{lijst}}",
     "bewaarTitel": "Išsaugoti darbaknygės šabloną",
-    "bewaarUitleg": "Kiekvienai daliai nurodykite, kada ji, taikant šabloną, pažymima pagal nutylėjimą: tam tikram projekto tipui (statinio rūšis ataskaitoje) arba kai projekto aprašyme minimas raktažodis. Kelis žodžius atskirkite kableliu. Palikus abu laukus tuščius, dalis visada pažymima.",
+    "bewaarUitleg": "Kiekvienai daliai nurodykite, kada ji, taikant šabloną, pažymima numatytai: tam tikram projekto tipui (statinio rūšis ataskaitoje) arba kai projekto aprašyme minimas raktažodis. Kelis žodžius atskirkite kableliu. Palikus abu laukus tuščius, dalis visada pažymima.",
     "kolomProjecttype": "Projekto tipui",
     "kolomTrefwoorden": "Jei aprašyme minima",
-    "voorbeeldProjecttype": "pvz. gyvenamasis namas, biuras",
-    "voorbeeldTrefwoorden": "pvz. rūsys, plienas",
+    "voorbeeldProjecttype": "pvz., gyvenamasis namas, biuras",
+    "voorbeeldTrefwoorden": "pvz., rūsys, plienas",
     "bewaren": "Išsaugoti…",
     "ontkoppel": "Atsieti",
-    "ontkoppelUitleg": "Nutraukti saitą su šaltiniu. Tekstas lieka ir toliau gali būti redaguojamas įprastai.",
-    "ontkoppelVraag": "Nutraukti „{{naam}}“ saitą? Lapas nebeatsinaujins pats.",
-    "bereikMaat_few": "{{blad}}!{{cellen}} · {{count}} eilutės",
-    "bereikMaat_many": "{{blad}}!{{cellen}} · {{count}} eilutės",
-    "sjabloonToevoegen_few": "Pridėti {{count}} dalis",
-    "sjabloonToevoegen_many": "Pridėti {{count}} dalies",
-    "sjabloonOntbreekt_few": "{{count}} dalių šioje darbaknygėje nėra.",
-    "sjabloonOntbreekt_many": "{{count}} dalies šioje darbaknygėje nėra.",
-    "gevonden_few": "{{blad}}!{{cellen}}, {{count}} eilutės",
-    "gevonden_many": "{{blad}}!{{cellen}}, {{count}} eilutės"
+    "ontkoppelUitleg": "Nutraukti sąsają su šaltiniu. Tekstas lieka, ir paskui jį galima redaguoti kaip įprasta.",
+    "ontkoppelVraag": "Nutraukti lapo „{{naam}}“ sąsają? Lapas nebeatsinaujins pats."
+  },
+  "werkplek": {
+    "nietHier": "{{wat}}: SuperCloud darbo vietoje neįmanoma. Ten nėra interneto už programos ribų.",
+    "linkNaarBuiten": "Nuoroda į išorinį puslapį SuperCloud darbo vietoje neatsidaro. Adresas:\n\n{{url}}",
+    "kaartZonderNet": "Spustelėkite žemėlapį, kad padėtumėte žymeklį, arba įveskite koordinates (52.37, 4.89). SuperCloud darbo vietoje nėra interneto už programos ribų: nėra žemėlapio fono, adresų paieškos, žemėlapio vaizdų ir vandens matavimo.",
+    "onlineBibliotheek": "Internetinė biblioteka",
+    "webpagina": "Tinklalapis lape",
+    "script": "Scenarijus lape"
   },
   "controle": {
     "tab": "Patikra",
     "titel": "Šio lapo patikra (keturių akių principas)",
-    "uitleg": "Antrasis inžinierius užfiksuoja, kas patikrino lapą, kada, kokiu rezultatu ir su kokiomis pastabomis. Kiekviena patikra išsaugo skaičiavimo teksto, įvesties ir rezultato SHA-256 maišos reikšmę. Jei lapas po patvirtinimo pasikeičia, patvirtinimas nebegalioja.",
+    "uitleg": "Antrasis konstruktorius užfiksuoja, kas patikrino lapą, kada, kokiu rezultatu ir su kokiomis pastabomis. Kiekviena patikra išsaugo skaičiavimo teksto, įvesties ir rezultato SHA-256 maišos reikšmę. Jei lapas po patvirtinimo pasikeičia, patvirtinimas nebegalioja.",
     "standGeen": "Dar nepatikrinta.",
     "standVrijgegeven": "Patvirtino {{naam}} {{datum}}; lapas nuo to laiko nepasikeitė (maiša {{hash}}).",
     "standVervallen": "Patvirtino {{naam}} {{datum}}, bet patvirtinimas nebegalioja: nuo to laiko pasikeitė: {{delen}}.",
@@ -1475,8 +1479,8 @@
     "datum": "Data",
     "uitkomst": "Rezultatas",
     "uitkomsten": {
-      "akkoord": "patvirtinta",
-      "opmerkingen": "patvirtinta su pastabomis",
+      "akkoord": "pritarta",
+      "opmerkingen": "pritarta su pastabomis",
       "afgekeurd": "atmesta"
     },
     "opmerkingen": "Pastabos",
@@ -1522,6 +1526,8 @@
     "gegevens": "Projekto duomenys",
     "gegevensGelijk": "Projekto duomenys sutampa.",
     "gegevensVerschil_one": "Skiriasi {{count}} projekto duomuo.",
+    "gegevensVerschil_few": "Skiriasi {{count}} projekto duomenys.",
+    "gegevensVerschil_many": "Skiriasi {{count}} projekto duomens.",
     "gegevensVerschil_other": "Skiriasi {{count}} projekto duomenų.",
     "bladen": "Lapai",
     "geenBladen": "Nė viena versija neturi lapų.",
@@ -1546,9 +1552,7 @@
     "tekstGelijk": "Skaičiavimo tekstas sutampa.",
     "rekentNiet": "neapskaičiuojama",
     "voldoet": "tenkina",
-    "voldoetNiet": "netenkina",
-    "gegevensVerschil_few": "Skiriasi {{count}} projekto duomenys.",
-    "gegevensVerschil_many": "Skiriasi {{count}} projekto duomens."
+    "voldoetNiet": "netenkina"
   },
   "plek": {
     "rapport": "Ataskaita",

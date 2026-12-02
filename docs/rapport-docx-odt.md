@@ -33,6 +33,9 @@ het rapport op te bouwen.
 | SVG, canvas, afbeelding | Een PNG op twee keer de schermresolutie, op zijn plek, nooit breder dan de bladspiegel |
 | Invoerveld, keuzelijst | De waarde of de keuze als tekst |
 | Nieuw onderdeel van het rapport | Een nieuwe pagina |
+| Scheidingslijn (`<hr>`) | Een lege alinea met een lijn eronder |
+| Uitgelijnde tekst uit een RTF-bestand (`rtf-regel`) | Een alinea in de stijl Code, met de spaties en de lettergrootte van papier |
+| Pagina-einde uit een RTF-bestand (`rtf-pagina`) | Een pagina-einde voor het volgende blok |
 
 Bovenaan staat een regel met het project, de revisie en het exportmoment, en de zin dat
 getallen in het document niet herrekenen. De voet van elke pagina noemt hetzelfde, met het
