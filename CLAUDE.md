@@ -213,7 +213,7 @@ cd packages/desktop && npx tsc --noEmit -p .            # desktop 型別檢查
   所以程式要能處理 CRLF。另外會在三個平台建置 Tauri，並跑 Rust 測試。
 - 發佈：上游用手動觸發的 `release.yml`（見 `docs/ondertekening.md`）；**台灣版用 `release-tw.yml`**
   （只能從 `main` 觸發；先跑 `npm run check` 與 `valideer-tw-basis.mjs`，再在 Windows、macOS、Linux x64／arm64 打包，
-  產出 `.exe`、`.dmg`、`.deb` 與 `SHA256SUMS.txt`）。tag 格式 `v<上游版號>-tw.N`，指令與細節見
+  產出 `.exe`、`.dmg`、`.deb` 與 `SHA256SUMS.txt`）。macOS 無憑證發佈由 `release-tw.yml` 以 `APPLE_SIGNING_IDENTITY="-"` 進行 ad-hoc 簽章，並於 Release Notes 附上 `xattr -cr "/Applications/Open CalcSheet Studio TW.app"` 解除隔離說明（細節見 `docs/tw/發佈流程.md` §2.2）。tag 格式 `v<上游版號>-tw.N`，指令與細節見
   `docs/tw/發佈流程.md`、`docs/tw/上游同步流程.md` §5；`gh workflow run` 一定要加
   `--repo tutumomo/Open-CalcSheet-Studio`，否則 `gh` 可能解析到 upstream。
   上游的 `release.yml`、`desktop-ondertekend.yml` 等維持原樣（`check-uitlevering.mjs` 依賴它們）。

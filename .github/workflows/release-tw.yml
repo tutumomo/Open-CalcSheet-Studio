@@ -125,13 +125,14 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          VERSIE="${TAG#v}"
+          export VERSIE="${TAG#v}"
           case "$VERSIE" in
             *-tw.*) ;;
             *) echo "::error::tag 必須是 v<上游版號>-tw.N，收到 $TAG"; exit 1 ;;
           esac
           node -e '
             const fs = require("fs");
+            if (!process.env.VERSIE) { console.error("VERSIE env missing"); process.exit(1); }
             const pad = "src-tauri/tauri.conf.json";
             const conf = JSON.parse(fs.readFileSync(pad, "utf8"));
             conf.version = process.env.VERSIE;
@@ -144,6 +145,14 @@ jobs:
             echo "OCSS_GIT_COMMIT=${SHA:0:12}"
           } >> "$GITHUB_ENV"
           echo "OCSS_BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+
+      # macOS 無 Apple Developer ID 憑證時顯式指定 ad-hoc 簽章（"-"），
+      # 讓 Tauri 打包 DMG 前為整個 .app 產生完整 _CodeSignature；
+      # 仍須於 Release Notes 註明使用者首次開啟前執行 xattr -cr 解除隔離屬性。
+      - name: 設定 macOS ad-hoc 簽章（無憑證模式）
+        if: startsWith(matrix.platform, 'macos')
+        shell: bash
+        run: echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
 
       # `--features rapportengine` bouwt de OpenAEC-rapportengine mee, zodat
       # export_pdf via de API werkt in plaats van 501 te geven（P0-2）。
@@ -217,8 +226,9 @@ jobs:
             "## Open CalcSheet Studio 台灣版 $TAG" \
             "" \
             "- **來源 Commit**：\`$TARGET_SHA\`（由 main 分支經全數自動化檢查通過後建置）" \
-            "- **平台**：Windows x64、macOS、Linux x64、Linux arm64（aarch64，Ubuntu 26.04）" \
+            "- **平台**：Windows x64、macOS（Apple Silicon aarch64）、Linux x64、Linux arm64（aarch64，Ubuntu 26.04）" \
             "- **功能摘要**：預設繁體中文（zh-TW）介面、台灣 MKS 單位制（tf, kgf/cm²）與 15 組本土結構／大地／水保／載重計算模組。" \
+            "- **macOS 首次開啟說明**：因本版本未經 Apple Developer ID 簽章與公證，下載安裝後若顯示「已損毀，無法打開」，請將 \`Open CalcSheet Studio TW.app\` 拖入「應用程式」後於終端機執行：\`xattr -cr \"/Applications/Open CalcSheet Studio TW.app\"\`（若仍提示簽章異常再補執行 \`codesign --force --deep --sign - \"/Applications/Open CalcSheet Studio TW.app\"\`）。" \
             "- **發佈性質**：本產物為社群預覽測試版本（無商業 Authenticode / Apple Developer 數位簽名）。隨附 SHA256SUMS.txt 僅供核對檔案下載傳輸完整性，不提供代碼簽名擔保。")
 
           # 3. 建立 Release 並關聯至已錨定之 tag
